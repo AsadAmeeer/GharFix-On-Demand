@@ -13,7 +13,7 @@ exports.getAllUsers = async (req, res) => {
 exports.getAllWorkers = async (req, res) => {
   try {
     const workers = await WorkerProfile.find()
-      .populate('userId', 'name email phone role')
+      .populate('userId', 'name email phone role profileImage cnic')
       .sort({ createdAt: -1 });
     res.json(workers);
   } catch (error) {

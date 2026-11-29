@@ -96,9 +96,9 @@ body {
 
 /* Glassmorphism Effect */
 .glass {
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 249, 230, 0.95);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 249, 230, 0.3);
 }
 
 .glass-dark {

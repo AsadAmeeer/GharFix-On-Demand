@@ -13,6 +13,11 @@ exports.createReview = async (req, res) => {
       return res.status(404).json({ message: 'Booking not found' });
     }
     
+    // Security check: Only the customer who booked the service can leave a review
+    if (booking.customerId.toString() !== req.user.id) {
+      return res.status(403).json({ message: 'Access denied: Only the customer who booked this service can review it.' });
+    }
+    
     // Calculate sentiment
     const sentimentResult = sentimentAnalyzer.analyze(comment);
     let sentimentLabel = 'neutral';

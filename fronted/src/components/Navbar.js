@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
-  AppBar,
-  Toolbar,
+  Box,
   Typography,
   Button,
-  Box,
   IconButton,
   Menu,
   MenuItem,
@@ -18,29 +16,34 @@ import {
   ListItemText,
   useMediaQuery,
   useTheme,
+  Divider,
 } from '@mui/material';
 import {
-  HomeRepairService,
+  Menu as MenuIcon,
   Dashboard,
   BookOnline,
   Login,
   PersonAdd,
-  Menu as MenuIcon,
   Logout,
   Person,
-  History,
-  Work,
   ArrowBack,
+  Info as InfoIcon,
+  People,
+  Home as HomeIcon,
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
+import { GharFixToolboxIcon } from './GharFixBranding';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [anchorEl, setAnchorEl] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const isHomePage = location.pathname === '/';
 
   const handleMenuOpen = (event) => {
     setAnchorEl(event.currentTarget);
@@ -52,61 +55,169 @@ const Navbar = () => {
 
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    navigate('/');
     handleMenuClose();
   };
 
-  const navItems = [];
-  if (!user) {
-    navItems.push({ label: 'Find Workers', path: '/workers', icon: <Work /> });
-  } else if (user.role === 'customer') {
-    navItems.push({ label: 'Find Workers', path: '/workers', icon: <Work /> });
-    navItems.push({ label: 'Dashboard', path: '/dashboard', icon: <Dashboard /> });
-    navItems.push({ label: 'My Bookings', path: '/my-bookings', icon: <History /> });
-  } else if (user.role === 'worker') {
-    navItems.push({ label: 'Dashboard', path: '/dashboard', icon: <Dashboard /> });
-    navItems.push({ label: 'My Bookings', path: '/my-bookings', icon: <History /> });
-  } else if (user.role === 'admin') {
-    navItems.push({ label: 'Admin Portal', path: '/admin', icon: <Person /> });
-  }
+  const handleLogoClick = () => {
+    if (user) {
+      navigate(user.role === 'admin' ? '/admin' : '/dashboard');
+    } else {
+      navigate('/');
+    }
+  };
+
+  const isItemActive = (path) => {
+    if (path === '/') return location.pathname === '/';
+    return location.pathname.startsWith(path);
+  };
+
+  // Main branded navbar links:
+  // When logged in, user is restricted from Home until logout, so their primary link is their Dashboard.
+  const mainNavItems = user
+    ? user.role === 'admin'
+      ? [
+          { label: 'Admin Portal', path: '/admin', icon: <Person /> },
+          { label: 'Find Workers', path: '/workers', icon: <People /> },
+          { label: 'About Us', path: '/about', icon: <InfoIcon /> },
+        ]
+      : [
+          { label: 'Dashboard', path: '/dashboard', icon: <Dashboard /> },
+          { label: 'Find Workers', path: '/workers', icon: <People /> },
+          { label: 'My Bookings', path: '/my-bookings', icon: <BookOnline /> },
+          { label: 'About Us', path: '/about', icon: <InfoIcon /> },
+        ]
+    : [
+        { label: 'Home', path: '/', icon: <HomeIcon /> },
+        { label: 'Find Workers', path: '/workers', icon: <People /> },
+        { label: 'About Us', path: '/about', icon: <InfoIcon /> },
+      ];
+
+  // Full items for mobile drawer
+  const drawerNavItems = [...mainNavItems];
 
   const drawerContent = (
-    <Box sx={{ width: 280, p: 2 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3, px: 2 }}>
-        <HomeRepairService sx={{ color: theme.palette.primary.main, fontSize: 32 }} />
-        <Typography variant="h6" fontWeight={800} color="primary">
+    <Box sx={{ width: 300, p: 2 }}>
+      {/* Brand in Drawer */}
+      <Box
+        onClick={() => {
+          handleLogoClick();
+          setDrawerOpen(false);
+        }}
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.5,
+          mb: 3,
+          px: 1,
+          py: 1,
+          cursor: 'pointer',
+        }}
+      >
+        <GharFixToolboxIcon size={32} color="#0f5128" latchColor="#ffffff" />
+        <Typography variant="h5" fontWeight={900} color="#0f5128">
           GharFix
         </Typography>
       </Box>
+
+      {user && (
+        <Box
+          sx={{
+            p: 2,
+            mb: 2,
+            bgcolor: 'rgba(20, 94, 40, 0.08)',
+            borderRadius: 3,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+          }}
+        >
+          <Avatar sx={{ bgcolor: '#145e28', fontWeight: 700 }}>
+            {user.name?.[0] || 'U'}
+          </Avatar>
+          <Box sx={{ overflow: 'hidden' }}>
+            <Typography variant="subtitle1" fontWeight={700} noWrap>
+              {user.name}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {user.role?.toUpperCase()} • {user.email}
+            </Typography>
+          </Box>
+        </Box>
+      )}
+
       <List>
-        {navItems.map((item) => (
-          <ListItem
-            button
-            key={item.label}
-            onClick={() => {
-              navigate(item.path);
-              setDrawerOpen(false);
-            }}
-            sx={{ borderRadius: 2, mb: 1 }}
-          >
-            <ListItemIcon>{item.icon}</ListItemIcon>
-            <ListItemText primary={item.label} />
-          </ListItem>
-        ))}
+        {drawerNavItems.map((item) => {
+          const isActive = isItemActive(item.path);
+          return (
+            <ListItem
+              button
+              key={item.label}
+              onClick={() => {
+                navigate(item.path);
+                setDrawerOpen(false);
+              }}
+              sx={{
+                borderRadius: 2,
+                mb: 0.8,
+                bgcolor: isActive ? 'rgba(20, 94, 40, 0.12)' : 'transparent',
+                color: isActive ? '#145e28' : 'inherit',
+                fontWeight: isActive ? 700 : 500,
+              }}
+            >
+              <ListItemIcon sx={{ color: isActive ? '#145e28' : 'inherit' }}>
+                {item.icon}
+              </ListItemIcon>
+              <ListItemText primary={item.label} />
+            </ListItem>
+          );
+        })}
+
+        <Divider sx={{ my: 2 }} />
+
         {!user ? (
           <>
-            <ListItem button onClick={() => { navigate('/login'); setDrawerOpen(false); }} sx={{ borderRadius: 2, mb: 1 }}>
-              <ListItemIcon><Login /></ListItemIcon>
+            <ListItem
+              button
+              onClick={() => {
+                navigate('/login');
+                setDrawerOpen(false);
+              }}
+              sx={{ borderRadius: 2, mb: 1, color: '#145e28', fontWeight: 600 }}
+            >
+              <ListItemIcon sx={{ color: '#145e28' }}>
+                <Login />
+              </ListItemIcon>
               <ListItemText primary="Login" />
             </ListItem>
-            <ListItem button onClick={() => { navigate('/register'); setDrawerOpen(false); }} sx={{ borderRadius: 2 }}>
-              <ListItemIcon><PersonAdd /></ListItemIcon>
+            <ListItem
+              button
+              onClick={() => {
+                navigate('/register');
+                setDrawerOpen(false);
+              }}
+              sx={{
+                borderRadius: 2,
+                bgcolor: '#145e28',
+                color: '#ffffff',
+                '&:hover': { bgcolor: '#0b3d18' },
+              }}
+            >
+              <ListItemIcon sx={{ color: '#ffffff' }}>
+                <PersonAdd />
+              </ListItemIcon>
               <ListItemText primary="Sign Up" />
             </ListItem>
           </>
         ) : (
-          <ListItem button onClick={handleLogout} sx={{ borderRadius: 2, color: 'error.main' }}>
-            <ListItemIcon><Logout color="error" /></ListItemIcon>
+          <ListItem
+            button
+            onClick={handleLogout}
+            sx={{ borderRadius: 2, color: 'error.main', mt: 1 }}
+          >
+            <ListItemIcon>
+              <Logout color="error" />
+            </ListItemIcon>
             <ListItemText primary="Logout" />
           </ListItem>
         )}
@@ -115,128 +226,330 @@ const Navbar = () => {
   );
 
   return (
-    <>
-      <AppBar
-        position="sticky"
-        elevation={0}
+    <Box
+      component="header"
+      sx={{
+        position: 'sticky',
+        top: 0,
+        zIndex: 1100,
+        bgcolor: '#07240f',
+        pt: { xs: 1, md: 1.2 },
+        pb: { xs: 1, md: 1.2 },
+        px: { xs: 1.5, sm: 2.5, md: 4, lg: 6 },
+        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+      }}
+    >
+      {/* 
+        EXACT FLOATING CAPSULE NAVBAR
+        Matches reference image media_1795575053760_2e16090f.jpg 100%:
+        - Outer deep forest green canopy background
+        - Inner pure white floating capsule card (border-radius: 36px)
+        - Left: [🧰 GharFix] logo (+ Back button if !isHomePage)
+        - Center: [🏠 Home] (mint pill), [💼 Find Workers], [ℹ About Us]
+        - Right: [Login] (pill outline) and [Sign Up] (solid dark green pill)
+      */}
+      <Box
         sx={{
-          backdropFilter: 'blur(10px)',
-          backgroundColor: 'rgba(255, 255, 255, 0.95)',
-          borderBottom: '1px solid rgba(0, 0, 0, 0.08)',
+          maxWidth: '1380px',
+          mx: 'auto',
+          bgcolor: '#FFFFFF',
+          borderRadius: { xs: '20px', md: '36px' },
+          px: { xs: 2, sm: 3, md: 3.5 },
+          py: { xs: 0.8, md: 1 },
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          boxShadow: '0 8px 30px rgba(0, 0, 0, 0.22)',
+          position: 'relative',
+          zIndex: 10,
         }}
       >
-        <Toolbar sx={{ justifyContent: 'space-between' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            <IconButton onClick={() => navigate(-1)} edge="start" color="primary" sx={{ mr: 1 }}>
-              <ArrowBack />
-            </IconButton>
-            <Box
-              component={Link}
-              to="/"
-              sx={{ display: 'flex', alignItems: 'center', gap: 1, textDecoration: 'none', cursor: 'pointer' }}
+        {/* LEFT GROUP: Logo and Back Button */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, md: 1.5 } }}>
+          {!isHomePage && (
+            <IconButton
+              onClick={() => navigate(-1)}
+              sx={{
+                width: { xs: 34, md: 38 },
+                height: { xs: 34, md: 38 },
+                bgcolor: '#FFFFFF',
+                color: '#0f5128',
+                border: '1.5px solid #dcfce7',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                '&:hover': { bgcolor: '#f4fbf5', transform: 'scale(1.05)', borderColor: '#86efac' },
+              }}
+              title="Go Back"
             >
-              <HomeRepairService sx={{ color: theme.palette.primary.main, fontSize: 32 }} />
-              <Typography
+              <ArrowBack sx={{ fontSize: { xs: 18, md: 20 } }} />
+            </IconButton>
+          )}
+
+          <Box
+            onClick={handleLogoClick}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.2,
+              cursor: 'pointer',
+              userSelect: 'none',
+              transition: 'transform 0.2s ease',
+              '&:hover': { transform: 'scale(1.02)' },
+            }}
+          >
+            <GharFixToolboxIcon size={30} color="#0f5128" latchColor="#ffffff" />
+            <Typography
               variant="h5"
               sx={{
-                fontWeight: 800,
-                color: theme.palette.primary.main,
+                fontWeight: 900,
+                color: '#0f5128',
                 letterSpacing: '-0.5px',
+                fontSize: { xs: '1.25rem', sm: '1.45rem', md: '1.55rem' },
+                lineHeight: 1,
               }}
             >
               GharFix
             </Typography>
-            </Box>
           </Box>
+        </Box>
 
-          {isMobile ? (
-            <IconButton onClick={() => setDrawerOpen(true)}>
+        {/* CENTER GROUP: Desktop Nav Items */}
+        <Stack
+          direction="row"
+          spacing={{ md: 0.8, lg: 1.2 }}
+          alignItems="center"
+          sx={{ display: { xs: 'none', md: 'flex' } }}
+        >
+          {mainNavItems.map((item) => {
+            const isActive = isItemActive(item.path);
+            return (
+              <Button
+                key={item.label}
+                component={Link}
+                to={item.path}
+                startIcon={React.cloneElement(item.icon, {
+                  sx: { fontSize: 18, color: isActive ? '#0f5128' : '#374151' },
+                })}
+                sx={{
+                  px: { md: 1.8, lg: 2.4 },
+                  py: 0.65,
+                  borderRadius: '24px',
+                  fontWeight: isActive ? 800 : 600,
+                  fontSize: { md: '0.88rem', lg: '0.94rem' },
+                  color: isActive ? '#0f5128' : '#2d3748',
+                  bgcolor: isActive ? '#d4edd9' : 'transparent',
+                  border: isActive ? '1.5px solid #a7f3d0' : '1.5px solid transparent',
+                  boxShadow: isActive ? '0 2px 6px rgba(15, 81, 40, 0.12)' : 'none',
+                  textTransform: 'none',
+                  transition: 'all 0.2s ease',
+                  whiteSpace: 'nowrap',
+                  '&:hover': {
+                    bgcolor: isActive ? '#d4edd9' : 'rgba(20, 94, 40, 0.08)',
+                    color: '#0f5128',
+                    borderColor: isActive ? '#86efac' : 'transparent',
+                  },
+                }}
+              >
+                {item.label}
+              </Button>
+            );
+          })}
+        </Stack>
+
+        {/* RIGHT GROUP: Mobile Hamburger OR Auth / Profile Controls */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 } }}>
+          {isMobile && (
+            <IconButton
+              onClick={() => setDrawerOpen(true)}
+              sx={{
+                bgcolor: 'rgba(20, 94, 40, 0.08)',
+                color: '#145e28',
+                border: '1px solid rgba(20, 94, 40, 0.2)',
+                '&:hover': { bgcolor: 'rgba(20, 94, 40, 0.15)' },
+              }}
+            >
               <MenuIcon />
             </IconButton>
-          ) : (
-            <Stack direction="row" spacing={2} alignItems="center">
-              {navItems.map((item) => (
-                <Button
-                  key={item.label}
-                  color="primary"
-                  component={Link}
-                  to={item.path}
-                  sx={{ fontWeight: 600 }}
-                >
-                  {item.label}
-                </Button>
-              ))}
+          )}
 
-              {user ? (
-                <>
-                  <Button
-                    variant="outlined"
-                    onClick={handleMenuOpen}
-                    sx={{ borderRadius: 2, display: 'flex', gap: 1 }}
-                  >
-                    <Avatar sx={{ width: 28, height: 28, bgcolor: theme.palette.primary.main }}>
-                      {user.name?.[0]}
-                    </Avatar>
+          {user ? (
+            <>
+              <Button
+                onClick={handleMenuOpen}
+                variant="outlined"
+                sx={{
+                  borderRadius: '24px',
+                  borderColor: 'rgba(20, 94, 40, 0.35)',
+                  color: '#145e28',
+                  py: 0.5,
+                  px: { xs: 1.2, sm: 2 },
+                  fontWeight: 700,
+                  textTransform: 'none',
+                  bgcolor: 'rgba(255, 255, 255, 0.9)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  '&:hover': {
+                    borderColor: '#145e28',
+                    bgcolor: '#FFFFFF',
+                  },
+                }}
+              >
+                <Avatar
+                  sx={{
+                    width: 28,
+                    height: 28,
+                    bgcolor: '#145e28',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                  }}
+                >
+                  {user.name?.[0] || 'U'}
+                </Avatar>
+                <Typography
+                  variant="body2"
+                  fontWeight={700}
+                  sx={{ display: { xs: 'none', sm: 'inline' } }}
+                >
+                  {user.name}
+                </Typography>
+              </Button>
+
+              <Menu
+                anchorEl={anchorEl}
+                open={Boolean(anchorEl)}
+                onClose={handleMenuClose}
+                transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+                anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+                PaperProps={{
+                  sx: {
+                    mt: 1,
+                    minWidth: 200,
+                    borderRadius: 3,
+                    boxShadow: '0 10px 30px rgba(0,0,0,0.12)',
+                    border: '1px solid rgba(20, 94, 40, 0.1)',
+                    bgcolor: '#FFFDF5',
+                  },
+                }}
+              >
+                <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
+                  <Typography variant="subtitle2" fontWeight={700} color="#145e28">
                     {user.name}
-                  </Button>
-                  <Menu
-                    anchorEl={anchorEl}
-                    open={Boolean(anchorEl)}
-                    onClose={handleMenuClose}
-                    transformOrigin={{ horizontal: 'right', vertical: 'top' }}
-                    anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
-                  >
-                    {user?.role !== 'admin' && (
-                      <MenuItem onClick={() => { navigate('/dashboard'); handleMenuClose(); }}>
-                        <ListItemIcon><Person fontSize="small" /></ListItemIcon>
-                        Profile
-                      </MenuItem>
-                    )}
-                    {user?.role !== 'admin' && (
-                      <MenuItem onClick={() => { navigate('/my-bookings'); handleMenuClose(); }}>
-                        <ListItemIcon><BookOnline fontSize="small" /></ListItemIcon>
-                        My Bookings
-                      </MenuItem>
-                    )}
-                    {user?.role === 'admin' && (
-                      <MenuItem onClick={() => { navigate('/admin'); handleMenuClose(); }}>
-                        <ListItemIcon><Person fontSize="small" /></ListItemIcon>
-                        Admin Portal
-                      </MenuItem>
-                    )}
-                    <MenuItem onClick={handleLogout}>
-                      <ListItemIcon><Logout fontSize="small" /></ListItemIcon>
-                      Logout
-                    </MenuItem>
-                  </Menu>
-                </>
-              ) : (
-                <>
-                  <Button variant="outlined" component={Link} to="/login" sx={{ borderRadius: 2 }}>
-                    Login
-                  </Button>
-                  <Button
-                    variant="contained"
-                    component={Link}
-                    to="/register"
-                    sx={{
-                      borderRadius: 2,
-                      boxShadow: '0 4px 14px rgba(46, 125, 50, 0.39)',
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Role: {user.role?.toUpperCase()}
+                  </Typography>
+                </Box>
+
+                {user?.role !== 'admin' && (
+                  <MenuItem
+                    onClick={() => {
+                      navigate('/dashboard');
+                      handleMenuClose();
                     }}
                   >
-                    Sign Up
-                  </Button>
-                </>
-              )}
-            </Stack>
-          )}
-        </Toolbar>
-      </AppBar>
+                    <ListItemIcon>
+                      <Person fontSize="small" sx={{ color: '#145e28' }} />
+                    </ListItemIcon>
+                    Dashboard
+                  </MenuItem>
+                )}
 
+                {user?.role !== 'admin' && (
+                  <MenuItem
+                    onClick={() => {
+                      navigate('/my-bookings');
+                      handleMenuClose();
+                    }}
+                  >
+                    <ListItemIcon>
+                      <BookOnline fontSize="small" sx={{ color: '#145e28' }} />
+                    </ListItemIcon>
+                    My Bookings
+                  </MenuItem>
+                )}
+
+                {user?.role === 'admin' && (
+                  <MenuItem
+                    onClick={() => {
+                      navigate('/admin');
+                      handleMenuClose();
+                    }}
+                  >
+                    <ListItemIcon>
+                      <Person fontSize="small" sx={{ color: '#145e28' }} />
+                    </ListItemIcon>
+                    Admin Portal
+                  </MenuItem>
+                )}
+
+                <Divider sx={{ my: 0.5 }} />
+
+                <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
+                  <ListItemIcon>
+                    <Logout fontSize="small" color="error" />
+                  </ListItemIcon>
+                  Logout
+                </MenuItem>
+              </Menu>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="outlined"
+                component={Link}
+                to="/login"
+                sx={{
+                  borderRadius: '24px',
+                  border: '1.5px solid #145e28',
+                  color: '#145e28',
+                  fontWeight: 700,
+                  py: { xs: 0.4, md: 0.6 },
+                  px: { xs: 1.8, md: 2.8 },
+                  textTransform: 'none',
+                  fontSize: { xs: '0.82rem', md: '0.92rem' },
+                  bgcolor: '#FFFFFF',
+                  whiteSpace: 'nowrap',
+                  '&:hover': {
+                    border: '1.5px solid #0b3d18',
+                    bgcolor: 'rgba(20, 94, 40, 0.08)',
+                  },
+                }}
+              >
+                Login
+              </Button>
+              <Button
+                variant="contained"
+                component={Link}
+                to="/register"
+                sx={{
+                  borderRadius: '24px',
+                  bgcolor: '#0f5128',
+                  color: '#FFFFFF',
+                  fontWeight: 800,
+                  py: { xs: 0.4, md: 0.6 },
+                  px: { xs: 2, md: 3 },
+                  textTransform: 'none',
+                  fontSize: { xs: '0.82rem', md: '0.92rem' },
+                  boxShadow: '0 4px 14px rgba(15, 81, 40, 0.35)',
+                  whiteSpace: 'nowrap',
+                  '&:hover': {
+                    bgcolor: '#0a381c',
+                    boxShadow: '0 6px 18px rgba(15, 81, 40, 0.45)',
+                  },
+                }}
+              >
+                Sign Up
+              </Button>
+            </>
+          )}
+        </Box>
+      </Box>
+
+      {/* Mobile Drawer */}
       <Drawer anchor="left" open={drawerOpen} onClose={() => setDrawerOpen(false)}>
         {drawerContent}
       </Drawer>
-    </>
+    </Box>
   );
 };
 

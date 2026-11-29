@@ -19,6 +19,10 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  cnic: {
+    type: String,
+    default: '',
+  },
   address: {
     street: String,
     city: String,

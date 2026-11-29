@@ -8,24 +8,32 @@ const workerProfileSchema = new mongoose.Schema({
   },
   profession: {
     type: String,
+    lowercase: true,
+    trim: true,
     enum: ['electrician', 'plumber', 'carpenter', 'painter', 'mason', 'cleaner'],
     required: true,
   },
   experience: {
     type: Number, // years
     required: true,
+    default: 1,
   },
   description: {
     type: String,
-    required: true,
+    default: '',
   },
   hourlyRate: {
     type: Number,
     required: true,
+    default: 800,
   },
   isAvailable: {
     type: Boolean,
     default: true,
+  },
+  cnic: {
+    type: String,
+    default: '',
   },
   location: {
     city: String,

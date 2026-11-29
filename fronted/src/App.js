@@ -18,6 +18,7 @@ import MyBookings from './pages/MyBookings';
 import AdminDashboard from './pages/AdminDashboard';
 import About from './pages/About';
 import PrivateRoute from './components/PrivateRoute';
+import PublicOnlyRoute from './components/PublicOnlyRoute';
 
 function App() {
   return (
@@ -26,10 +27,31 @@ function App() {
       <AuthProvider>
         <Router>
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route
+              path="/"
+              element={
+                <PublicOnlyRoute>
+                  <Home />
+                </PublicOnlyRoute>
+              }
+            />
             <Route path="/about" element={<About />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+            <Route
+              path="/login"
+              element={
+                <PublicOnlyRoute>
+                  <Login />
+                </PublicOnlyRoute>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <PublicOnlyRoute>
+                  <Register />
+                </PublicOnlyRoute>
+              }
+            />
             <Route path="/workers" element={<Workers />} />
             <Route path="/workers/:id" element={<WorkerProfile />} />
             <Route
@@ -43,7 +65,7 @@ function App() {
             <Route
               path="/booking/:id"
               element={
-                <PrivateRoute allowedRoles={['customer']}>
+                <PrivateRoute>
                   <Booking />
                 </PrivateRoute>
               }

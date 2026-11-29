@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import {
   Container,
   Typography,
@@ -20,10 +21,10 @@ import { Person, Work, ShoppingCart, VerifiedUser, BuildCircle, AccessTime } fro
 import API from '../services/api';
 
 const glassStyle = {
-  background: 'rgba(255, 255, 255, 0.1)',
+  background: 'rgba(255, 249, 230, 0.12)',
   backdropFilter: 'blur(16px)',
   WebkitBackdropFilter: 'blur(16px)',
-  border: '1px solid rgba(255, 255, 255, 0.2)',
+  border: '1px solid rgba(255, 249, 230, 0.25)',
   boxShadow: '0 4px 30px rgba(0, 0, 0, 0.1)',
   color: 'white',
   borderRadius: '16px',
@@ -70,18 +71,27 @@ const Dashboard = () => {
 
   const fetchWorkerProfile = useCallback(async () => {
     try {
-      const response = await API.get(`/workers/profile/${user.id}`);
-      setWorkerProfile(response.data);
-      setFormData({
-        profession: response.data.profession,
-        experience: response.data.experience,
-        description: response.data.description,
-        hourlyRate: response.data.hourlyRate,
-        location: response.data.location,
-        skills: response.data.skills.join(', '),
-      });
+      let response;
+      try {
+        response = await API.get('/workers/profile/me');
+      } catch (err) {
+        if (user?.id) {
+          response = await API.get(`/workers/profile/${user.id}`);
+        }
+      }
+      if (response?.data) {
+        setWorkerProfile(response.data);
+        setFormData({
+          profession: response.data.profession || '',
+          experience: response.data.experience || '',
+          description: response.data.description || '',
+          hourlyRate: response.data.hourlyRate || '',
+          location: response.data.location || { city: '', area: '' },
+          skills: Array.isArray(response.data.skills) ? response.data.skills.join(', ') : '',
+        });
+      }
     } catch (error) {
-      console.error('No profile found');
+      console.error('No worker profile found yet');
     }
   }, [user?.id]);
 
@@ -119,14 +129,15 @@ const Dashboard = () => {
   };
 
   return (
-    <>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: '#072210' }}>
       <Navbar />
       <Box
+        component="main"
         sx={{
-          pt: 10,
+          flexGrow: 1,
+          pt: { xs: 5, md: 8 },
           pb: 6,
-          minHeight: '100vh',
-          background: 'linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)',
+          background: 'linear-gradient(135deg, #072210 0%, #0d3a1b 50%, #124d25 100%)',
         }}
       >
         <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
@@ -209,12 +220,12 @@ const Dashboard = () => {
                       transition: 'all 0.3s ease',
                       '&:hover': {
                         transform: 'translateY(-8px)',
-                        background: 'rgba(255, 255, 255, 0.15)',
+                        background: 'rgba(255, 249, 230, 0.2)',
                         boxShadow: '0 15px 35px rgba(0,0,0,0.2)'
                       }
                     }}
                   >
-                    <Box sx={{ bgcolor: 'rgba(255,255,255,0.1)', width: 80, height: 80, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto', mb: 2 }}>
+                    <Box sx={{ bgcolor: 'rgba(255, 249, 230, 0.15)', width: 80, height: 80, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto', mb: 2 }}>
                       <Person sx={{ fontSize: 40, color: '#fff' }} />
                     </Box>
                     <Typography variant="h5" fontWeight={700} sx={{ mb: 1 }}>My Profile</Typography>
@@ -234,7 +245,7 @@ const Dashboard = () => {
                         transition: 'all 0.3s ease',
                         '&:hover': {
                           transform: 'translateY(-8px)',
-                          background: 'rgba(255, 255, 255, 0.15)',
+                          background: 'rgba(255, 249, 230, 0.2)',
                           boxShadow: '0 15px 35px rgba(0,0,0,0.2)'
                         }
                       }}
@@ -258,7 +269,7 @@ const Dashboard = () => {
                         transition: 'all 0.3s ease',
                         '&:hover': {
                           transform: 'translateY(-8px)',
-                          background: 'rgba(255, 255, 255, 0.15)',
+                          background: 'rgba(255, 249, 230, 0.2)',
                           boxShadow: '0 15px 35px rgba(0,0,0,0.2)'
                         }
                       }}
@@ -283,7 +294,7 @@ const Dashboard = () => {
                       transition: 'all 0.3s ease',
                       '&:hover': {
                         transform: 'translateY(-8px)',
-                        background: 'rgba(255, 255, 255, 0.15)',
+                        background: 'rgba(255, 249, 230, 0.2)',
                         boxShadow: '0 15px 35px rgba(0,0,0,0.2)'
                       }
                     }}
@@ -486,7 +497,8 @@ const Dashboard = () => {
           </Fade>
         </Container>
       </Box>
-    </>
+      <Footer />
+    </Box>
   );
 };
 

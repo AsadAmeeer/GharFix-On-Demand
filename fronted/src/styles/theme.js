@@ -16,7 +16,7 @@ export const theme = createTheme({
     },
     background: {
       default: '#FAFBFC',
-      paper: '#ffffff',
+      paper: '#FFF9E6',
     },
     text: {
       primary: '#1A1A1A',
@@ -80,7 +80,7 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 16,
-          backgroundColor: '#ffffff',
+          backgroundColor: '#FFF9E6',
           transition: 'all 0.3s ease',
           boxShadow: '0 8px 24px rgba(0,0,0,0.05)',
           '&:hover': {
@@ -93,7 +93,7 @@ export const theme = createTheme({
     MuiPaper: {
       styleOverrides: {
         root: {
-          backgroundColor: '#ffffff',
+          backgroundColor: '#FFF9E6',
           boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
         },
         rounded: {

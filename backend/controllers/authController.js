@@ -1,4 +1,5 @@
-﻿const User = require('../models/User');
+const User = require('../models/User');
+const WorkerProfile = require('../models/WorkerProfile');
 const jwt = require('jsonwebtoken');
 
 const generateToken = (user) => {
@@ -11,39 +12,87 @@ const generateToken = (user) => {
 
 exports.register = async (req, res) => {
   try {
-    const { name, email, password, phone, address, role } = req.body;
+    const {
+      name,
+      email,
+      password,
+      phone,
+      address,
+      role,
+      cnic,
+      profession,
+      experience,
+      description,
+      hourlyRate,
+      skills,
+    } = req.body;
     
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res.status(400).json({ message: 'User already exists' });
+      return res.status(400).json({ message: 'User already exists with this email address' });
     }
+    
+    const userRole = role === 'worker' ? 'worker' : 'customer';
     
     const user = new User({
       name,
       email,
       password,
       phone,
+      cnic: cnic || '',
       address: address || {},
-      role: role || 'customer',
+      role: userRole,
     });
     
     await user.save();
+    
+    let workerProfile = null;
+    if (userRole === 'worker') {
+      const parsedSkills = Array.isArray(skills)
+        ? skills
+        : skills
+        ? skills.split(',').map((s) => s.trim()).filter(Boolean)
+        : [profession || 'Service Expert'];
+
+      workerProfile = new WorkerProfile({
+        userId: user._id,
+        profession: (profession || 'electrician').toLowerCase().trim(),
+        experience: Number(experience) || 1,
+        hourlyRate: Number(hourlyRate) || 800,
+        description:
+          description ||
+          `${name} is a skilled ${(profession || 'technician').toLowerCase()} providing verified home repair services.`,
+        skills: parsedSkills,
+        cnic: cnic || '',
+        location: {
+          city: address?.city || 'Lahore',
+          area: address?.street || '',
+        },
+        verified: false,
+      });
+
+      await workerProfile.save();
+    }
     
     const token = generateToken(user);
     
     res.status(201).json({
       success: true,
-      message: 'User created successfully',
+      message: 'Account created successfully',
       token,
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
+        phone: user.phone,
         role: user.role,
+        cnic: user.cnic,
+        address: user.address,
       },
+      workerProfile,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Server error', error: error.message });
+    res.status(500).json({ message: 'Server error during registration', error: error.message });
   }
 };
 
@@ -63,6 +112,11 @@ exports.login = async (req, res) => {
     
     const token = generateToken(user);
     
+    let workerProfile = null;
+    if (user.role === 'worker') {
+      workerProfile = await WorkerProfile.findOne({ userId: user._id });
+    }
+    
     res.json({
       success: true,
       message: 'Login successful',
@@ -71,8 +125,12 @@ exports.login = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        phone: user.phone,
         role: user.role,
+        cnic: user.cnic,
+        address: user.address,
       },
+      workerProfile,
     });
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
@@ -82,7 +140,17 @@ exports.login = async (req, res) => {
 exports.getMe = async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select('-password');
-    res.json(user);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    let workerProfile = null;
+    if (user.role === 'worker') {
+      workerProfile = await WorkerProfile.findOne({ userId: user._id });
+    }
+    res.json({
+      ...user.toObject(),
+      workerProfile,
+    });
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
   }

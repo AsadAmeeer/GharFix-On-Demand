@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import {
   Box,
   Container,
@@ -6,112 +7,312 @@ import {
   Typography,
   IconButton,
   Stack,
-  TextField,
-  Button,
+  Chip,
 } from '@mui/material';
 import {
-  HomeRepairService,
   Facebook,
   Twitter,
   Instagram,
   LinkedIn,
+  Phone,
+  Email,
+  LocationOn,
+  VerifiedUser,
+  Shield,
 } from '@mui/icons-material';
+import {
+  FooterWaveLeft,
+  FooterWaveRight,
+  GharFixFooterCenter,
+  GharFixToolboxIcon,
+} from './GharFixBranding';
 
 const Footer = () => {
   return (
-    <Box sx={{ bgcolor: '#1A1A1A', color: 'white', py: 6 }}>
-      <Container>
+    <Box
+      component="footer"
+      sx={{
+        bgcolor: '#0a3515',
+        color: '#FFFFFF',
+        pt: 6,
+        position: 'relative',
+        overflow: 'hidden',
+        borderTop: '3px solid #1fa348',
+      }}
+    >
+      {/* Upper Footer: Multi-column content */}
+      <Container maxWidth="lg" sx={{ pb: 5 }}>
         <Grid container spacing={4}>
+          {/* Brand & Mission Column */}
           <Grid item xs={12} md={4}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-              <HomeRepairService sx={{ color: '#FF6B00' }} />
-              <Typography variant="h5" fontWeight={700}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+              <GharFixToolboxIcon size={34} color="#FFFFFF" latchColor="#0a3515" />
+              <Typography variant="h5" fontWeight={900} letterSpacing="-0.5px">
                 GharFix
               </Typography>
             </Box>
-            <Typography variant="body2" sx={{ opacity: 0.7, mb: 2 }}>
-              Your trusted partner for all home maintenance and repair services.
-              Quality work, verified professionals, and 100% satisfaction guarantee.
+            <Typography variant="body2" sx={{ opacity: 0.85, mb: 2.5, lineHeight: 1.7 }}>
+              Pakistan's leading trusted platform connecting households with verified local
+              professionals for electrical, plumbing, carpentry, painting, masonry, and cleaning
+              services.
             </Typography>
+
+            <Stack direction="row" spacing={1} sx={{ mb: 3 }}>
+              <Chip
+                icon={<VerifiedUser sx={{ color: '#73d13d !important', fontSize: 16 }} />}
+                label="150+ Verified Pros"
+                size="small"
+                sx={{
+                  bgcolor: 'rgba(255,255,255,0.1)',
+                  color: '#FFFFFF',
+                  fontWeight: 600,
+                  fontSize: '0.75rem',
+                }}
+              />
+              <Chip
+                icon={<Shield sx={{ color: '#73d13d !important', fontSize: 16 }} />}
+                label="Safe & Inspected"
+                size="small"
+                sx={{
+                  bgcolor: 'rgba(255,255,255,0.1)',
+                  color: '#FFFFFF',
+                  fontWeight: 600,
+                  fontSize: '0.75rem',
+                }}
+              />
+            </Stack>
+
             <Stack direction="row" spacing={1}>
-              <IconButton sx={{ color: 'white', '&:hover': { color: '#FF6B00' } }}>
-                <Facebook />
+              <IconButton
+                sx={{
+                  color: '#FFFFFF',
+                  bgcolor: 'rgba(255,255,255,0.08)',
+                  '&:hover': { bgcolor: '#1fa348', transform: 'translateY(-2px)' },
+                  transition: 'all 0.2s',
+                }}
+              >
+                <Facebook fontSize="small" />
               </IconButton>
-              <IconButton sx={{ color: 'white', '&:hover': { color: '#FF6B00' } }}>
-                <Twitter />
+              <IconButton
+                sx={{
+                  color: '#FFFFFF',
+                  bgcolor: 'rgba(255,255,255,0.08)',
+                  '&:hover': { bgcolor: '#1fa348', transform: 'translateY(-2px)' },
+                  transition: 'all 0.2s',
+                }}
+              >
+                <Twitter fontSize="small" />
               </IconButton>
-              <IconButton sx={{ color: 'white', '&:hover': { color: '#FF6B00' } }}>
-                <Instagram />
+              <IconButton
+                sx={{
+                  color: '#FFFFFF',
+                  bgcolor: 'rgba(255,255,255,0.08)',
+                  '&:hover': { bgcolor: '#1fa348', transform: 'translateY(-2px)' },
+                  transition: 'all 0.2s',
+                }}
+              >
+                <Instagram fontSize="small" />
               </IconButton>
-              <IconButton sx={{ color: 'white', '&:hover': { color: '#FF6B00' } }}>
-                <LinkedIn />
+              <IconButton
+                sx={{
+                  color: '#FFFFFF',
+                  bgcolor: 'rgba(255,255,255,0.08)',
+                  '&:hover': { bgcolor: '#1fa348', transform: 'translateY(-2px)' },
+                  transition: 'all 0.2s',
+                }}
+              >
+                <LinkedIn fontSize="small" />
               </IconButton>
             </Stack>
           </Grid>
 
-          <Grid item xs={6} md={2}>
-            <Typography variant="h6" gutterBottom fontWeight={600}>
-              Services
+          {/* Services Column */}
+          <Grid item xs={6} sm={6} md={2}>
+            <Typography variant="subtitle1" fontWeight={800} gutterBottom sx={{ color: '#73d13d' }}>
+              Our Services
             </Typography>
-            {['Electrician', 'Plumber', 'Carpenter', 'Painter', 'Mason', 'Cleaner'].map((service) => (
+            {[
+              { label: 'Electricians', path: '/workers?profession=electrician' },
+              { label: 'Plumbers', path: '/workers?profession=plumber' },
+              { label: 'Carpenters', path: '/workers?profession=carpenter' },
+              { label: 'Painters', path: '/workers?profession=painter' },
+              { label: 'Masons', path: '/workers?profession=mason' },
+              { label: 'Cleaners', path: '/workers?profession=cleaner' },
+            ].map((service) => (
               <Typography
-                key={service}
+                key={service.label}
+                component={Link}
+                to={service.path}
                 variant="body2"
-                sx={{ mb: 1, opacity: 0.7, cursor: 'pointer', '&:hover': { opacity: 1 } }}
-              >
-                {service}
-              </Typography>
-            ))}
-          </Grid>
-
-          <Grid item xs={6} md={2}>
-            <Typography variant="h6" gutterBottom fontWeight={600}>
-              Company
-            </Typography>
-            {['About Us', 'Contact', 'Blog', 'Careers', 'Privacy Policy', 'Terms of Service'].map((item) => (
-              <Typography
-                key={item}
-                variant="body2"
-                sx={{ mb: 1, opacity: 0.7, cursor: 'pointer', '&:hover': { opacity: 1 } }}
-              >
-                {item}
-              </Typography>
-            ))}
-          </Grid>
-
-          <Grid item xs={12} md={4}>
-            <Typography variant="h6" gutterBottom fontWeight={600}>
-              Newsletter
-            </Typography>
-            <Typography variant="body2" sx={{ opacity: 0.7, mb: 2 }}>
-              Subscribe to get updates on offers and new services
-            </Typography>
-            <Stack direction="row" spacing={1}>
-              <TextField
-                size="small"
-                placeholder="Your email"
                 sx={{
-                  bgcolor: 'rgba(255,255,255,0.1)',
-                  borderRadius: 2,
-                  '& .MuiInputBase-root': { color: 'white' },
-                  '& .MuiOutlinedInput-root': {
-                    '& fieldset': { borderColor: 'rgba(255,255,255,0.3)' },
-                  },
+                  display: 'block',
+                  mb: 1.2,
+                  opacity: 0.8,
+                  textDecoration: 'none',
+                  color: '#FFFFFF',
+                  transition: 'all 0.2s',
+                  '&:hover': { opacity: 1, color: '#73d13d', transform: 'translateX(4px)' },
                 }}
-              />
-              <Button variant="contained" sx={{ bgcolor: '#FF6B00' }}>
-                Subscribe
-              </Button>
+              >
+                {service.label}
+              </Typography>
+            ))}
+          </Grid>
+
+          {/* Quick Links Column */}
+          <Grid item xs={6} sm={6} md={2}>
+            <Typography variant="subtitle1" fontWeight={800} gutterBottom sx={{ color: '#73d13d' }}>
+              Quick Links
+            </Typography>
+            {[
+              { label: 'Find Professionals', path: '/workers' },
+              { label: 'About GharFix', path: '/about' },
+              { label: 'Customer Dashboard', path: '/dashboard' },
+              { label: 'My Bookings', path: '/my-bookings' },
+              { label: 'Admin Portal', path: '/admin' },
+              { label: 'Register as Worker', path: '/register' },
+            ].map((item) => (
+              <Typography
+                key={item.label}
+                component={Link}
+                to={item.path}
+                variant="body2"
+                sx={{
+                  display: 'block',
+                  mb: 1.2,
+                  opacity: 0.8,
+                  textDecoration: 'none',
+                  color: '#FFFFFF',
+                  transition: 'all 0.2s',
+                  '&:hover': { opacity: 1, color: '#73d13d', transform: 'translateX(4px)' },
+                }}
+              >
+                {item.label}
+              </Typography>
+            ))}
+          </Grid>
+
+          {/* Cities Coverage & Contact */}
+          <Grid item xs={12} sm={12} md={4}>
+            <Typography variant="subtitle1" fontWeight={800} gutterBottom sx={{ color: '#73d13d' }}>
+              Coverage Across Pakistan
+            </Typography>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, mb: 2.5 }}>
+              {[
+                'Lahore',
+                'Karachi',
+                'Islamabad',
+                'Rawalpindi',
+                'Multan',
+                'Faisalabad',
+                'Peshawar',
+                'Gujranwala',
+                'Sialkot',
+                'Quetta',
+                'Hyderabad',
+              ].map((city) => (
+                <Chip
+                  key={city}
+                  component={Link}
+                  to={`/workers?city=${city}`}
+                  clickable
+                  label={city}
+                  size="small"
+                  sx={{
+                    bgcolor: 'rgba(255,255,255,0.08)',
+                    color: '#FFFFFF',
+                    fontSize: '0.75rem',
+                    textDecoration: 'none',
+                    '&:hover': { bgcolor: '#1fa348' },
+                  }}
+                />
+              ))}
+            </Box>
+
+            <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1, color: '#73d13d' }}>
+              Need Assistance?
+            </Typography>
+            <Stack spacing={0.8}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, opacity: 0.85 }}>
+                <Phone sx={{ fontSize: 16, color: '#73d13d' }} />
+                <Typography variant="body2">+92 300 1234567 / 042-111-GHARFIX</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, opacity: 0.85 }}>
+                <Email sx={{ fontSize: 16, color: '#73d13d' }} />
+                <Typography variant="body2">support@gharfix.com</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, opacity: 0.85 }}>
+                <LocationOn sx={{ fontSize: 16, color: '#73d13d' }} />
+                <Typography variant="body2">Gulberg III, Lahore, Pakistan</Typography>
+              </Box>
             </Stack>
           </Grid>
         </Grid>
-
-        <Box sx={{ borderTop: '1px solid rgba(255,255,255,0.1)', mt: 4, pt: 4, textAlign: 'center' }}>
-          <Typography variant="body2" sx={{ opacity: 0.5 }}>
-            © 2024 GharFix - Your Trusted Home Service Provider. All rights reserved.
-          </Typography>
-        </Box>
       </Container>
+
+      {/* 
+        BOTTOM BRAND BAR WITH WAVES
+        Exact reproduction of the bottom bar from the user's uploaded image:
+        - Deep green base horizontal bar
+        - Swooping wave ribbons on bottom-left and bottom-right
+        - Centered `--- [Toolbox] GharFix ---` badge
+      */}
+      <Box
+        sx={{
+          position: 'relative',
+          width: '100%',
+          bgcolor: '#082b11',
+          borderTop: '1px solid rgba(115, 209, 61, 0.25)',
+          py: 2,
+          overflow: 'hidden',
+        }}
+      >
+        {/* Left Bottom Wave Ribbon */}
+        <Box
+          sx={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            width: { xs: '120px', sm: '200px', md: '280px' },
+            height: '65px',
+            pointerEvents: 'none',
+          }}
+        >
+          <FooterWaveLeft />
+        </Box>
+
+        {/* Right Bottom Wave Ribbon */}
+        <Box
+          sx={{
+            position: 'absolute',
+            bottom: 0,
+            right: 0,
+            width: { xs: '120px', sm: '200px', md: '280px' },
+            height: '65px',
+            pointerEvents: 'none',
+          }}
+        >
+          <FooterWaveRight />
+        </Box>
+
+        {/* Center Logo with Horizontal Divider Lines */}
+        <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 2 }}>
+          <GharFixFooterCenter />
+
+          <Typography
+            variant="caption"
+            sx={{
+              display: 'block',
+              textAlign: 'center',
+              opacity: 0.65,
+              mt: 1,
+              fontSize: '0.78rem',
+            }}
+          >
+            © {new Date().getFullYear()} GharFix. All Rights Reserved. Trusted Home Repairs Across Pakistan.
+          </Typography>
+        </Container>
+      </Box>
     </Box>
   );
 };

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import {
   Container,
   Typography,
@@ -32,19 +33,45 @@ const MyBookings = () => {
 
   const fetchBookings = useCallback(async () => {
     try {
-      let response;
-      if (user?.role === 'customer') {
-        response = await API.get('/bookings/my-bookings');
-      } else if (user?.role === 'worker') {
-        response = await API.get('/workers/my-bookings');
+      let apiBookings = [];
+      try {
+        let response;
+        if (user?.role === 'customer') {
+          response = await API.get('/bookings/my-bookings');
+        } else if (user?.role === 'worker') {
+          response = await API.get('/workers/my-bookings');
+        }
+        if (Array.isArray(response?.data)) {
+          apiBookings = response.data;
+        }
+      } catch (apiErr) {
+        // API offline or error
       }
-      setBookings(response?.data || []);
+
+      // Check for user-specific locally confirmed bookings
+      let localBookings = [];
+      try {
+        const localKey = `gharfix_bookings_${user?.id || user?.email || 'guest'}`;
+        localBookings = JSON.parse(localStorage.getItem(localKey) || '[]');
+      } catch (err) {}
+
+      // Combine unique bookings
+      const combined = [...localBookings];
+      const seenIds = new Set(localBookings.map((b) => b._id?.toString()));
+      for (const b of apiBookings) {
+        if (!seenIds.has(b._id?.toString())) {
+          combined.push(b);
+          seenIds.add(b._id?.toString());
+        }
+      }
+
+      setBookings(combined);
     } catch (error) {
-      console.error('Failed to fetch bookings:', error);
+      setBookings([]);
     } finally {
       setLoading(false);
     }
-  }, [user?.role]);
+  }, [user?.id, user?.email, user?.role]);
 
   useEffect(() => {
     fetchBookings();
@@ -106,10 +133,10 @@ const MyBookings = () => {
   }
 
   return (
-    <>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: '#f7fcf8' }}>
       <Navbar />
-      <Box sx={{ py: 6, minHeight: 'calc(100vh - 64px)', bgcolor: 'background.default' }}>
-      <Container>
+      <Box component="main" sx={{ flexGrow: 1, py: { xs: 5, md: 7 } }}>
+        <Container>
       <Typography variant="h4" gutterBottom sx={{ fontWeight: 700 }}>
         My Bookings
       </Typography>
@@ -121,12 +148,62 @@ const MyBookings = () => {
       )}
 
       {bookings.length === 0 ? (
-        <Paper sx={{ p: 4, textAlign: 'center' }}>
-          <Typography>No bookings found.</Typography>
+        <Paper
+          sx={{
+            p: 6,
+            textAlign: 'center',
+            borderRadius: 4,
+            bgcolor: '#ffffff',
+            border: '1.5px solid #dcfce7',
+            boxShadow: '0 8px 30px rgba(15, 81, 40, 0.05)',
+          }}
+        >
+          <Typography variant="h5" fontWeight={800} color="#0f5128" gutterBottom>
+            {user?.role === 'worker' ? 'No Job Requests Yet' : 'No Bookings Yet'}
+          </Typography>
+          <Typography color="text.secondary" sx={{ maxWidth: 520, mx: 'auto', mb: 3 }}>
+            {user?.role === 'worker'
+              ? 'When customers in your city book your services, incoming job orders will be displayed securely here.'
+              : 'You have not placed any service orders yet. Browse verified professionals to book your first service!'}
+          </Typography>
+          {user?.role !== 'worker' && (
+            <Button
+              variant="contained"
+              component={Link}
+              to="/workers"
+              sx={{
+                bgcolor: '#16a34a',
+                color: '#ffffff',
+                fontWeight: 700,
+                borderRadius: '24px',
+                px: 4,
+                py: 1.2,
+                textTransform: 'none',
+                '&:hover': { bgcolor: '#15803d' },
+              }}
+            >
+              Find a Professional Now
+            </Button>
+          )}
         </Paper>
       ) : (
         bookings.map((booking) => (
-          <Paper key={booking._id} sx={{ p: 3, mb: 2 }}>
+          <Paper
+            key={booking._id}
+            elevation={0}
+            sx={{
+              p: 3,
+              mb: 2.5,
+              borderRadius: '22px',
+              border: '1.5px solid #e2e8f0',
+              boxShadow: '0 4px 18px rgba(0, 0, 0, 0.04)',
+              transition: 'all 0.25s ease',
+              '&:hover': {
+                borderColor: '#16a34a',
+                boxShadow: '0 8px 25px rgba(22, 163, 74, 0.1)',
+              },
+            }}
+          >
             <Grid container spacing={2}>
               <Grid item xs={12} md={3}>
                 <Typography variant="subtitle2" color="text.secondary">Service Provider</Typography>
@@ -212,9 +289,10 @@ const MyBookings = () => {
           <Button onClick={handleSubmitReview} variant="contained">Submit Review</Button>
         </DialogActions>
       </Dialog>
-    </Container>
+      </Container>
+      </Box>
+      <Footer />
     </Box>
-    </>
   );
 };
 
