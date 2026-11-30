@@ -493,7 +493,7 @@ export const buildWorkerDashboardObjects = (
     )
   );
 
-  const firstName = (user?.name || 'Tariq').trim().split(' ')[0];
+  const firstName = (user?.name || 'Muhammad Abdullah').trim().split(' ')[0];
   const professionLabel = workerProfile?.profession
     ? workerProfile.profession.charAt(0).toUpperCase() +
       workerProfile.profession.slice(1)

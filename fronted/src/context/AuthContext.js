@@ -61,12 +61,17 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       // Fallback for offline demo credentials
       const cleanEmail = (email || '').trim().toLowerCase();
+      const savedProfileRaw = localStorage.getItem(`gharfix_profile_${cleanEmail}`);
+      const savedProfile = savedProfileRaw ? JSON.parse(savedProfileRaw) : {};
       if (cleanEmail === 'admin@gharfix.com' && password === 'password123') {
+        const savedAvatar = localStorage.getItem(`gharfix_avatar_${cleanEmail}`) || '';
         const mockAdminUser = {
           id: 'admin-1',
           name: 'GharFix Administrator',
           email: 'admin@gharfix.com',
           role: 'admin',
+          ...savedProfile,
+          profileImage: savedAvatar,
         };
         const mockToken = 'mock-admin-token';
         localStorage.setItem('token', mockToken);
@@ -75,12 +80,20 @@ export const AuthProvider = ({ children }) => {
         setUser(mockAdminUser);
         return { success: true, token: mockToken, user: mockAdminUser };
       }
-      if (cleanEmail === 'ahmed.customer@gmail.com' && password === 'password123') {
+      if (
+        (cleanEmail === 'ahmed.customer@gmail.com' ||
+          cleanEmail === 'asad.customer@gmail.com' ||
+          cleanEmail === 'asadameer656@gmail.com') &&
+        password === 'password123'
+      ) {
+        const savedAvatar = localStorage.getItem(`gharfix_avatar_${cleanEmail}`) || '';
         const mockCustUser = {
           id: 'cust-1',
-          name: 'Ahmed Khan',
-          email: 'ahmed.customer@gmail.com',
+          name: 'Asad Ameer',
+          email: cleanEmail,
           role: 'customer',
+          ...savedProfile,
+          profileImage: savedAvatar,
         };
         const mockToken = 'mock-cust-token';
         localStorage.setItem('token', mockToken);
@@ -89,12 +102,19 @@ export const AuthProvider = ({ children }) => {
         setUser(mockCustUser);
         return { success: true, token: mockToken, user: mockCustUser };
       }
-      if (cleanEmail === 'kashif@electrician.com' && password === 'password123') {
+      if (
+        (cleanEmail === 'kashif@electrician.com' ||
+          cleanEmail === 'abdullah@electrician.com') &&
+        password === 'password123'
+      ) {
+        const savedAvatar = localStorage.getItem(`gharfix_avatar_${cleanEmail}`) || '';
         const mockWorkerUser = {
           id: 'worker-1',
-          name: 'Kashif Mehmood',
-          email: 'kashif@electrician.com',
+          name: 'Muhammad Abdullah',
+          email: cleanEmail,
           role: 'worker',
+          ...savedProfile,
+          profileImage: savedAvatar,
         };
         const mockToken = 'mock-worker-token';
         localStorage.setItem('token', mockToken);
@@ -116,6 +136,69 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
+  const updateUserProfile = async (profileUpdates) => {
+    const cleanEmail = (user?.email || '').trim().toLowerCase();
+    let mergedUser = {
+      ...user,
+      ...profileUpdates,
+      address: {
+        ...(user?.address || {}),
+        ...(profileUpdates?.address || {}),
+      },
+    };
+
+    if (token && !token.startsWith('mock-')) {
+      try {
+        const res = await API.put('/auth/profile', profileUpdates);
+        if (res?.data?.user) {
+          mergedUser = { ...mergedUser, ...res.data.user };
+        }
+      } catch (error) {
+        console.error('Failed to sync profile details to server, saved locally:', error);
+      }
+    }
+
+    if (cleanEmail) {
+      localStorage.setItem(
+        `gharfix_profile_${cleanEmail}`,
+        JSON.stringify({
+          name: mergedUser.name,
+          phone: mergedUser.phone,
+          cnic: mergedUser.cnic,
+          address: mergedUser.address,
+        })
+      );
+    }
+
+    setUser(mergedUser);
+    localStorage.setItem('user', JSON.stringify(mergedUser));
+    return mergedUser;
+  };
+
+  const updateProfilePicture = async (profileImage) => {
+    const cleanEmail = (user?.email || '').trim().toLowerCase();
+    if (cleanEmail) {
+      if (profileImage) {
+        localStorage.setItem(`gharfix_avatar_${cleanEmail}`, profileImage);
+      } else {
+        localStorage.removeItem(`gharfix_avatar_${cleanEmail}`);
+      }
+    }
+
+    if (token && !token.startsWith('mock-')) {
+      try {
+        await API.put('/auth/profile-picture', { profileImage });
+      } catch (error) {
+        console.error('Failed to sync profile picture to server, saved locally:', error);
+      }
+    }
+
+    const updatedUser = { ...user, profileImage };
+    setUser(updatedUser);
+    localStorage.setItem('user', JSON.stringify(updatedUser));
+    return updatedUser;
+  };
+
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -124,7 +207,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfilePicture, updateUserProfile }}>
       {children}
     </AuthContext.Provider>
   );

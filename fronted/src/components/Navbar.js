@@ -138,7 +138,7 @@ const Navbar = () => {
             gap: 1.5,
           }}
         >
-          <Avatar sx={{ bgcolor: '#145e28', fontWeight: 700 }}>
+          <Avatar src={user.profileImage || undefined} sx={{ bgcolor: '#145e28', fontWeight: 700 }}>
             {user.name?.[0] || 'U'}
           </Avatar>
           <Box sx={{ overflow: 'hidden' }}>
@@ -411,6 +411,7 @@ const Navbar = () => {
                 }}
               >
                 <Avatar
+                  src={user.profileImage || undefined}
                   sx={{
                     width: 28,
                     height: 28,

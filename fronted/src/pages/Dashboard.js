@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useThemeMode } from '../context/ThemeContext';
@@ -30,6 +30,7 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  Tooltip,
 } from '@mui/material';
 import {
   Home as HomeIcon,
@@ -55,6 +56,8 @@ import {
   KeyboardArrowDown,
   Menu as MenuIcon,
   Work,
+  PhotoCamera,
+  DeleteOutline,
 } from '@mui/icons-material';
 
 const STAT_ICON_MAP = {
@@ -209,8 +212,32 @@ const getFieldInputStyle = (isDark) => ({
   },
 });
 
+const resizeImageToDataUrl = (file, maxDim = 320, quality = 0.84) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const width = Math.round(img.width * scale);
+        const height = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
 const Dashboard = ({ themeVariant }) => {
-  const { user, logout } = useAuth();
+  const { user, logout, updateProfilePicture, updateUserProfile } = useAuth();
+  const fileInputRef = useRef(null);
   const { isDark } = useThemeMode();
   const fieldInputStyle = getFieldInputStyle(isDark);
   const navigate = useNavigate();
@@ -245,6 +272,29 @@ const Dashboard = ({ themeVariant }) => {
     location: { city: '', area: '' },
     skills: '',
   });
+
+  // Personal details form state (for both Customer & Worker)
+  const [personalForm, setPersonalForm] = useState({
+    name: user?.name || '',
+    phone: user?.phone || '',
+    cnic: user?.cnic || '',
+    city: user?.address?.city || '',
+    street: user?.address?.street || '',
+    pincode: user?.address?.pincode || '',
+  });
+
+  useEffect(() => {
+    if (user) {
+      setPersonalForm({
+        name: user.name || '',
+        phone: user.phone || '',
+        cnic: user.cnic || '',
+        city: user.address?.city || '',
+        street: user.address?.street || '',
+        pincode: user.address?.pincode || '',
+      });
+    }
+  }, [user]);
 
   useEffect(() => {
     setWalletBalance(
@@ -289,9 +339,24 @@ const Dashboard = ({ themeVariant }) => {
         });
       }
     } catch (error) {
-      console.error('No worker profile found yet');
+      const cleanEmail = (user?.email || '').trim().toLowerCase();
+      const savedLocal = cleanEmail
+        ? localStorage.getItem(`gharfix_worker_profile_${cleanEmail}`)
+        : null;
+      if (savedLocal) {
+        const parsed = JSON.parse(savedLocal);
+        setWorkerProfile(parsed);
+        setFormData({
+          profession: parsed.profession || '',
+          experience: parsed.experience || '',
+          description: parsed.description || '',
+          hourlyRate: parsed.hourlyRate || '',
+          location: parsed.location || { city: '', area: '' },
+          skills: Array.isArray(parsed.skills) ? parsed.skills.join(', ') : '',
+        });
+      }
     }
-  }, [user?.id]);
+  }, [user?.id, user?.email]);
 
   useEffect(() => {
     if (user) {
@@ -365,23 +430,98 @@ const Dashboard = ({ themeVariant }) => {
 
   const handleWorkerSubmit = async (e) => {
     e.preventDefault();
+    const submitData = {
+      ...formData,
+      skills: formData.skills
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    };
+    const cleanEmail = (user?.email || '').trim().toLowerCase();
     try {
-      const submitData = {
-        ...formData,
-        skills: formData.skills.split(',').map((s) => s.trim()),
-      };
       await API.post('/workers/profile', submitData);
+      if (cleanEmail) {
+        localStorage.setItem(
+          `gharfix_worker_profile_${cleanEmail}`,
+          JSON.stringify(submitData)
+        );
+      }
       setNotice({
         type: 'success',
         text: 'Worker profile updated successfully!',
       });
       fetchWorkerProfile();
     } catch (error) {
+      if (cleanEmail) {
+        localStorage.setItem(
+          `gharfix_worker_profile_${cleanEmail}`,
+          JSON.stringify(submitData)
+        );
+        setWorkerProfile(submitData);
+        setNotice({
+          type: 'success',
+          text: 'Worker details saved to your profile!',
+        });
+      } else {
+        setNotice({
+          type: 'error',
+          text: error.response?.data?.message || 'Failed to update profile',
+        });
+      }
+    }
+  };
+
+  const handlePersonalChange = (e) => {
+    const { name, value } = e.target;
+    setPersonalForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handlePersonalSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await updateUserProfile({
+        name: personalForm.name,
+        phone: personalForm.phone,
+        cnic: personalForm.cnic,
+        address: {
+          city: personalForm.city,
+          street: personalForm.street,
+          pincode: personalForm.pincode,
+        },
+      });
+      setNotice({
+        type: 'success',
+        text: 'Personal details updated successfully!',
+      });
+    } catch (error) {
       setNotice({
         type: 'error',
-        text: error.response?.data?.message || 'Failed to update profile',
+        text: 'Failed to update personal details.',
       });
     }
+  };
+
+  const handleProfilePictureChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setNotice({ type: 'error', text: 'Please select a valid image file (JPG, PNG, WEBP).' });
+      return;
+    }
+    try {
+      const dataUrl = await resizeImageToDataUrl(file);
+      await updateProfilePicture(dataUrl);
+      setNotice({ type: 'success', text: 'Profile picture updated successfully!' });
+    } catch (err) {
+      setNotice({ type: 'error', text: 'Could not process the selected image.' });
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveProfilePicture = async () => {
+    await updateProfilePicture('');
+    setNotice({ type: 'info', text: 'Profile picture removed.' });
   };
 
   // Sidebar Content (shared between Desktop fixed sidebar and Mobile Drawer)
@@ -523,7 +663,7 @@ const Dashboard = ({ themeVariant }) => {
     </Box>
   );
 
-  const userDisplayName = user?.name || (isWorker ? 'Tariq Mehmood' : 'Asad Ameer');
+  const userDisplayName = user?.name || (isWorker ? 'Muhammad Abdullah' : 'Asad Ameer');
   const userEmail = user?.email || 'asadameer656@gmail.com';
 
   return (
@@ -1124,6 +1264,8 @@ const Dashboard = ({ themeVariant }) => {
                   >
                     <Box sx={{ position: 'relative', display: 'inline-block', mb: 1.5 }}>
                       <Avatar
+                        src={user?.profileImage || undefined}
+                        onClick={() => fileInputRef.current?.click()}
                         sx={{
                           width: 82,
                           height: 82,
@@ -1131,27 +1273,30 @@ const Dashboard = ({ themeVariant }) => {
                           fontSize: '2rem',
                           fontWeight: 800,
                           border: '3px solid #E7F7EA',
+                          cursor: 'pointer',
                         }}
                       >
                         {userDisplayName.charAt(0).toUpperCase()}
                       </Avatar>
-                      <Box
-                        sx={{
-                          position: 'absolute',
-                          bottom: 2,
-                          right: 2,
-                          width: 24,
-                          height: 24,
-                          borderRadius: '50%',
-                          bgcolor: '#0B8A43',
-                          border: '2px solid #FFFFFF',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <CheckCircle sx={{ fontSize: 15, color: '#FFFFFF' }} />
-                      </Box>
+                      <Tooltip title="Upload Profile Picture">
+                        <IconButton
+                          size="small"
+                          onClick={() => fileInputRef.current?.click()}
+                          sx={{
+                            position: 'absolute',
+                            bottom: 0,
+                            right: -2,
+                            width: 28,
+                            height: 28,
+                            bgcolor: '#0B8A43',
+                            color: '#FFFFFF',
+                            border: '2px solid #FFFFFF',
+                            '&:hover': { bgcolor: '#075B32' },
+                          }}
+                        >
+                          <PhotoCamera sx={{ fontSize: 15 }} />
+                        </IconButton>
+                      </Tooltip>
                     </Box>
 
                     <Typography sx={{ fontWeight: 800, fontSize: '1.18rem', color: themeTokens.textPrimary }}>
@@ -1194,7 +1339,7 @@ const Dashboard = ({ themeVariant }) => {
 
                     <Divider sx={{ borderColor: 'rgba(11, 138, 67, 0.1)', mb: 1.8 }} />
 
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mb: 2 }}>
                       <CalendarMonth sx={{ fontSize: 18, color: '#087C3D' }} />
                       <Box sx={{ textAlign: 'left' }}>
                         <Typography sx={{ fontSize: '0.74rem', color: themeTokens.textSecondary, lineHeight: 1.15 }}>
@@ -1205,6 +1350,22 @@ const Dashboard = ({ themeVariant }) => {
                         </Typography>
                       </Box>
                     </Box>
+
+                    <Button
+                      fullWidth
+                      size="small"
+                      variant="outlined"
+                      onClick={() => setActiveTab('settings')}
+                      sx={{
+                        borderRadius: '999px',
+                        borderColor: isDark ? 'rgba(74, 222, 128, 0.35)' : 'rgba(11, 138, 67, 0.3)',
+                        color: themeTokens.primary,
+                        fontWeight: 700,
+                        fontSize: '0.8rem',
+                      }}
+                    >
+                      Edit My Details
+                    </Button>
                   </Paper>
 
                   {/* Quick Actions Card */}
@@ -1556,30 +1717,179 @@ const Dashboard = ({ themeVariant }) => {
               <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary} sx={{ mb: 2.5 }}>
                 Account Settings
               </Typography>
-              <Grid container spacing={3}>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="overline" color={themeTokens.textSecondary}>Full Name</Typography>
-                  <Typography variant="h6" fontWeight={700} color={themeTokens.textPrimary}>{userDisplayName}</Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="overline" color={themeTokens.textSecondary}>Email</Typography>
-                  <Typography variant="h6" fontWeight={700} color={themeTokens.textPrimary}>{userEmail}</Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="overline" color={themeTokens.textSecondary}>Phone</Typography>
-                  <Typography variant="h6" fontWeight={700} color={themeTokens.textPrimary}>{user?.phone || '+92 300 0000000'}</Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="overline" color={themeTokens.textSecondary}>Account Role</Typography>
-                  <Typography variant="h6" fontWeight={700} color="#087C3D" sx={{ textTransform: 'capitalize' }}>
-                    {user?.role || 'customer'}
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 2.5,
+                  flexWrap: 'wrap',
+                  mb: 3,
+                  p: 2,
+                  borderRadius: '16px',
+                  bgcolor: themeTokens.surfaceMuted,
+                  border: '1px solid rgba(11, 138, 67, 0.14)',
+                }}
+              >
+                <Avatar
+                  src={user?.profileImage || undefined}
+                  sx={{
+                    width: 68,
+                    height: 68,
+                    bgcolor: '#087C3D',
+                    fontSize: '1.6rem',
+                    fontWeight: 800,
+                  }}
+                >
+                  {userDisplayName.charAt(0).toUpperCase()}
+                </Avatar>
+                <Box sx={{ flexGrow: 1 }}>
+                  <Typography fontWeight={800} color={themeTokens.textPrimary} sx={{ mb: 0.4 }}>
+                    Profile Picture
                   </Typography>
+                  <Typography variant="body2" color={themeTokens.textSecondary} sx={{ mb: 1.2 }}>
+                    Upload a clear photo (JPG, PNG, or WEBP) to display on your profile.
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1.2, flexWrap: 'wrap' }}>
+                    <Button
+                      size="small"
+                      variant="contained"
+                      startIcon={<PhotoCamera />}
+                      onClick={() => fileInputRef.current?.click()}
+                      sx={{ background: themeTokens.primaryGradient, borderRadius: '999px' }}
+                    >
+                      Upload Photo
+                    </Button>
+                    {user?.profileImage && (
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        color="error"
+                        startIcon={<DeleteOutline />}
+                        onClick={handleRemoveProfilePicture}
+                        sx={{ borderRadius: '999px' }}
+                      >
+                        Remove
+                      </Button>
+                    )}
+                  </Box>
+                </Box>
+              </Box>
+              <form onSubmit={handlePersonalSubmit}>
+                <Grid container spacing={2.5}>
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      fullWidth
+                      label="Full Name"
+                      name="name"
+                      value={personalForm.name}
+                      onChange={handlePersonalChange}
+                      required
+                      sx={fieldInputStyle}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      fullWidth
+                      label="Email Address"
+                      value={userEmail}
+                      disabled
+                      sx={fieldInputStyle}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      fullWidth
+                      label="Phone Number"
+                      name="phone"
+                      placeholder="e.g. +92 300 1234567"
+                      value={personalForm.phone}
+                      onChange={handlePersonalChange}
+                      sx={fieldInputStyle}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <TextField
+                      fullWidth
+                      label="CNIC (Optional)"
+                      name="cnic"
+                      placeholder="e.g. 35202-1234567-1"
+                      value={personalForm.cnic}
+                      onChange={handlePersonalChange}
+                      sx={fieldInputStyle}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={4}>
+                    <TextField
+                      fullWidth
+                      label="City"
+                      name="city"
+                      placeholder="e.g. Lahore"
+                      value={personalForm.city}
+                      onChange={handlePersonalChange}
+                      sx={fieldInputStyle}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={5}>
+                    <TextField
+                      fullWidth
+                      label="Street Address"
+                      name="street"
+                      placeholder="e.g. House 12, Block B, Gulberg"
+                      value={personalForm.street}
+                      onChange={handlePersonalChange}
+                      sx={fieldInputStyle}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={3}>
+                    <TextField
+                      fullWidth
+                      label="Postal Code"
+                      name="pincode"
+                      placeholder="e.g. 54000"
+                      value={personalForm.pincode}
+                      onChange={handlePersonalChange}
+                      sx={fieldInputStyle}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <Button
+                      type="submit"
+                      variant="contained"
+                      sx={{
+                        background: themeTokens.primaryGradient,
+                        borderRadius: '999px',
+                        px: 3.5,
+                        py: 1.1,
+                        fontWeight: 700,
+                      }}
+                    >
+                      Save Personal Details
+                    </Button>
+                    {isWorker && (
+                      <Button
+                        variant="outlined"
+                        onClick={() => setActiveTab('workerProfile')}
+                        sx={{ borderRadius: '999px', fontWeight: 700 }}
+                      >
+                        Edit Worker Trade Details
+                      </Button>
+                    )}
+                  </Grid>
                 </Grid>
-              </Grid>
+              </form>
             </Paper>
           )}
         </Box>
       </Box>
+
+      {/* Hidden File Input for Profile Picture Upload */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        style={{ display: 'none' }}
+        onChange={handleProfilePictureChange}
+      />
 
       {/* Wallet / Withdrawal Dialog */}
       <Dialog open={walletDialogOpen} onClose={() => setWalletDialogOpen(false)} maxWidth="xs" fullWidth>

@@ -756,7 +756,7 @@ const Login = () => {
                     <Chip
                       label="👤 Customer"
                       size="small"
-                      onClick={() => setFormData({ email: 'ahmed.customer@gmail.com', password: 'password123' })}
+                      onClick={() => setFormData({ email: 'asad.customer@gmail.com', password: 'password123' })}
                       sx={{
                         cursor: 'pointer',
                         fontWeight: 700,
@@ -771,7 +771,7 @@ const Login = () => {
                     <Chip
                       label="🧰 Worker"
                       size="small"
-                      onClick={() => setFormData({ email: 'kashif@electrician.com', password: 'password123' })}
+                      onClick={() => setFormData({ email: 'abdullah@electrician.com', password: 'password123' })}
                       sx={{
                         cursor: 'pointer',
                         fontWeight: 700,

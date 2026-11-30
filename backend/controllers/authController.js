@@ -88,6 +88,7 @@ exports.register = async (req, res) => {
         role: user.role,
         cnic: user.cnic,
         address: user.address,
+        profileImage: user.profileImage || '',
       },
       workerProfile,
     });
@@ -129,6 +130,7 @@ exports.login = async (req, res) => {
         role: user.role,
         cnic: user.cnic,
         address: user.address,
+        profileImage: user.profileImage || '',
       },
       workerProfile,
     });
@@ -153,5 +155,83 @@ exports.getMe = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
+  }
+};
+
+exports.updateMyProfile = async (req, res) => {
+  try {
+    const { name, phone, cnic, address } = req.body;
+    const updates = {};
+    if (typeof name === 'string' && name.trim()) updates.name = name.trim();
+    if (typeof phone === 'string') updates.phone = phone.trim();
+    if (typeof cnic === 'string') updates.cnic = cnic.trim();
+    if (address && typeof address === 'object') {
+      updates.address = {
+        street: typeof address.street === 'string' ? address.street.trim() : '',
+        city: typeof address.city === 'string' ? address.city.trim() : '',
+        pincode: typeof address.pincode === 'string' ? address.pincode.trim() : '',
+      };
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      { $set: updates },
+      { new: true }
+    ).select('-password');
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    res.json({
+      success: true,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        cnic: user.cnic,
+        address: user.address,
+        profileImage: user.profileImage || '',
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to update profile details', error: error.message });
+  }
+};
+
+exports.updateProfilePicture = async (req, res) => {
+  try {
+    const { profileImage } = req.body;
+    if (typeof profileImage !== 'string') {
+      return res.status(400).json({ message: 'Invalid profile image format' });
+    }
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      { profileImage },
+      { new: true }
+    ).select('-password');
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    res.json({
+      success: true,
+      profileImage: user.profileImage,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        cnic: user.cnic,
+        address: user.address,
+        profileImage: user.profileImage || '',
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to update profile picture', error: error.message });
   }
 };
