@@ -89,6 +89,20 @@ export const AuthProvider = ({ children }) => {
         setUser(mockCustUser);
         return { success: true, token: mockToken, user: mockCustUser };
       }
+      if (cleanEmail === 'kashif@electrician.com' && password === 'password123') {
+        const mockWorkerUser = {
+          id: 'worker-1',
+          name: 'Kashif Mehmood',
+          email: 'kashif@electrician.com',
+          role: 'worker',
+        };
+        const mockToken = 'mock-worker-token';
+        localStorage.setItem('token', mockToken);
+        localStorage.setItem('user', JSON.stringify(mockWorkerUser));
+        setToken(mockToken);
+        setUser(mockWorkerUser);
+        return { success: true, token: mockToken, user: mockWorkerUser };
+      }
       throw err;
     }
   };
