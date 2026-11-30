@@ -18,24 +18,6 @@ import {
 
 const featuredPros = [
   {
-    id: 'pro-1',
-    name: 'Mohammad Tariq',
-    nameUrdu: 'محمد طارق',
-    profession: 'Master Electrician & AC Specialist',
-    professionUrdu: 'ماہر الیکٹریشن و اے سی ٹیکنیشن',
-    city: 'Lahore (Gulberg & DHA)',
-    rating: 4.95,
-    reviewsCount: 154,
-    hourlyRate: 850,
-    experience: 10,
-    jobsCompleted: 540,
-    icon: <ElectricalServices sx={{ fontSize: 28 }} />,
-    color: '#0f5128',
-    avatarBg: 'linear-gradient(135deg, #15803d 0%, #166534 100%)',
-    tags: ['AC Repair', 'Wiring & DB', 'Inverter UPS', '30-Min Arrival'],
-    liveStatus: 'Active Now • 25 min dispatch',
-  },
-  {
     id: 'pro-2',
     name: 'Rashid Mehmood',
     nameUrdu: 'راشد محمود',
@@ -52,6 +34,24 @@ const featuredPros = [
     avatarBg: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
     tags: ['Motor Pump', 'Pipe Leakage', 'Geyser Install', 'Sanitary Fix'],
     liveStatus: 'Active Now • Immediate response',
+  },
+  {
+    id: 'pro-1',
+    name: 'Mohammad Tariq',
+    nameUrdu: 'محمد طارق',
+    profession: 'Master Electrician & AC Specialist',
+    professionUrdu: 'ماہر الیکٹریشن و اے سی ٹیکنیشن',
+    city: 'Lahore (Gulberg & DHA)',
+    rating: 4.95,
+    reviewsCount: 154,
+    hourlyRate: 850,
+    experience: 10,
+    jobsCompleted: 540,
+    icon: <ElectricalServices sx={{ fontSize: 28 }} />,
+    color: '#0f5128',
+    avatarBg: 'linear-gradient(135deg, #15803d 0%, #166534 100%)',
+    tags: ['AC Repair', 'Wiring & DB', 'Inverter UPS', '30-Min Arrival'],
+    liveStatus: 'Active Now • 25 min dispatch',
   },
   {
     id: 'pro-3',
@@ -80,7 +80,7 @@ const featuredPros = [
  * React / SVG showcase featuring authentic Pakistani service professionals,
  * landmark skyline vector watermark, and green gable roof canopy.
  */
-const HeroProsShowcase = () => {
+const HeroProsShowcase = ({ variant = 'floating' }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -93,6 +93,7 @@ const HeroProsShowcase = () => {
   }, [isPaused]);
 
   const pro = featuredPros[activeIndex];
+  const isFloating = variant === 'floating';
 
   return (
     <Box
@@ -101,26 +102,24 @@ const HeroProsShowcase = () => {
       sx={{
         position: 'relative',
         width: '100%',
-        maxWidth: '380px',
+        maxWidth: isFloating ? '375px' : '360px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        pt: 3.5,
+        pt: 4,
       }}
     >
-      {/* 
-        SATELLITE BADGES: Top Floating Pills matching Reference Mockup
-      */}
+      {/* SATELLITE BADGES: Top Floating Pills matching Reference Mockup */}
       <Box
         sx={{
           position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
+          top: 2,
+          left: 8,
+          right: -6,
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center',
+          alignItems: 'flex-start',
           gap: 1,
           zIndex: 10,
         }}

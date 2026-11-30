@@ -20,6 +20,7 @@ import {
   Work,
   Clear,
   CheckCircle,
+  VerifiedUser,
   Bolt,
   People,
   Tune,
@@ -27,11 +28,37 @@ import {
 import API from '../services/api';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { HeroWaveLeft, HeroWaveRight } from '../components/GharFixBranding';
-import PakistanMapBackground from '../components/PakistanMapBackground';
+import { AuthSkyClouds } from '../components/AuthVisuals';
+import {
+  WorkersHeroHouseWatermark,
+  WorkersHeroBirds,
+  WorkersHeroMinarSilhouette,
+  WorkersHeroBottomWaves,
+} from '../components/GharFixBranding';
 import HeroProsShowcase from '../components/HeroProsShowcase';
 import WorkerCard from '../components/WorkerCard';
 import { mockWorkers } from '../data/mockData';
+
+const HERO_BADGE_VARIANTS = [
+  {
+    key: 'verified',
+    icon: <VerifiedUser sx={{ color: '#16a34a', fontSize: 26 }} />,
+    line1: 'Verified',
+    line2: 'Professionals',
+  },
+  {
+    key: 'reliable',
+    icon: <Bolt sx={{ color: '#16a34a', fontSize: 28 }} />,
+    line1: 'Fast &',
+    line2: 'Reliable',
+  },
+  {
+    key: 'pakistan',
+    icon: <LocationOn sx={{ color: '#16a34a', fontSize: 27 }} />,
+    line1: 'Across',
+    line2: 'Pakistan',
+  },
+];
 
 const professions = [
   { value: '', label: 'All Professionals' },
@@ -233,82 +260,38 @@ const Workers = () => {
         sx={{
           position: 'relative',
           bgcolor: '#f2faf3',
-          background: 'linear-gradient(135deg, #f5fbf6 0%, #eaf6ec 45%, #f2faf3 100%)',
+          background: 'linear-gradient(135deg, #f3faf4 0%, #e7f6ea 50%, #f2faf3 100%)',
           minHeight: { xs: 'auto', lg: 'calc(100vh - 64px)' },
           display: 'flex',
           alignItems: 'center',
-          py: { xs: 5, md: 6, lg: 3 },
+          py: { xs: 5, md: 6, lg: 2 },
+          pb: { xs: 10, md: 12, lg: 6 },
           overflow: 'hidden',
           borderBottom: '1px solid rgba(20, 94, 40, 0.1)',
         }}
       >
-        {/* Authentic National Pakistani Map Watermark Background with City Hub Nodes */}
-        <PakistanMapBackground opacity={0.20} />
+        {/* Purely Coded Hero Backdrop Layers */}
+        <AuthSkyClouds />
+        <WorkersHeroHouseWatermark variant="subtle" />
+        <WorkersHeroBirds />
+        <WorkersHeroMinarSilhouette />
+        <WorkersHeroBottomWaves variant="workers" />
 
-        {/* Organic Green Wave Swoosh (Bottom Left Corner) */}
+        {/* Decorative Green Dot Matrix (Bottom-Left above wave) */}
         <Box
           sx={{
             position: 'absolute',
-            bottom: 0,
-            left: 0,
-            width: { xs: '150px', sm: '220px', md: '280px' },
-            height: { xs: '90px', sm: '130px', md: '160px' },
-            pointerEvents: 'none',
-            zIndex: 1,
-          }}
-        >
-          <HeroWaveLeft />
-        </Box>
-
-        {/* Organic Green Wave Swoosh (Bottom Right Corner) */}
-        <Box
-          sx={{
-            position: 'absolute',
-            bottom: 0,
-            right: 0,
-            width: { xs: '150px', sm: '220px', md: '280px' },
-            height: { xs: '90px', sm: '130px', md: '160px' },
-            pointerEvents: 'none',
-            zIndex: 1,
-          }}
-        >
-          <HeroWaveRight />
-        </Box>
-
-        {/* Decorative Green Dot Matrix (Left edge) */}
-        <Box
-          sx={{
-            position: 'absolute',
-            left: { xs: '10px', md: '30px' },
-            bottom: '90px',
+            left: { xs: '12px', md: '28px' },
+            bottom: { xs: '80px', md: '105px' },
             display: { xs: 'none', sm: 'grid' },
-            gridTemplateColumns: 'repeat(4, 8px)',
+            gridTemplateColumns: 'repeat(5, 7px)',
             gap: '8px',
             opacity: 0.45,
             zIndex: 2,
             pointerEvents: 'none',
           }}
         >
-          {Array.from({ length: 24 }).map((_, i) => (
-            <Box key={i} sx={{ width: 4, height: 4, borderRadius: '50%', bgcolor: '#1fa348' }} />
-          ))}
-        </Box>
-
-        {/* Decorative Green Dot Matrix (Right edge) */}
-        <Box
-          sx={{
-            position: 'absolute',
-            right: { xs: '10px', md: '30px' },
-            bottom: '90px',
-            display: { xs: 'none', sm: 'grid' },
-            gridTemplateColumns: 'repeat(4, 8px)',
-            gap: '8px',
-            opacity: 0.45,
-            zIndex: 2,
-            pointerEvents: 'none',
-          }}
-        >
-          {Array.from({ length: 24 }).map((_, i) => (
+          {Array.from({ length: 20 }).map((_, i) => (
             <Box key={i} sx={{ width: 4, height: 4, borderRadius: '50%', bgcolor: '#1fa348' }} />
           ))}
         </Box>
@@ -388,131 +371,88 @@ const Workers = () => {
                 Connect with verified and trusted service providers across Pakistan
               </Typography>
 
-              {/* 3 Individual Rounded Feature Cards from Reference Image */}
+              {/* 3 Variant-Driven White Feature Cards */}
               <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
-                {/* Card 1: Verified Professionals */}
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1.2,
-                    bgcolor: 'rgba(255, 255, 255, 0.95)',
-                    border: '1.5px solid #dcfce7',
-                    borderRadius: '16px',
-                    px: 2,
-                    py: 1,
-                    boxShadow: '0 4px 14px rgba(22, 101, 52, 0.05)',
-                  }}
-                >
-                  <CheckCircle sx={{ color: '#16a34a', fontSize: 28 }} />
-                  <Box>
-                    <Typography variant="body2" fontWeight={800} color="#0f172a" sx={{ lineHeight: 1.2 }}>
-                      Verified
-                    </Typography>
-                    <Typography variant="body2" fontWeight={800} color="#0f172a" sx={{ lineHeight: 1.2 }}>
-                      Professionals
-                    </Typography>
-                  </Box>
-                </Box>
-
-                {/* Card 2: Fast & Reliable */}
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1.2,
-                    bgcolor: 'rgba(255, 255, 255, 0.95)',
-                    border: '1.5px solid #dcfce7',
-                    borderRadius: '16px',
-                    px: 2,
-                    py: 1,
-                    boxShadow: '0 4px 14px rgba(22, 101, 52, 0.05)',
-                  }}
-                >
-                  <Bolt sx={{ color: '#16a34a', fontSize: 30 }} />
-                  <Box>
-                    <Typography variant="body2" fontWeight={800} color="#0f172a" sx={{ lineHeight: 1.2 }}>
-                      Fast &
-                    </Typography>
-                    <Typography variant="body2" fontWeight={800} color="#0f172a" sx={{ lineHeight: 1.2 }}>
-                      Reliable
-                    </Typography>
-                  </Box>
-                </Box>
-
-                {/* Card 3: Across Pakistan */}
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1.2,
-                    bgcolor: 'rgba(255, 255, 255, 0.95)',
-                    border: '1.5px solid #dcfce7',
-                    borderRadius: '16px',
-                    px: 2,
-                    py: 1,
-                    boxShadow: '0 4px 14px rgba(22, 101, 52, 0.05)',
-                  }}
-                >
+                {HERO_BADGE_VARIANTS.map((badge) => (
                   <Box
+                    key={badge.key}
                     sx={{
-                      width: 28,
-                      height: 22,
-                      borderRadius: '4px',
-                      bgcolor: '#145e28',
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'center',
-                      color: '#ffffff',
-                      fontSize: '13px',
-                      fontWeight: 900,
+                      gap: 1.2,
+                      bgcolor: 'rgba(255, 255, 255, 0.96)',
+                      border: '1.5px solid #dcfce7',
+                      borderRadius: '16px',
+                      px: 2,
+                      py: 1,
+                      boxShadow: '0 6px 18px rgba(22, 101, 52, 0.06)',
+                      transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                      '&:hover': {
+                        transform: 'translateY(-2px)',
+                        boxShadow: '0 10px 24px rgba(22, 101, 52, 0.1)',
+                      },
                     }}
                   >
-                    🇵🇰
+                    {badge.icon}
+                    <Box>
+                      <Typography variant="body2" fontWeight={800} color="#0f172a" sx={{ lineHeight: 1.2 }}>
+                        {badge.line1}
+                      </Typography>
+                      <Typography variant="body2" fontWeight={800} color="#0f172a" sx={{ lineHeight: 1.2 }}>
+                        {badge.line2}
+                      </Typography>
+                    </Box>
                   </Box>
-                  <Box>
-                    <Typography variant="body2" fontWeight={800} color="#0f172a" sx={{ lineHeight: 1.2 }}>
-                      Across
-                    </Typography>
-                    <Typography variant="body2" fontWeight={800} color="#0f172a" sx={{ lineHeight: 1.2 }}>
-                      Pakistan
-                    </Typography>
-                  </Box>
-                </Box>
+                ))}
               </Stack>
             </Box>
 
-            {/* Right Column: Clean Generated Pakistani Workers Team Visual + Live Coded Pro Card */}
+            {/* Right Column: Edge-Blended Workers + House Visual with Overlapping Live Pro Card */}
             <Box
               sx={{
-                width: { xs: '100%', lg: '54%' },
+                width: { xs: '100%', lg: '55%' },
                 display: 'flex',
-                flexDirection: { xs: 'column', sm: 'row' },
+                flexDirection: { xs: 'column', md: 'row' },
                 alignItems: 'center',
-                justifyContent: 'center',
-                gap: 2,
+                justifyContent: { xs: 'center', lg: 'flex-end' },
                 position: 'relative',
               }}
             >
-              {/* Clean Generated Pakistani Craftsmen & Modern House Visual */}
+              {/* Seamlessly Blended Workers + Luxury Home Visual (No Rectangular Frame) */}
               <Box
                 component="img"
                 src="/images/pakistani-workers-team.jpg"
                 alt="Pakistani Verified Professionals"
                 sx={{
-                  width: { xs: '100%', sm: '48%', md: '50%' },
+                  width: { xs: '100%', sm: '85%', md: '68%', lg: '72%' },
                   height: 'auto',
-                  maxHeight: '340px',
-                  borderRadius: '24px',
+                  maxHeight: { xs: '320px', md: '390px', lg: '430px' },
                   objectFit: 'cover',
-                  boxShadow: '0 16px 36px rgba(22, 101, 52, 0.12)',
-                  border: '2px solid #dcfce7',
+                  objectPosition: 'center top',
+                  position: 'relative',
+                  transform: { xs: 'none', md: 'translate(-96px, 48px)' },
+                  zIndex: 3,
+                  WebkitMaskImage:
+                    'linear-gradient(to top, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 14%, rgba(0,0,0,1) 82%, rgba(0,0,0,0) 100%), linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 14%, rgba(0,0,0,1) 86%, rgba(0,0,0,0) 100%)',
+                  WebkitMaskComposite: 'source-in',
+                  maskImage:
+                    'linear-gradient(to top, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 14%, rgba(0,0,0,1) 82%, rgba(0,0,0,0) 100%), linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 14%, rgba(0,0,0,1) 86%, rgba(0,0,0,0) 100%)',
+                  maskComposite: 'intersect',
                 }}
               />
 
-              {/* 100% Coded Muhammad Tariq Live Pro Card */}
-              <Box sx={{ width: { xs: '100%', sm: '52%', md: '50%' } }}>
-                <HeroProsShowcase />
+              {/* Overlapping Floating Live Pro Showcase Card */}
+              <Box
+                sx={{
+                  width: { xs: '100%', sm: '380px', md: '360px' },
+                  ml: { xs: 0, md: '-105px', lg: '-130px' },
+                  mt: { xs: -3, md: 2 },
+                  position: 'relative',
+                  zIndex: 10,
+                  flexShrink: 0,
+                }}
+              >
+                <HeroProsShowcase variant="floating" />
               </Box>
             </Box>
           </Box>

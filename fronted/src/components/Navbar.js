@@ -26,7 +26,6 @@ import {
   PersonAdd,
   Logout,
   Person,
-  ArrowBack,
   Info as InfoIcon,
   People,
   Home as HomeIcon,
@@ -41,8 +40,6 @@ const Navbar = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [anchorEl, setAnchorEl] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
-
-  const isHomePage = location.pathname === '/';
 
   const handleMenuOpen = (event) => {
     setAnchorEl(event.currentTarget);
@@ -270,26 +267,8 @@ const Navbar = () => {
           zIndex: 10,
         }}
       >
-        {/* LEFT GROUP: Logo and Back Button */}
+        {/* LEFT GROUP: Brand Logo */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, md: 1.5 } }}>
-          {!isHomePage && (
-            <IconButton
-              onClick={() => navigate(-1)}
-              sx={{
-                width: { xs: 34, md: 38 },
-                height: { xs: 34, md: 38 },
-                bgcolor: '#FFFFFF',
-                color: '#0f5128',
-                border: '1.5px solid #dcfce7',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-                '&:hover': { bgcolor: '#f4fbf5', transform: 'scale(1.05)', borderColor: '#86efac' },
-              }}
-              title="Go Back"
-            >
-              <ArrowBack sx={{ fontSize: { xs: 18, md: 20 } }} />
-            </IconButton>
-          )}
-
           <Box
             onClick={handleLogoClick}
             sx={{
