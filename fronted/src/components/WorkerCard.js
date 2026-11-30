@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, Box, Typography, Button, Tooltip } from '@mui/material';
+import { useThemeMode } from '../context/ThemeContext';
 import {
   LocationOn,
   Star,
@@ -142,13 +143,14 @@ const WorkerCard = ({ worker }) => {
   const descriptionText =
     worker.description || 'Experienced verified professional ready to serve with guaranteed workmanship and customer satisfaction.';
 
+  const { isDark } = useThemeMode();
   return (
     <Card
       sx={{
         height: '100%',
-        bgcolor: '#FFFFFF',
+        bgcolor: isDark ? '#112017' : '#FFFFFF',
         borderRadius: '26px',
-        border: '1.5px solid #e2e8f0',
+        border: isDark ? '1.5px solid rgba(74, 222, 128, 0.18)' : '1.5px solid #e2e8f0',
         boxShadow: '0 8px 24px rgba(15, 81, 40, 0.06)',
         display: 'flex',
         flexDirection: 'column',
@@ -216,8 +218,8 @@ const WorkerCard = ({ worker }) => {
               {worker.isAvailable === false ? (
                 <Box
                   sx={{
-                    bgcolor: '#f1f5f9',
-                    color: '#64748b',
+                    bgcolor: isDark ? '#173021' : '#f1f5f9',
+                    color: isDark ? '#9FC0AA' : '#64748b',
                     borderRadius: '12px',
                     px: 1,
                     py: 0.25,
@@ -258,7 +260,7 @@ const WorkerCard = ({ worker }) => {
               sx={{
                 fontWeight: 800,
                 fontSize: { xs: '1.15rem', sm: '1.24rem' },
-                color: '#0f172a',
+                color: isDark ? '#ECFDF3' : '#0f172a',
                 lineHeight: 1.2,
                 mb: 0.3,
                 whiteSpace: 'nowrap',
@@ -339,21 +341,21 @@ const WorkerCard = ({ worker }) => {
           {/* Star Rating */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <Star sx={{ color: '#facc15', fontSize: 17 }} />
-            <Typography variant="body2" sx={{ fontWeight: 800, color: '#0f172a', fontSize: '0.85rem' }}>
+            <Typography variant="body2" sx={{ fontWeight: 800, color: isDark ? '#ECFDF3' : '#0f172a', fontSize: '0.85rem' }}>
               {ratingValue}
             </Typography>
-            <Typography variant="body2" sx={{ color: '#64748b', fontSize: '0.8rem' }}>
+            <Typography variant="body2" sx={{ color: isDark ? '#9FC0AA' : '#64748b', fontSize: '0.8rem' }}>
               ({reviewsCount} reviews)
             </Typography>
           </Box>
 
           {/* Vertical Divider */}
-          <Box sx={{ width: '1px', height: '14px', bgcolor: '#cbd5e1' }} />
+          <Box sx={{ width: '1px', height: '14px', bgcolor: isDark ? 'rgba(74, 222, 128, 0.25)' : '#cbd5e1' }} />
 
           {/* Experience */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <AccessTime sx={{ color: '#0284c7', fontSize: 15 }} />
-            <Typography variant="body2" sx={{ fontWeight: 700, color: '#334155', fontSize: '0.82rem' }}>
+            <Typography variant="body2" sx={{ fontWeight: 700, color: isDark ? '#D1FAE5' : '#334155', fontSize: '0.82rem' }}>
               {experienceYears} yrs exp.
             </Typography>
           </Box>
@@ -363,7 +365,7 @@ const WorkerCard = ({ worker }) => {
         <Typography
           variant="body2"
           sx={{
-            color: '#475569',
+            color: isDark ? '#9FC0AA' : '#475569',
             fontSize: '0.82rem',
             lineHeight: 1.45,
             display: '-webkit-box',

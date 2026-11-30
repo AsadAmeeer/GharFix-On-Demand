@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
+import { useThemeMode } from '../context/ThemeContext';
 
 /**
  * Variant configurations for the Customer Dashboard.
@@ -19,8 +20,27 @@ export const DASHBOARD_THEME_VARIANTS = {
     primaryHover: '#075B32',
     primaryGradient: 'linear-gradient(135deg, #087C3D 0%, #0B8A43 100%)',
     accentMint: '#E7F7EA',
+    surfaceMuted: '#F8FCF9',
     textPrimary: '#17243A',
     textSecondary: '#4E5D52',
+    headerBg: 'rgba(255, 255, 255, 0.85)',
+  },
+  mintDark: {
+    shellBg: 'linear-gradient(135deg, #08110C 0%, #0D1B13 55%, #09140E 100%)',
+    sidebarBg: '#0E1B13',
+    cardBg: '#112017',
+    cardBorder: '1px solid rgba(74, 222, 128, 0.16)',
+    cardShadow: '0 12px 30px rgba(0, 0, 0, 0.36)',
+    bannerBg: 'linear-gradient(120deg, #10261A 0%, #153523 58%, #1A422B 100%)',
+    safetyCardBg: 'linear-gradient(160deg, #11261A 0%, #173524 100%)',
+    primary: '#22C55E',
+    primaryHover: '#16A34A',
+    primaryGradient: 'linear-gradient(135deg, #0B8A43 0%, #16A34A 100%)',
+    accentMint: 'rgba(34, 197, 94, 0.16)',
+    surfaceMuted: '#15281D',
+    textPrimary: '#ECFDF3',
+    textSecondary: '#9FC0AA',
+    headerBg: 'rgba(14, 27, 19, 0.88)',
   },
 };
 
@@ -139,6 +159,7 @@ export const DashboardActivityChart = ({
   rangeVariant = '30d',
   unitLabel = 'Bookings',
 }) => {
+  const { isDark } = useThemeMode();
   const config = ACTIVITY_RANGE_VARIANTS[rangeVariant] || ACTIVITY_RANGE_VARIANTS['30d'];
   const values = config.points;
   const peakLabel = `${config.peakCount} ${unitLabel}`;
@@ -198,7 +219,7 @@ export const DashboardActivityChart = ({
                 y1={y}
                 x2={width - padRight}
                 y2={y}
-                stroke="#E5EFE7"
+                stroke={isDark ? '#1E3727' : '#E5EFE7'}
                 strokeWidth="1"
               />
               <text
@@ -207,7 +228,7 @@ export const DashboardActivityChart = ({
                 textAnchor="end"
                 fontSize="10"
                 fontWeight="600"
-                fill="#7D8C82"
+                fill={isDark ? '#9FC0AA' : '#7D8C82'}
               >
                 {tick}
               </text>
@@ -236,8 +257,8 @@ export const DashboardActivityChart = ({
               cx={pt.x}
               cy={pt.y}
               r={isPeak ? 5 : 3.4}
-              fill={isPeak ? '#087C3D' : '#FFFFFF'}
-              stroke="#0B8A43"
+              fill={isPeak ? '#22C55E' : isDark ? '#112017' : '#FFFFFF'}
+              stroke={isDark ? '#4ADE80' : '#0B8A43'}
               strokeWidth={isPeak ? 2.5 : 2}
             />
           );
@@ -251,16 +272,16 @@ export const DashboardActivityChart = ({
             width="88"
             height="22"
             rx="11"
-            fill="#17243A"
+            fill={isDark ? '#22C55E' : '#17243A'}
           />
-          <polygon points="-4,11 4,11 0,15" fill="#17243A" />
+          <polygon points="-4,11 4,11 0,15" fill={isDark ? '#22C55E' : '#17243A'} />
           <text
             x="0"
             y="3.5"
             textAnchor="middle"
             fontSize="10.5"
             fontWeight="700"
-            fill="#FFFFFF"
+            fill={isDark ? '#072210' : '#FFFFFF'}
           >
             {peakLabel}
           </text>

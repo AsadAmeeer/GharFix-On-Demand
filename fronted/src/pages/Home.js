@@ -17,6 +17,7 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useThemeMode } from '../context/ThemeContext';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import AIPriceEstimator from '../components/AIPriceEstimator';
@@ -28,6 +29,7 @@ import { HeroWaveLeft, HeroWaveRight } from '../components/GharFixBranding';
 const Home = () => {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
+  const { isDark } = useThemeMode();
 
   React.useEffect(() => {
     if (!loading && user) {
@@ -40,7 +42,7 @@ const Home = () => {
   }
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: '#ffffff' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: isDark ? '#0A140E' : '#ffffff' }}>
       <Navbar />
 
       <Box component="main" sx={{ flexGrow: 1 }}>

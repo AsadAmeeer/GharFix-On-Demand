@@ -13,6 +13,45 @@ html {
 body {
   font-family: 'Inter', 'Roboto', sans-serif;
   overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+[data-theme='dark'] body {
+  background-color: #0a140e;
+  color: #ecfdf3;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-track {
+  background: #0d1912;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: #16a34a;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+  background: #22c55e;
+}
+
+[data-theme='dark'] .glass {
+  background: rgba(17, 32, 23, 0.94);
+  border: 1px solid rgba(74, 222, 128, 0.16);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #eef4ff inset !important;
+  -webkit-text-fill-color: #17243a !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+[data-theme='dark'] input:-webkit-autofill,
+[data-theme='dark'] input:-webkit-autofill:hover,
+[data-theme='dark'] input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #0d1912 inset !important;
+  -webkit-text-fill-color: #ecfdf3 !important;
+  caret-color: #ecfdf3;
 }
 
 /* Custom Scrollbar */

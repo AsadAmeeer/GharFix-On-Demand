@@ -39,6 +39,7 @@ import {
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
+import { useThemeMode } from '../context/ThemeContext';
 import {
   AuthSkyClouds,
   MinarEPakistanWatermark,
@@ -74,6 +75,7 @@ const cities = [
 ];
 
 const Register = () => {
+  const { isDark } = useThemeMode();
   const navigate = useNavigate();
   const { register, user } = useAuth();
   const [activeStep, setActiveStep] = useState(0);
@@ -172,7 +174,7 @@ const Register = () => {
           display: 'block',
           fontWeight: 700,
           fontSize: '0.82rem',
-          color: '#1e293b',
+          color: isDark ? '#ECFDF3' : '#1e293b',
           mb: 0.5,
         }}
       >
@@ -185,11 +187,11 @@ const Register = () => {
   const inputStyle = {
     '& .MuiOutlinedInput-root': {
       borderRadius: '14px',
-      bgcolor: '#eef4ff',
+      bgcolor: isDark ? '#0D1912' : '#eef4ff',
       fontSize: '0.9rem',
       fontWeight: 500,
-      color: '#17243A',
-      '& fieldset': { borderColor: '#e2e8f0', borderWidth: '1px' },
+      color: isDark ? '#ECFDF3' : '#17243A',
+      '& fieldset': { borderColor: isDark ? 'rgba(74, 222, 128, 0.22)' : '#e2e8f0', borderWidth: '1px' },
       '&:hover fieldset': { borderColor: '#087C3D' },
       '&.Mui-focused fieldset': { borderColor: '#087C3D', borderWidth: '2px' },
     },
@@ -225,7 +227,7 @@ const Register = () => {
         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
           {/* Account Type Toggle Switch */}
           <Box sx={{ mb: 3 }}>
-            <Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: '#1e293b', mb: 1 }}>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: isDark ? '#ECFDF3' : '#1e293b', mb: 1 }}>
               Account Type / اکاؤنٹ کی قسم *
             </Typography>
             <Grid container spacing={1.5}>
@@ -244,12 +246,12 @@ const Register = () => {
                     fontWeight: 800,
                     fontSize: '0.92rem',
                     textTransform: 'none',
-                    bgcolor: !isWorker ? '#0f5128' : '#FFFFFF',
-                    color: !isWorker ? '#FFFFFF' : '#1e293b',
-                    borderColor: !isWorker ? '#0f5128' : '#86efac',
+                    bgcolor: !isWorker ? '#087C3D' : isDark ? '#15281D' : '#FFFFFF',
+                    color: !isWorker ? '#FFFFFF' : isDark ? '#D1FAE5' : '#1e293b',
+                    borderColor: !isWorker ? '#087C3D' : isDark ? 'rgba(74, 222, 128, 0.32)' : '#86efac',
                     boxShadow: !isWorker ? '0 4px 14px rgba(15, 81, 40, 0.3)' : 'none',
                     '&:hover': {
-                      bgcolor: !isWorker ? '#0b3d18' : '#f0fdf4',
+                      bgcolor: !isWorker ? '#075B32' : isDark ? '#1E3F2B' : '#f0fdf4',
                     },
                   }}
                 >
@@ -271,12 +273,12 @@ const Register = () => {
                     fontWeight: 800,
                     fontSize: '0.92rem',
                     textTransform: 'none',
-                    bgcolor: isWorker ? '#0f5128' : '#FFFFFF',
-                    color: isWorker ? '#FFFFFF' : '#1e293b',
-                    borderColor: isWorker ? '#0f5128' : '#86efac',
+                    bgcolor: isWorker ? '#087C3D' : isDark ? '#15281D' : '#FFFFFF',
+                    color: isWorker ? '#FFFFFF' : isDark ? '#D1FAE5' : '#1e293b',
+                    borderColor: isWorker ? '#087C3D' : isDark ? 'rgba(74, 222, 128, 0.32)' : '#86efac',
                     boxShadow: isWorker ? '0 4px 14px rgba(15, 81, 40, 0.3)' : 'none',
                     '&:hover': {
-                      bgcolor: isWorker ? '#0b3d18' : '#f0fdf4',
+                      bgcolor: isWorker ? '#075B32' : isDark ? '#1E3F2B' : '#f0fdf4',
                     },
                   }}
                 >
@@ -617,7 +619,9 @@ const Register = () => {
         maxHeight: { xs: 'none', md: '100vh' },
         overflow: { xs: 'auto', md: 'hidden' },
         position: 'relative',
-        background: 'linear-gradient(135deg, #F1F9F2 0%, #E6F7EA 52%, #DCFCE7 100%)',
+        background: isDark
+          ? 'linear-gradient(135deg, #09130D 0%, #102418 52%, #0A160F 100%)'
+          : 'linear-gradient(135deg, #F1F9F2 0%, #E6F7EA 52%, #DCFCE7 100%)',
       }}
     >
       {/* 1. Soft White Clouds in Upper Mint Sky */}
@@ -647,14 +651,15 @@ const Register = () => {
         }}
       />
 
-      {/* Soft Mint Readability Wash behind Left Welcome Typography */}
+      {/* Soft Mint / Dark Twilight Readability Wash behind Left Welcome Typography */}
       <Box
         sx={{
           display: { xs: 'none', md: 'block' },
           position: 'absolute',
           inset: 0,
-          background:
-            'radial-gradient(circle at 44% 19%, rgba(241, 249, 242, 0.88) 0%, rgba(241, 249, 242, 0.55) 36%, rgba(241, 249, 242, 0) 65%)',
+          background: isDark
+            ? 'linear-gradient(115deg, rgba(9, 19, 13, 0.45) 0%, rgba(9, 19, 13, 0.86) 48%, #09130D 85%)'
+            : 'radial-gradient(circle at 44% 19%, rgba(241, 249, 242, 0.88) 0%, rgba(241, 249, 242, 0.55) 36%, rgba(241, 249, 242, 0) 65%)',
           pointerEvents: 'none',
           zIndex: 2,
         }}
@@ -721,7 +726,7 @@ const Register = () => {
                     fontSize: { xs: '2.3rem', sm: '2.75rem', md: '3.1rem', lg: '3.4rem' },
                     lineHeight: 1.1,
                     letterSpacing: '-1px',
-                    color: '#17243A',
+                    color: isDark ? '#ECFDF3' : '#17243A',
                     mb: 1,
                   }}
                 >
@@ -729,14 +734,14 @@ const Register = () => {
                   <Box
                     component="span"
                     sx={{
-                      color: '#087C3D',
+                      color: isDark ? '#4ADE80' : '#087C3D',
                       position: 'relative',
                       display: 'inline-block',
                     }}
                   >
                     GharFix!
                     <Box sx={{ position: 'absolute', bottom: -5, left: 0, width: '100%' }}>
-                      <GreenBrushUnderline width="100%" color="#087C3D" />
+                      <GreenBrushUnderline width="100%" color={isDark ? '#4ADE80' : '#087C3D'} />
                     </Box>
                   </Box>
                 </Typography>
@@ -744,7 +749,7 @@ const Register = () => {
                 {/* Subtitle */}
                 <Typography
                   sx={{
-                    color: '#334155',
+                    color: isDark ? '#9FC0AA' : '#334155',
                     fontWeight: 600,
                     fontSize: { xs: '0.94rem', md: '1.02rem' },
                     mb: { xs: 2.4, md: 2.8 },
@@ -776,8 +781,8 @@ const Register = () => {
                         width: 46,
                         height: 46,
                         borderRadius: '50%',
-                        bgcolor: 'rgba(220, 252, 231, 0.92)',
-                        border: '1.5px solid rgba(134, 239, 172, 0.9)',
+                        bgcolor: isDark ? 'rgba(17, 32, 23, 0.9)' : 'rgba(220, 252, 231, 0.92)',
+                        border: isDark ? '1.5px solid rgba(74, 222, 128, 0.32)' : '1.5px solid rgba(134, 239, 172, 0.9)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -785,13 +790,13 @@ const Register = () => {
                         boxShadow: '0 4px 12px rgba(8, 124, 61, 0.12)',
                       }}
                     >
-                      <Shield sx={{ color: '#087C3D', fontSize: 24 }} />
+                      <Shield sx={{ color: isDark ? '#4ADE80' : '#087C3D', fontSize: 24 }} />
                     </Box>
                     <Box>
-                      <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: '#17243A', lineHeight: 1.22 }}>
+                      <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: isDark ? '#ECFDF3' : '#17243A', lineHeight: 1.22 }}>
                         Trusted Services
                       </Typography>
-                      <Typography sx={{ fontWeight: 600, fontSize: '0.84rem', color: '#475569', lineHeight: 1.22 }}>
+                      <Typography sx={{ fontWeight: 600, fontSize: '0.84rem', color: isDark ? '#9FC0AA' : '#475569', lineHeight: 1.22 }}>
                         Across Pakistan
                       </Typography>
                     </Box>
@@ -811,8 +816,8 @@ const Register = () => {
                         width: 46,
                         height: 46,
                         borderRadius: '50%',
-                        bgcolor: 'rgba(220, 252, 231, 0.92)',
-                        border: '1.5px solid rgba(134, 239, 172, 0.9)',
+                        bgcolor: isDark ? 'rgba(17, 32, 23, 0.9)' : 'rgba(220, 252, 231, 0.92)',
+                        border: isDark ? '1.5px solid rgba(74, 222, 128, 0.32)' : '1.5px solid rgba(134, 239, 172, 0.9)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -820,13 +825,13 @@ const Register = () => {
                         boxShadow: '0 4px 12px rgba(8, 124, 61, 0.12)',
                       }}
                     >
-                      <Bolt sx={{ color: '#087C3D', fontSize: 25 }} />
+                      <Bolt sx={{ color: isDark ? '#4ADE80' : '#087C3D', fontSize: 25 }} />
                     </Box>
                     <Box>
-                      <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: '#17243A', lineHeight: 1.22 }}>
+                      <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: isDark ? '#ECFDF3' : '#17243A', lineHeight: 1.22 }}>
                         Fast & Reliable
                       </Typography>
-                      <Typography sx={{ fontWeight: 600, fontSize: '0.84rem', color: '#475569', lineHeight: 1.22 }}>
+                      <Typography sx={{ fontWeight: 600, fontSize: '0.84rem', color: isDark ? '#9FC0AA' : '#475569', lineHeight: 1.22 }}>
                         Support
                       </Typography>
                     </Box>
@@ -846,8 +851,8 @@ const Register = () => {
                         width: 46,
                         height: 46,
                         borderRadius: '50%',
-                        bgcolor: 'rgba(220, 252, 231, 0.92)',
-                        border: '1.5px solid rgba(134, 239, 172, 0.9)',
+                        bgcolor: isDark ? 'rgba(17, 32, 23, 0.9)' : 'rgba(220, 252, 231, 0.92)',
+                        border: isDark ? '1.5px solid rgba(74, 222, 128, 0.32)' : '1.5px solid rgba(134, 239, 172, 0.9)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -855,13 +860,13 @@ const Register = () => {
                         boxShadow: '0 4px 12px rgba(8, 124, 61, 0.12)',
                       }}
                     >
-                      <Support247Icon size={25} color="#087C3D" />
+                      <Support247Icon size={25} color={isDark ? '#4ADE80' : '#087C3D'} />
                     </Box>
                     <Box>
-                      <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: '#17243A', lineHeight: 1.22 }}>
+                      <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: isDark ? '#ECFDF3' : '#17243A', lineHeight: 1.22 }}>
                         24/7 Customer
                       </Typography>
-                      <Typography sx={{ fontWeight: 600, fontSize: '0.84rem', color: '#475569', lineHeight: 1.22 }}>
+                      <Typography sx={{ fontWeight: 600, fontSize: '0.84rem', color: isDark ? '#9FC0AA' : '#475569', lineHeight: 1.22 }}>
                         Assistance
                       </Typography>
                     </Box>
@@ -881,11 +886,15 @@ const Register = () => {
                   mx: 'auto',
                   p: { xs: 2.4, sm: 2.8, md: 3.2 },
                   borderRadius: '30px',
-                  bgcolor: '#FFFFFF',
+                  bgcolor: isDark ? '#112017' : '#FFFFFF',
                   position: 'relative',
                   zIndex: 10,
-                  boxShadow: '0 20px 50px rgba(8, 124, 61, 0.14), 0 4px 18px rgba(0, 0, 0, 0.04)',
-                  border: '1.5px solid rgba(220, 252, 231, 0.95)',
+                  boxShadow: isDark
+                    ? '0 20px 50px rgba(0, 0, 0, 0.45)'
+                    : '0 20px 50px rgba(8, 124, 61, 0.14), 0 4px 18px rgba(0, 0, 0, 0.04)',
+                  border: isDark
+                    ? '1.5px solid rgba(74, 222, 128, 0.2)'
+                    : '1.5px solid rgba(220, 252, 231, 0.95)',
                   maxHeight: { xs: 'none', md: 'calc(100vh - 96px)' },
                   overflowY: 'auto',
                 }}
@@ -957,11 +966,14 @@ const Register = () => {
                         borderRadius: '24px',
                         px: 3,
                         py: 1.1,
-                        color: '#475569',
+                        color: isDark ? '#D1FAE5' : '#475569',
                         fontWeight: 700,
                         textTransform: 'none',
-                        border: '1.5px solid #cbd5e1',
-                        '&:hover': { bgcolor: '#f8fafc', borderColor: '#94a3b8' },
+                        border: isDark ? '1.5px solid rgba(74, 222, 128, 0.28)' : '1.5px solid #cbd5e1',
+                        '&:hover': {
+                          bgcolor: isDark ? '#173021' : '#f8fafc',
+                          borderColor: isDark ? '#4ADE80' : '#94a3b8',
+                        },
                       }}
                     >
                       Back
@@ -1045,15 +1057,15 @@ const Register = () => {
                       sx={{
                         py: 1.1,
                         borderRadius: '24px',
-                        border: '1.5px solid #cbd5e1',
-                        color: '#1e293b',
+                        border: isDark ? '1.5px solid rgba(74, 222, 128, 0.24)' : '1.5px solid #cbd5e1',
+                        color: isDark ? '#ECFDF3' : '#1e293b',
                         fontWeight: 700,
                         fontSize: '0.92rem',
                         textTransform: 'none',
-                        bgcolor: '#FFFFFF',
+                        bgcolor: isDark ? '#15281D' : '#FFFFFF',
                         '&:hover': {
-                          borderColor: '#94a3b8',
-                          bgcolor: '#f8fafc',
+                          borderColor: isDark ? '#4ADE80' : '#94a3b8',
+                          bgcolor: isDark ? '#1E3F2B' : '#f8fafc',
                         },
                       }}
                     >
@@ -1068,15 +1080,15 @@ const Register = () => {
                       sx={{
                         py: 1.1,
                         borderRadius: '24px',
-                        border: '1.5px solid #cbd5e1',
-                        color: '#1e293b',
+                        border: isDark ? '1.5px solid rgba(74, 222, 128, 0.24)' : '1.5px solid #cbd5e1',
+                        color: isDark ? '#ECFDF3' : '#1e293b',
                         fontWeight: 700,
                         fontSize: '0.92rem',
                         textTransform: 'none',
-                        bgcolor: '#FFFFFF',
+                        bgcolor: isDark ? '#15281D' : '#FFFFFF',
                         '&:hover': {
-                          borderColor: '#94a3b8',
-                          bgcolor: '#f8fafc',
+                          borderColor: isDark ? '#4ADE80' : '#94a3b8',
+                          bgcolor: isDark ? '#1E3F2B' : '#f8fafc',
                         },
                       }}
                     >

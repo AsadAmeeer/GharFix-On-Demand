@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
+import { useThemeMode } from '../context/ThemeContext';
 import Footer from '../components/Footer';
 import {
   Container,
@@ -24,6 +25,7 @@ import API from '../services/api';
 import { mockWorkers } from '../data/mockData';
 
 const Booking = () => {
+  const { isDark } = useThemeMode();
   const { id: workerId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -157,7 +159,7 @@ const Booking = () => {
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: '#f7fcf8' }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: isDark ? '#0A140E' : '#f7fcf8' }}>
         <Navbar />
         <Box component="main" sx={{ flexGrow: 1, py: { xs: 5, md: 8 } }}>
           <Container maxWidth="sm">
@@ -166,9 +168,9 @@ const Booking = () => {
           sx={{
             p: { xs: 3, sm: 4.5 },
             borderRadius: '26px',
-            border: '1.5px solid #e2e8f0',
-            boxShadow: '0 12px 35px rgba(15, 81, 40, 0.08)',
-            bgcolor: '#FFFFFF',
+            border: isDark ? '1.5px solid rgba(74, 222, 128, 0.18)' : '1.5px solid #e2e8f0',
+            boxShadow: isDark ? '0 12px 35px rgba(0, 0, 0, 0.36)' : '0 12px 35px rgba(15, 81, 40, 0.08)',
+            bgcolor: isDark ? '#112017' : '#FFFFFF',
           }}
         >
           {/* Back Button */}
@@ -189,7 +191,7 @@ const Booking = () => {
             Back to Professional Profile
           </Button>
 
-          <Typography variant="h4" sx={{ fontWeight: 900, color: '#0f172a', mb: 2 }}>
+          <Typography variant="h4" sx={{ fontWeight: 900, color: isDark ? '#ECFDF3' : '#0f172a', mb: 2 }}>
             Book Service Appointment
           </Typography>
 
@@ -232,7 +234,7 @@ const Booking = () => {
 
             <Box sx={{ flexGrow: 1, minWidth: 0 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.3 }}>
-                <Typography variant="h6" sx={{ fontWeight: 800, color: '#0f172a', lineHeight: 1.2 }} noWrap>
+                <Typography variant="h6" sx={{ fontWeight: 800, color: isDark ? '#ECFDF3' : '#0f172a', lineHeight: 1.2 }} noWrap>
                   {worker?.userId?.name || worker?.name || 'Verified Professional'}
                 </Typography>
                 <Box

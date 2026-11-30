@@ -6,6 +6,7 @@ import {
   Home as HomeIcon,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { useThemeMode } from '../context/ThemeContext';
 
 /**
  * Pixel-Perfect Vector Icons matching Reference Image media_1795871053236_e7299520.jpg
@@ -161,6 +162,7 @@ const FloatingLeaf = ({ sx = {}, rotation = 0 }) => (
  */
 const HomeServicesGrid = () => {
   const navigate = useNavigate();
+  const { isDark } = useThemeMode();
 
   return (
     <Box
@@ -168,8 +170,10 @@ const HomeServicesGrid = () => {
       sx={{
         position: 'relative',
         width: '100%',
-        bgcolor: '#FCFDF9',
-        background: 'radial-gradient(ellipse at 50% 20%, rgba(240, 253, 244, 0.6) 0%, rgba(253, 253, 248, 0.9) 70%, #FCFDF9 100%)',
+        bgcolor: isDark ? '#0A140E' : '#FCFDF9',
+        background: isDark
+          ? 'radial-gradient(ellipse at 50% 20%, rgba(22, 163, 74, 0.12) 0%, rgba(10, 20, 14, 0.96) 70%, #0A140E 100%)'
+          : 'radial-gradient(ellipse at 50% 20%, rgba(240, 253, 244, 0.6) 0%, rgba(253, 253, 248, 0.9) 70%, #FCFDF9 100%)',
         pt: { xs: 5, md: 7 },
         pb: { xs: 8, md: 10 },
         overflow: 'hidden',
@@ -209,17 +213,17 @@ const HomeServicesGrid = () => {
             sx={{
               fontWeight: 800,
               fontSize: { xs: '1.75rem', sm: '2.3rem', md: '2.8rem' },
-              color: '#0f172a',
+              color: isDark ? '#ECFDF3' : '#0f172a',
               letterSpacing: '-0.02em',
               mb: 1.2,
             }}
           >
-            Explore Our <Box component="span" sx={{ color: '#16a34a' }}>Specialized Services</Box>
+            Explore Our <Box component="span" sx={{ color: isDark ? '#4ADE80' : '#16a34a' }}>Specialized Services</Box>
           </Typography>
           <Typography
             variant="body1"
             sx={{
-              color: '#475569',
+              color: isDark ? '#9FC0AA' : '#475569',
               fontSize: { xs: '0.95rem', md: '1.08rem' },
               maxWidth: 620,
               mx: 'auto',
@@ -238,8 +242,8 @@ const HomeServicesGrid = () => {
                   height: '100%',
                   minHeight: { xs: 'auto', sm: '195px' },
                   borderRadius: '26px',
-                  bgcolor: '#FFFFFF',
-                  border: '1.5px solid rgba(22, 163, 74, 0.14)',
+                  bgcolor: isDark ? '#112017' : '#FFFFFF',
+                  border: isDark ? '1.5px solid rgba(74, 222, 128, 0.18)' : '1.5px solid rgba(22, 163, 74, 0.14)',
                   boxShadow: '0 10px 30px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0,0,0,0.02)',
                   overflow: 'visible',
                   position: 'relative',
@@ -378,7 +382,7 @@ const HomeServicesGrid = () => {
                         sx={{
                           fontWeight: 800,
                           fontSize: { xs: '1.25rem', md: '1.35rem' },
-                          color: '#0f172a',
+                          color: isDark ? '#ECFDF3' : '#0f172a',
                           lineHeight: 1.2,
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
@@ -393,7 +397,7 @@ const HomeServicesGrid = () => {
                     <Typography
                       variant="body2"
                       sx={{
-                        color: '#475569',
+                        color: isDark ? '#9FC0AA' : '#475569',
                         fontSize: { xs: '0.82rem', md: '0.86rem' },
                         lineHeight: 1.45,
                         display: '-webkit-box',
@@ -448,9 +452,9 @@ const HomeServicesGrid = () => {
                           width: 32,
                           height: 32,
                           borderRadius: '50%',
-                          border: '1.5px solid #e2e8f0',
-                          bgcolor: '#ffffff',
-                          color: '#0f172a',
+                          border: isDark ? '1.5px solid rgba(74, 222, 128, 0.25)' : '1.5px solid #e2e8f0',
+                          bgcolor: isDark ? '#173021' : '#ffffff',
+                          color: isDark ? '#ECFDF3' : '#0f172a',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -497,7 +501,7 @@ const HomeServicesGrid = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#0f5128',
+              color: isDark ? '#4ADE80' : '#0f5128',
             }}
           >
             <HomeIcon sx={{ fontSize: 24 }} />

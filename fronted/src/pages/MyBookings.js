@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
+import { useThemeMode } from '../context/ThemeContext';
 import Footer from '../components/Footer';
 import {
   Container,
@@ -23,6 +24,7 @@ import {
 import API from '../services/api';
 
 const MyBookings = () => {
+  const { isDark } = useThemeMode();
   const location = useLocation();
   const { user } = useAuth();
   const [bookings, setBookings] = useState([]);
@@ -133,7 +135,7 @@ const MyBookings = () => {
   }
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: '#f7fcf8' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: isDark ? '#0A140E' : '#f7fcf8' }}>
       <Navbar />
       <Box component="main" sx={{ flexGrow: 1, py: { xs: 5, md: 7 } }}>
         <Container>
@@ -153,12 +155,12 @@ const MyBookings = () => {
             p: 6,
             textAlign: 'center',
             borderRadius: 4,
-            bgcolor: '#ffffff',
-            border: '1.5px solid #dcfce7',
-            boxShadow: '0 8px 30px rgba(15, 81, 40, 0.05)',
+            bgcolor: isDark ? '#112017' : '#ffffff',
+            border: isDark ? '1.5px solid rgba(74, 222, 128, 0.18)' : '1.5px solid #dcfce7',
+            boxShadow: isDark ? '0 8px 30px rgba(0, 0, 0, 0.36)' : '0 8px 30px rgba(15, 81, 40, 0.05)',
           }}
         >
-          <Typography variant="h5" fontWeight={800} color="#0f5128" gutterBottom>
+          <Typography variant="h5" fontWeight={800} color={isDark ? '#4ADE80' : '#0f5128'} gutterBottom>
             {user?.role === 'worker' ? 'No Job Requests Yet' : 'No Bookings Yet'}
           </Typography>
           <Typography color="text.secondary" sx={{ maxWidth: 520, mx: 'auto', mb: 3 }}>

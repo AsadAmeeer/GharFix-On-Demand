@@ -31,9 +31,12 @@ import {
   Home as HomeIcon,
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
+import { useThemeMode } from '../context/ThemeContext';
+import ThemeToggleButton from './ThemeToggleButton';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
+  const { isDark } = useThemeMode();
   const navigate = useNavigate();
   const location = useLocation();
   const theme = useTheme();
@@ -73,21 +76,21 @@ const Navbar = () => {
   const mainNavItems = user
     ? user.role === 'admin'
       ? [
-          { label: 'Admin Portal', path: '/admin', icon: <Person /> },
-          { label: 'Find Workers', path: '/workers', icon: <People /> },
-          { label: 'About Us', path: '/about', icon: <InfoIcon /> },
-        ]
-      : [
-          { label: 'Dashboard', path: '/dashboard', icon: <Dashboard /> },
-          { label: 'Find Workers', path: '/workers', icon: <People /> },
-          { label: 'My Bookings', path: '/my-bookings', icon: <BookOnline /> },
-          { label: 'About Us', path: '/about', icon: <InfoIcon /> },
-        ]
-    : [
-        { label: 'Home', path: '/', icon: <HomeIcon /> },
+        { label: 'Admin Portal', path: '/admin', icon: <Person /> },
         { label: 'Find Workers', path: '/workers', icon: <People /> },
         { label: 'About Us', path: '/about', icon: <InfoIcon /> },
-      ];
+      ]
+      : [
+        { label: 'Dashboard', path: '/dashboard', icon: <Dashboard /> },
+        { label: 'Find Workers', path: '/workers', icon: <People /> },
+        { label: 'My Bookings', path: '/my-bookings', icon: <BookOnline /> },
+        { label: 'About Us', path: '/about', icon: <InfoIcon /> },
+      ]
+    : [
+      { label: 'Home', path: '/', icon: <HomeIcon /> },
+      { label: 'Find Workers', path: '/workers', icon: <People /> },
+      { label: 'About Us', path: '/about', icon: <InfoIcon /> },
+    ];
 
   // Full items for mobile drawer
   const drawerNavItems = [...mainNavItems];
@@ -255,7 +258,8 @@ const Navbar = () => {
         sx={{
           maxWidth: '1380px',
           mx: 'auto',
-          bgcolor: '#FFFFFF',
+          bgcolor: isDark ? '#112017' : '#FFFFFF',
+          border: isDark ? '1px solid rgba(74, 222, 128, 0.16)' : 'none',
           borderRadius: { xs: '20px', md: '36px' },
           px: { xs: 2, sm: 3, md: 3.5 },
           py: { xs: 0.8, md: 1 },
@@ -309,7 +313,16 @@ const Navbar = () => {
                 component={Link}
                 to={item.path}
                 startIcon={React.cloneElement(item.icon, {
-                  sx: { fontSize: 18, color: isActive ? '#0f5128' : '#374151' },
+                  sx: {
+                    fontSize: 18,
+                    color: isActive
+                      ? isDark
+                        ? '#4ADE80'
+                        : '#0f5128'
+                      : isDark
+                        ? '#9FC0AA'
+                        : '#374151',
+                  },
                 })}
                 sx={{
                   px: { md: 1.8, lg: 2.4 },
@@ -317,16 +330,36 @@ const Navbar = () => {
                   borderRadius: '24px',
                   fontWeight: isActive ? 800 : 600,
                   fontSize: { md: '0.88rem', lg: '0.94rem' },
-                  color: isActive ? '#0f5128' : '#2d3748',
-                  bgcolor: isActive ? '#d4edd9' : 'transparent',
-                  border: isActive ? '1.5px solid #a7f3d0' : '1.5px solid transparent',
+                  color: isActive
+                    ? isDark
+                      ? '#4ADE80'
+                      : '#0f5128'
+                    : isDark
+                      ? '#ECFDF3'
+                      : '#2d3748',
+                  bgcolor: isActive
+                    ? isDark
+                      ? '#1E3F2B'
+                      : '#d4edd9'
+                    : 'transparent',
+                  border: isActive
+                    ? isDark
+                      ? '1.5px solid rgba(74, 222, 128, 0.35)'
+                      : '1.5px solid #a7f3d0'
+                    : '1.5px solid transparent',
                   boxShadow: isActive ? '0 2px 6px rgba(15, 81, 40, 0.12)' : 'none',
                   textTransform: 'none',
                   transition: 'all 0.2s ease',
                   whiteSpace: 'nowrap',
                   '&:hover': {
-                    bgcolor: isActive ? '#d4edd9' : 'rgba(20, 94, 40, 0.08)',
-                    color: '#0f5128',
+                    bgcolor: isActive
+                      ? isDark
+                        ? '#1E3F2B'
+                        : '#d4edd9'
+                      : isDark
+                        ? 'rgba(74, 222, 128, 0.1)'
+                        : 'rgba(20, 94, 40, 0.08)',
+                    color: isDark ? '#4ADE80' : '#0f5128',
                     borderColor: isActive ? '#86efac' : 'transparent',
                   },
                 }}
@@ -337,8 +370,9 @@ const Navbar = () => {
           })}
         </Stack>
 
-        {/* RIGHT GROUP: Mobile Hamburger OR Auth / Profile Controls */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 } }}>
+        {/* RIGHT GROUP: Theme Toggle + Mobile Hamburger OR Auth / Profile Controls */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.25 } }}>
+          <ThemeToggleButton variant="compact" />
           {isMobile && (
             <IconButton
               onClick={() => setDrawerOpen(true)}
@@ -360,19 +394,19 @@ const Navbar = () => {
                 variant="outlined"
                 sx={{
                   borderRadius: '24px',
-                  borderColor: 'rgba(20, 94, 40, 0.35)',
-                  color: '#145e28',
+                  borderColor: isDark ? 'rgba(74, 222, 128, 0.32)' : 'rgba(20, 94, 40, 0.35)',
+                  color: isDark ? '#ECFDF3' : '#145e28',
                   py: 0.5,
                   px: { xs: 1.2, sm: 2 },
                   fontWeight: 700,
                   textTransform: 'none',
-                  bgcolor: 'rgba(255, 255, 255, 0.9)',
+                  bgcolor: isDark ? '#15281D' : 'rgba(255, 255, 255, 0.9)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 1,
                   '&:hover': {
-                    borderColor: '#145e28',
-                    bgcolor: '#FFFFFF',
+                    borderColor: isDark ? '#4ADE80' : '#145e28',
+                    bgcolor: isDark ? '#1E3F2B' : '#FFFFFF',
                   },
                 }}
               >
@@ -408,8 +442,10 @@ const Navbar = () => {
                     minWidth: 200,
                     borderRadius: 3,
                     boxShadow: '0 10px 30px rgba(15, 45, 28, 0.12)',
-                    border: '1px solid rgba(11, 138, 67, 0.16)',
-                    bgcolor: '#FFFFFF',
+                    border: isDark
+                      ? '1px solid rgba(74, 222, 128, 0.2)'
+                      : '1px solid rgba(11, 138, 67, 0.16)',
+                    bgcolor: isDark ? '#112017' : '#FFFFFF',
                   },
                 }}
               >
@@ -482,14 +518,14 @@ const Navbar = () => {
                 to="/login"
                 sx={{
                   borderRadius: '24px',
-                  border: '1.5px solid #145e28',
-                  color: '#145e28',
+                  border: isDark ? '1.5px solid #4ADE80' : '1.5px solid #087C3D',
+                  color: isDark ? '#4ADE80' : '#087C3D',
                   fontWeight: 700,
                   py: { xs: 0.4, md: 0.6 },
                   px: { xs: 1.8, md: 2.8 },
                   textTransform: 'none',
                   fontSize: { xs: '0.82rem', md: '0.92rem' },
-                  bgcolor: '#FFFFFF',
+                  bgcolor: isDark ? '#112017' : '#FFFFFF',
                   whiteSpace: 'nowrap',
                   '&:hover': {
                     border: '1.5px solid #0b3d18',

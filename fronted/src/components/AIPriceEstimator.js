@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useThemeMode } from '../context/ThemeContext';
 import {
   Box,
   Typography,
@@ -109,6 +110,7 @@ export const GlowingHouseRoof = () => (
 );
 
 const AIPriceEstimator = () => {
+  const { isDark } = useThemeMode();
   const [formData, setFormData] = useState({
     profession: 'electrician',
     experience: '3',
@@ -175,11 +177,15 @@ const AIPriceEstimator = () => {
         sx={{
           p: { xs: 2.2, md: 2.6 },
           borderRadius: '24px',
-          bgcolor: '#FFFFFF',
+          bgcolor: isDark ? '#112017' : '#FFFFFF',
           position: 'relative',
           zIndex: 2,
-          boxShadow: '0 20px 55px rgba(0, 0, 0, 0.25)',
-          border: '1.5px solid rgba(255, 255, 255, 0.9)',
+          boxShadow: isDark
+            ? '0 20px 55px rgba(0, 0, 0, 0.5)'
+            : '0 20px 55px rgba(0, 0, 0, 0.25)',
+          border: isDark
+            ? '1.5px solid rgba(74, 222, 128, 0.22)'
+            : '1.5px solid rgba(255, 255, 255, 0.9)',
         }}
       >
         {/* Header: Sparkle + Title + Beta Badge */}
@@ -197,7 +203,7 @@ const AIPriceEstimator = () => {
               variant="h5"
               sx={{
                 fontWeight: 850,
-                color: '#0f172a',
+                color: isDark ? '#ECFDF3' : '#0f172a',
                 fontSize: { xs: '1.18rem', md: '1.32rem' },
                 letterSpacing: '-0.3px',
               }}
@@ -239,7 +245,7 @@ const AIPriceEstimator = () => {
               <Build sx={{ fontSize: 15, color: '#16a34a' }} />
               <Typography
                 variant="caption"
-                sx={{ fontWeight: 700, color: '#334155', fontSize: '0.82rem' }}
+                sx={{ fontWeight: 700, color: isDark ? '#D1FAE5' : '#334155', fontSize: '0.82rem' }}
               >
                 Service Type
               </Typography>
@@ -270,11 +276,11 @@ const AIPriceEstimator = () => {
               sx={{
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '12px',
-                  bgcolor: '#f8fafc',
+                  bgcolor: isDark ? '#0D1912' : '#f8fafc',
                   fontSize: '0.88rem',
                   fontWeight: 600,
-                  color: '#1e293b',
-                  '& fieldset': { borderColor: '#e2e8f0', borderWidth: '1.5px' },
+                  color: isDark ? '#ECFDF3' : '#1e293b',
+                  '& fieldset': { borderColor: isDark ? 'rgba(74, 222, 128, 0.22)' : '#e2e8f0', borderWidth: '1.5px' },
                   '&:hover fieldset': { borderColor: '#16a34a' },
                   '&.Mui-focused fieldset': { borderColor: '#16a34a', borderWidth: '2px' },
                 },
@@ -297,7 +303,7 @@ const AIPriceEstimator = () => {
               <CalendarMonth sx={{ fontSize: 15, color: '#16a34a' }} />
               <Typography
                 variant="caption"
-                sx={{ fontWeight: 700, color: '#334155', fontSize: '0.82rem' }}
+                sx={{ fontWeight: 700, color: isDark ? '#D1FAE5' : '#334155', fontSize: '0.82rem' }}
               >
                 Years of Experience
               </Typography>
@@ -328,11 +334,11 @@ const AIPriceEstimator = () => {
               sx={{
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '12px',
-                  bgcolor: '#f8fafc',
+                  bgcolor: isDark ? '#0D1912' : '#f8fafc',
                   fontSize: '0.88rem',
                   fontWeight: 600,
-                  color: '#1e293b',
-                  '& fieldset': { borderColor: '#e2e8f0', borderWidth: '1.5px' },
+                  color: isDark ? '#ECFDF3' : '#1e293b',
+                  '& fieldset': { borderColor: isDark ? 'rgba(74, 222, 128, 0.22)' : '#e2e8f0', borderWidth: '1.5px' },
                   '&:hover fieldset': { borderColor: '#16a34a' },
                   '&.Mui-focused fieldset': { borderColor: '#16a34a', borderWidth: '2px' },
                 },
@@ -391,24 +397,24 @@ const AIPriceEstimator = () => {
                 sx={{
                   p: 2.2,
                   borderRadius: '16px',
-                  bgcolor: '#f0fdf4',
-                  border: '1.5px solid #86efac',
+                  bgcolor: isDark ? '#173021' : '#f0fdf4',
+                  border: isDark ? '1.5px solid rgba(74, 222, 128, 0.35)' : '1.5px solid #86efac',
                   textAlign: 'center',
                 }}
               >
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.8, mb: 0.5 }}>
                   <CheckCircle sx={{ fontSize: 18, color: '#16a34a' }} />
-                  <Typography variant="caption" fontWeight={700} color="#166534">
+                  <Typography variant="caption" fontWeight={700} color={isDark ? '#86EFAC' : '#166534'}>
                     AI Market Estimate • 98% Accuracy
                   </Typography>
                 </Box>
-                <Typography variant="h4" fontWeight={900} color="#0f5128" sx={{ my: 0.5 }}>
+                <Typography variant="h4" fontWeight={900} color={isDark ? '#ECFDF3' : '#0f5128'} sx={{ my: 0.5 }}>
                   Rs. {prediction.predictedRate}
-                  <Typography component="span" variant="body2" color="#166534" fontWeight={600} sx={{ ml: 0.5 }}>
+                  <Typography component="span" variant="body2" color={isDark ? '#86EFAC' : '#166534'} fontWeight={600} sx={{ ml: 0.5 }}>
                     / hr
                   </Typography>
                 </Typography>
-                <Typography variant="caption" color="#15803d" display="block">
+                <Typography variant="caption" color={isDark ? '#4ADE80' : '#15803d'} display="block">
                   Expected range: {prediction.estimatedRange || `Rs. ${prediction.predictedRate - 100} - Rs. ${prediction.predictedRate + 150}`}
                 </Typography>
               </Box>

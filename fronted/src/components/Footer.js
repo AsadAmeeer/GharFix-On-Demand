@@ -25,18 +25,20 @@ import {
   FooterWaveRight,
   GharFixFooterCenter,
 } from './GharFixBranding';
+import { useThemeMode } from '../context/ThemeContext';
 
 const Footer = () => {
+  const { isDark } = useThemeMode();
   return (
     <Box
       component="footer"
       sx={{
-        bgcolor: '#0a3515',
+        bgcolor: isDark ? '#06110A' : '#0a3515',
         color: '#FFFFFF',
         pt: 6,
         position: 'relative',
         overflow: 'hidden',
-        borderTop: '3px solid #1fa348',
+        borderTop: isDark ? '2px solid rgba(74, 222, 128, 0.35)' : '3px solid #1fa348',
       }}
     >
       {/* Upper Footer: Multi-column content */}
@@ -48,7 +50,8 @@ const Footer = () => {
               sx={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                bgcolor: '#FFFFFF',
+                bgcolor: isDark ? '#112017' : '#FFFFFF',
+                border: isDark ? '1px solid rgba(74, 222, 128, 0.24)' : 'none',
                 borderRadius: '14px',
                 px: 1.8,
                 py: 0.75,
@@ -278,8 +281,10 @@ const Footer = () => {
         sx={{
           position: 'relative',
           width: '100%',
-          bgcolor: '#082b11',
-          borderTop: '1px solid rgba(115, 209, 61, 0.25)',
+          bgcolor: isDark ? '#040B06' : '#082b11',
+          borderTop: isDark
+            ? '1px solid rgba(74, 222, 128, 0.22)'
+            : '1px solid rgba(115, 209, 61, 0.25)',
           py: 2,
           overflow: 'hidden',
         }}

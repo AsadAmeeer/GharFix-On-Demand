@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box } from '@mui/material';
+import { useThemeMode } from '../context/ThemeContext';
 
 /**
  * Minar-e-Pakistan Landmark Silhouette with Flying Birds
@@ -178,40 +179,44 @@ export const GharFixHouseRoofIcon = ({ size = 52, color = '#16a34a' }) => (
 /**
  * Soft Subtle Sky Clouds SVG for Mint Backdrop
  */
-export const AuthSkyClouds = () => (
-  <Box
-    sx={{
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      right: 0,
-      height: '220px',
-      pointerEvents: 'none',
-      zIndex: 1,
-      opacity: 0.65,
-      overflow: 'hidden',
-    }}
-  >
-    <svg
-      viewBox="0 0 1440 220"
-      fill="none"
-      preserveAspectRatio="none"
-      xmlns="http://www.w3.org/2000/svg"
-      style={{ width: '100%', height: '100%' }}
+export const AuthSkyClouds = () => {
+  const { isDark } = useThemeMode();
+  const cloudFill = isDark ? 'rgba(34, 197, 94, 0.14)' : '#FFFFFF';
+  return (
+    <Box
+      sx={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        height: '220px',
+        pointerEvents: 'none',
+        zIndex: 1,
+        opacity: isDark ? 0.35 : 0.65,
+        overflow: 'hidden',
+      }}
     >
-      <path
-        d="M-40 150 Q 60 95, 160 130 Q 250 85, 360 135 Q 440 115, 510 155 L -40 155 Z"
-        fill="#FFFFFF"
-        opacity="0.55"
-      />
-      <path
-        d="M880 120 Q 980 65, 1110 105 Q 1220 55, 1340 100 Q 1410 85, 1480 125 L 880 125 Z"
-        fill="#FFFFFF"
-        opacity="0.45"
-      />
-    </svg>
-  </Box>
-);
+      <svg
+        viewBox="0 0 1440 220"
+        fill="none"
+        preserveAspectRatio="none"
+        xmlns="http://www.w3.org/2000/svg"
+        style={{ width: '100%', height: '100%' }}
+      >
+        <path
+          d="M-40 150 Q 60 95, 160 130 Q 250 85, 360 135 Q 440 115, 510 155 L -40 155 Z"
+          fill={cloudFill}
+          opacity="0.55"
+        />
+        <path
+          d="M880 120 Q 980 65, 1110 105 Q 1220 55, 1340 100 Q 1410 85, 1480 125 L 880 125 Z"
+          fill={cloudFill}
+          opacity="0.45"
+        />
+      </svg>
+    </Box>
+  );
+};
 
 /**
  * Authentic Multi-Color Google "G" Icon

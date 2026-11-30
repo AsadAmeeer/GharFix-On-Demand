@@ -3,6 +3,7 @@ import { Box, Container, Typography, Paper, Fade } from '@mui/material';
 import { CheckCircle, ArrowForward, ArrowDownward } from '@mui/icons-material';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { useThemeMode } from '../context/ThemeContext';
 import { AuthSkyClouds } from '../components/AuthVisuals';
 import {
   WorkersHeroBirds,
@@ -49,6 +50,7 @@ const ABOUT_STEP_VARIANTS = [
 
 const HERO_VARIANTS = {
   mint: {
+    pageBg: '#F4FBF5',
     background:
       'linear-gradient(135deg, #F3FBF4 0%, #E7F7EA 46%, #F4FBF5 100%)',
     badgeBg: 'rgba(215, 243, 221, 0.85)',
@@ -57,13 +59,36 @@ const HERO_VARIANTS = {
     titlePrimary: '#17243A',
     titleAccent: '#087C3D',
     subtitleColor: '#4E5D52',
+    cardBg: 'rgba(255, 255, 255, 0.96)',
+    cardBorder: 'rgba(255, 255, 255, 0.9)',
+    cardTitleColor: '#17243A',
+    cardDescColor: '#4F5E54',
     connectorBg: '#D8F1DE',
     connectorColor: '#0B6E37',
   },
+  mintDark: {
+    pageBg: '#0A140E',
+    background:
+      'linear-gradient(135deg, #09130D 0%, #102418 48%, #0A160F 100%)',
+    badgeBg: 'rgba(34, 197, 94, 0.16)',
+    badgeBorder: 'rgba(74, 222, 128, 0.28)',
+    badgeColor: '#86EFAC',
+    titlePrimary: '#ECFDF3',
+    titleAccent: '#4ADE80',
+    subtitleColor: '#9FC0AA',
+    cardBg: 'rgba(17, 32, 23, 0.96)',
+    cardBorder: 'rgba(74, 222, 128, 0.18)',
+    cardTitleColor: '#ECFDF3',
+    cardDescColor: '#A7C8B3',
+    connectorBg: '#193524',
+    connectorColor: '#4ADE80',
+  },
 };
 
-const About = ({ heroVariant = 'mint' }) => {
-  const theme = HERO_VARIANTS[heroVariant] || HERO_VARIANTS.mint;
+const About = ({ heroVariant }) => {
+  const { isDark } = useThemeMode();
+  const resolvedVariant = heroVariant || (isDark ? 'mintDark' : 'mint');
+  const theme = HERO_VARIANTS[resolvedVariant] || HERO_VARIANTS.mint;
 
   return (
     <Box
@@ -71,7 +96,7 @@ const About = ({ heroVariant = 'mint' }) => {
         display: 'flex',
         flexDirection: 'column',
         minHeight: '100vh',
-        bgcolor: '#F4FBF5',
+        bgcolor: theme.pageBg,
       }}
     >
       <Navbar />
@@ -207,8 +232,8 @@ const About = ({ heroVariant = 'mint' }) => {
                         flexDirection: 'column',
                         justifyContent: 'space-between',
                         borderRadius: '22px',
-                        bgcolor: 'rgba(255, 255, 255, 0.96)',
-                        border: '1px solid rgba(255, 255, 255, 0.9)',
+                        bgcolor: theme.cardBg,
+                        border: `1px solid ${theme.cardBorder}`,
                         boxShadow: '0 16px 38px rgba(15, 45, 28, 0.08)',
                         pt: { xs: 3, md: 3.25 },
                         px: { xs: 2.75, md: 3 },
@@ -256,7 +281,7 @@ const About = ({ heroVariant = 'mint' }) => {
                             sx={{
                               fontWeight: 800,
                               fontSize: { xs: '1.15rem', lg: '1.22rem' },
-                              color: '#17243A',
+                              color: theme.cardTitleColor,
                               lineHeight: 1.25,
                             }}
                           >
@@ -266,7 +291,7 @@ const About = ({ heroVariant = 'mint' }) => {
 
                         <Typography
                           sx={{
-                            color: '#4F5E54',
+                            color: theme.cardDescColor,
                             fontSize: '0.92rem',
                             lineHeight: 1.58,
                             mb: 2,

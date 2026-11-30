@@ -28,6 +28,7 @@ import {
 import API from '../services/api';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { useThemeMode } from '../context/ThemeContext';
 import { AuthSkyClouds } from '../components/AuthVisuals';
 import {
   WorkersHeroHouseWatermark,
@@ -87,6 +88,7 @@ const cities = [
 
 const Workers = () => {
   const location = useLocation();
+  const { isDark } = useThemeMode();
   const queryParams = new URLSearchParams(location.search);
   const initialProfession = queryParams.get('profession') || '';
   const initialCity = queryParams.get('city') || '';
@@ -242,7 +244,7 @@ const Workers = () => {
   };
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: '#fbfdfc' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: isDark ? '#0A140E' : '#fbfdfc' }}>
       <Navbar />
       <Box component="main" sx={{ flexGrow: 1 }}>
       {/* 
@@ -259,15 +261,19 @@ const Workers = () => {
       <Box
         sx={{
           position: 'relative',
-          bgcolor: '#f2faf3',
-          background: 'linear-gradient(135deg, #f3faf4 0%, #e7f6ea 50%, #f2faf3 100%)',
+          bgcolor: isDark ? '#0A140E' : '#f2faf3',
+          background: isDark
+            ? 'linear-gradient(135deg, #09130D 0%, #102418 50%, #0A160F 100%)'
+            : 'linear-gradient(135deg, #f3faf4 0%, #e7f6ea 50%, #f2faf3 100%)',
           minHeight: { xs: 'auto', lg: 'calc(100vh - 64px)' },
           display: 'flex',
           alignItems: 'center',
           py: { xs: 5, md: 6, lg: 2 },
           pb: { xs: 10, md: 12, lg: 6 },
           overflow: 'hidden',
-          borderBottom: '1px solid rgba(20, 94, 40, 0.1)',
+          borderBottom: isDark
+            ? '1px solid rgba(74, 222, 128, 0.14)'
+            : '1px solid rgba(20, 94, 40, 0.1)',
         }}
       >
         {/* Purely Coded Hero Backdrop Layers */}
@@ -334,7 +340,7 @@ const Workers = () => {
                 variant="h2"
                 sx={{
                   fontWeight: 900,
-                  color: '#0f172a',
+                  color: isDark ? '#ECFDF3' : '#0f172a',
                   fontSize: { xs: '2.4rem', sm: '3.1rem', md: '3.5rem' },
                   lineHeight: 1.08,
                   mb: 0.8,
@@ -347,7 +353,7 @@ const Workers = () => {
               <Typography
                 sx={{
                   fontWeight: 900,
-                  color: '#16a34a',
+                  color: isDark ? '#4ADE80' : '#16a34a',
                   fontSize: { xs: '2rem', sm: '2.5rem', md: '3rem' },
                   lineHeight: 1.25,
                   mb: 1.8,
@@ -360,7 +366,7 @@ const Workers = () => {
               <Typography
                 variant="h6"
                 sx={{
-                  color: '#475569',
+                  color: isDark ? '#9FC0AA' : '#475569',
                   fontWeight: 500,
                   fontSize: { xs: '0.98rem', md: '1.08rem' },
                   lineHeight: 1.6,
@@ -380,8 +386,8 @@ const Workers = () => {
                       display: 'flex',
                       alignItems: 'center',
                       gap: 1.2,
-                      bgcolor: 'rgba(255, 255, 255, 0.96)',
-                      border: '1.5px solid #dcfce7',
+                      bgcolor: isDark ? 'rgba(17, 32, 23, 0.94)' : 'rgba(255, 255, 255, 0.96)',
+                      border: isDark ? '1.5px solid rgba(74, 222, 128, 0.22)' : '1.5px solid #dcfce7',
                       borderRadius: '16px',
                       px: 2,
                       py: 1,
@@ -395,10 +401,10 @@ const Workers = () => {
                   >
                     {badge.icon}
                     <Box>
-                      <Typography variant="body2" fontWeight={800} color="#0f172a" sx={{ lineHeight: 1.2 }}>
+                      <Typography variant="body2" fontWeight={800} color={isDark ? '#ECFDF3' : '#0f172a'} sx={{ lineHeight: 1.2 }}>
                         {badge.line1}
                       </Typography>
-                      <Typography variant="body2" fontWeight={800} color="#0f172a" sx={{ lineHeight: 1.2 }}>
+                      <Typography variant="body2" fontWeight={800} color={isDark ? '#ECFDF3' : '#0f172a'} sx={{ lineHeight: 1.2 }}>
                         {badge.line2}
                       </Typography>
                     </Box>
@@ -472,10 +478,10 @@ const Workers = () => {
             mb: 3,
             p: { xs: 2, sm: 2.5 },
             borderRadius: '26px',
-            bgcolor: 'rgba(255, 255, 255, 0.96)',
+            bgcolor: isDark ? 'rgba(17, 32, 23, 0.96)' : 'rgba(255, 255, 255, 0.96)',
             backdropFilter: 'blur(12px)',
-            border: '1.5px solid rgba(11, 138, 67, 0.16)',
-            boxShadow: '0 16px 38px rgba(15, 45, 28, 0.08)',
+            border: isDark ? '1.5px solid rgba(74, 222, 128, 0.18)' : '1.5px solid rgba(11, 138, 67, 0.16)',
+            boxShadow: isDark ? '0 16px 38px rgba(0, 0, 0, 0.36)' : '0 16px 38px rgba(15, 45, 28, 0.08)',
             position: 'relative',
             zIndex: 10,
           }}
@@ -498,21 +504,21 @@ const Workers = () => {
                 ),
               }}
               sx={{
-                bgcolor: '#F6FCF7',
+                bgcolor: isDark ? '#0D1912' : '#F6FCF7',
                 borderRadius: '16px',
                 '& .MuiInputLabel-root': {
-                  color: '#3F5246',
+                  color: isDark ? '#9FC0AA' : '#3F5246',
                   fontWeight: 600,
                 },
                 '& .MuiInputLabel-root.Mui-focused': {
-                  color: '#087C3D',
+                  color: isDark ? '#4ADE80' : '#087C3D',
                 },
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '16px',
-                  color: '#17243A',
-                  '& fieldset': { borderColor: 'rgba(11, 138, 67, 0.2)' },
-                  '&:hover fieldset': { borderColor: '#0B8A43' },
-                  '&.Mui-focused fieldset': { borderColor: '#087C3D', borderWidth: '1.5px' },
+                  color: isDark ? '#ECFDF3' : '#17243A',
+                  '& fieldset': { borderColor: isDark ? 'rgba(74, 222, 128, 0.22)' : 'rgba(11, 138, 67, 0.2)' },
+                  '&:hover fieldset': { borderColor: isDark ? '#4ADE80' : '#0B8A43' },
+                  '&.Mui-focused fieldset': { borderColor: isDark ? '#4ADE80' : '#087C3D', borderWidth: '1.5px' },
                 },
               }}
             />
@@ -535,21 +541,21 @@ const Workers = () => {
                 ),
               }}
               sx={{
-                bgcolor: '#F6FCF7',
+                bgcolor: isDark ? '#0D1912' : '#F6FCF7',
                 borderRadius: '16px',
                 '& .MuiInputLabel-root': {
-                  color: '#3F5246',
+                  color: isDark ? '#9FC0AA' : '#3F5246',
                   fontWeight: 600,
                 },
                 '& .MuiInputLabel-root.Mui-focused': {
-                  color: '#087C3D',
+                  color: isDark ? '#4ADE80' : '#087C3D',
                 },
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '16px',
-                  color: '#17243A',
-                  '& fieldset': { borderColor: 'rgba(11, 138, 67, 0.2)' },
-                  '&:hover fieldset': { borderColor: '#0B8A43' },
-                  '&.Mui-focused fieldset': { borderColor: '#087C3D', borderWidth: '1.5px' },
+                  color: isDark ? '#ECFDF3' : '#17243A',
+                  '& fieldset': { borderColor: isDark ? 'rgba(74, 222, 128, 0.22)' : 'rgba(11, 138, 67, 0.2)' },
+                  '&:hover fieldset': { borderColor: isDark ? '#4ADE80' : '#0B8A43' },
+                  '&.Mui-focused fieldset': { borderColor: isDark ? '#4ADE80' : '#087C3D', borderWidth: '1.5px' },
                 },
               }}
             >
@@ -578,21 +584,21 @@ const Workers = () => {
                 ),
               }}
               sx={{
-                bgcolor: '#F6FCF7',
+                bgcolor: isDark ? '#0D1912' : '#F6FCF7',
                 borderRadius: '16px',
                 '& .MuiInputLabel-root': {
-                  color: '#3F5246',
+                  color: isDark ? '#9FC0AA' : '#3F5246',
                   fontWeight: 600,
                 },
                 '& .MuiInputLabel-root.Mui-focused': {
-                  color: '#087C3D',
+                  color: isDark ? '#4ADE80' : '#087C3D',
                 },
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '16px',
-                  color: '#17243A',
-                  '& fieldset': { borderColor: 'rgba(11, 138, 67, 0.2)' },
-                  '&:hover fieldset': { borderColor: '#0B8A43' },
-                  '&.Mui-focused fieldset': { borderColor: '#087C3D', borderWidth: '1.5px' },
+                  color: isDark ? '#ECFDF3' : '#17243A',
+                  '& fieldset': { borderColor: isDark ? 'rgba(74, 222, 128, 0.22)' : 'rgba(11, 138, 67, 0.2)' },
+                  '&:hover fieldset': { borderColor: isDark ? '#4ADE80' : '#0B8A43' },
+                  '&.Mui-focused fieldset': { borderColor: isDark ? '#4ADE80' : '#087C3D', borderWidth: '1.5px' },
                 },
               }}
             >
@@ -648,16 +654,16 @@ const Workers = () => {
                   onChange={handleFilterChange}
                   size="small"
                   sx={{
-                    bgcolor: '#F6FCF7',
+                    bgcolor: isDark ? '#0D1912' : '#F6FCF7',
                     borderRadius: '14px',
-                    '& .MuiInputLabel-root': { color: '#3F5246', fontWeight: 600 },
-                    '& .MuiInputLabel-root.Mui-focused': { color: '#087C3D' },
+                    '& .MuiInputLabel-root': { color: isDark ? '#9FC0AA' : '#3F5246', fontWeight: 600 },
+                    '& .MuiInputLabel-root.Mui-focused': { color: isDark ? '#4ADE80' : '#087C3D' },
                     '& .MuiOutlinedInput-root': {
                       borderRadius: '14px',
-                      color: '#17243A',
-                      '& fieldset': { borderColor: 'rgba(11, 138, 67, 0.2)' },
-                      '&:hover fieldset': { borderColor: '#0B8A43' },
-                      '&.Mui-focused fieldset': { borderColor: '#087C3D', borderWidth: '1.5px' },
+                      color: isDark ? '#ECFDF3' : '#17243A',
+                      '& fieldset': { borderColor: isDark ? 'rgba(74, 222, 128, 0.22)' : 'rgba(11, 138, 67, 0.2)' },
+                      '&:hover fieldset': { borderColor: isDark ? '#4ADE80' : '#0B8A43' },
+                      '&.Mui-focused fieldset': { borderColor: isDark ? '#4ADE80' : '#087C3D', borderWidth: '1.5px' },
                     },
                   }}
                 />
@@ -672,16 +678,16 @@ const Workers = () => {
                   onChange={handleFilterChange}
                   size="small"
                   sx={{
-                    bgcolor: '#F6FCF7',
+                    bgcolor: isDark ? '#0D1912' : '#F6FCF7',
                     borderRadius: '14px',
-                    '& .MuiInputLabel-root': { color: '#3F5246', fontWeight: 600 },
-                    '& .MuiInputLabel-root.Mui-focused': { color: '#087C3D' },
+                    '& .MuiInputLabel-root': { color: isDark ? '#9FC0AA' : '#3F5246', fontWeight: 600 },
+                    '& .MuiInputLabel-root.Mui-focused': { color: isDark ? '#4ADE80' : '#087C3D' },
                     '& .MuiOutlinedInput-root': {
                       borderRadius: '14px',
-                      color: '#17243A',
-                      '& fieldset': { borderColor: 'rgba(11, 138, 67, 0.2)' },
-                      '&:hover fieldset': { borderColor: '#0B8A43' },
-                      '&.Mui-focused fieldset': { borderColor: '#087C3D', borderWidth: '1.5px' },
+                      color: isDark ? '#ECFDF3' : '#17243A',
+                      '& fieldset': { borderColor: isDark ? 'rgba(74, 222, 128, 0.22)' : 'rgba(11, 138, 67, 0.2)' },
+                      '&:hover fieldset': { borderColor: isDark ? '#4ADE80' : '#0B8A43' },
+                      '&.Mui-focused fieldset': { borderColor: isDark ? '#4ADE80' : '#087C3D', borderWidth: '1.5px' },
                     },
                   }}
                 />
@@ -721,15 +727,15 @@ const Workers = () => {
             mb: 4,
             p: { xs: 2, sm: 2.2 },
             px: { xs: 2.5, sm: 3.5 },
-            bgcolor: 'rgba(255, 255, 255, 0.96)',
-            border: '1.5px solid rgba(11, 138, 67, 0.16)',
+            bgcolor: isDark ? 'rgba(17, 32, 23, 0.96)' : 'rgba(255, 255, 255, 0.96)',
+            border: isDark ? '1.5px solid rgba(74, 222, 128, 0.18)' : '1.5px solid rgba(11, 138, 67, 0.16)',
             borderRadius: '24px',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: 2,
-            boxShadow: '0 10px 28px rgba(15, 45, 28, 0.06)',
+            boxShadow: isDark ? '0 10px 28px rgba(0, 0, 0, 0.32)' : '0 10px 28px rgba(15, 45, 28, 0.06)',
           }}
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -738,25 +744,25 @@ const Workers = () => {
                 width: 44,
                 height: 44,
                 borderRadius: '50%',
-                bgcolor: '#E7F7EA',
+                bgcolor: isDark ? 'rgba(34, 197, 94, 0.18)' : '#E7F7EA',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#087C3D',
+                color: isDark ? '#4ADE80' : '#087C3D',
               }}
             >
-              <People sx={{ fontSize: 26, color: '#087C3D' }} />
+              <People sx={{ fontSize: 26, color: isDark ? '#4ADE80' : '#087C3D' }} />
             </Box>
             <Box>
               <Typography
                 variant="h6"
                 fontWeight={900}
-                color="#17243A"
+                color={isDark ? '#ECFDF3' : '#17243A'}
                 sx={{ fontSize: { xs: '1.05rem', sm: '1.18rem' }, lineHeight: 1.2 }}
               >
                 Showing {displayedWorkers.length} of {filteredWorkers.length} Verified Professionals
               </Typography>
-              <Typography variant="body2" color="#4E5D52" sx={{ fontSize: '0.86rem', mt: 0.2 }}>
+              <Typography variant="body2" color={isDark ? '#9FC0AA' : '#4E5D52'} sx={{ fontSize: '0.86rem', mt: 0.2 }}>
                 {workers.length} active verified workers registered across 11 Pakistani cities
               </Typography>
             </Box>
@@ -764,15 +770,15 @@ const Workers = () => {
 
           {/* View Mode Segmented Controls */}
           <Stack direction="row" spacing={1.5} alignItems="center">
-            <Typography variant="body2" fontWeight={700} color="#17243A">
+            <Typography variant="body2" fontWeight={700} color={isDark ? '#ECFDF3' : '#17243A'}>
               View:
             </Typography>
             <Box
               sx={{
                 display: 'inline-flex',
-                bgcolor: '#F6FCF7',
+                bgcolor: isDark ? '#0D1912' : '#F6FCF7',
                 borderRadius: '18px',
-                border: '1.5px solid rgba(11, 138, 67, 0.18)',
+                border: isDark ? '1.5px solid rgba(74, 222, 128, 0.22)' : '1.5px solid rgba(11, 138, 67, 0.18)',
                 p: 0.4,
                 gap: 0.5,
               }}
@@ -788,9 +794,9 @@ const Workers = () => {
                   fontSize: '0.85rem',
                   textTransform: 'none',
                   bgcolor: pageSize === '18' ? '#087C3D' : 'transparent',
-                  color: pageSize === '18' ? '#FFFFFF' : '#087C3D',
+                  color: pageSize === '18' ? '#FFFFFF' : isDark ? '#4ADE80' : '#087C3D',
                   '&:hover': {
-                    bgcolor: pageSize === '18' ? '#075B32' : 'rgba(11, 138, 67, 0.08)',
+                    bgcolor: pageSize === '18' ? '#075B32' : 'rgba(11, 138, 67, 0.12)',
                   },
                 }}
               >
@@ -807,9 +813,9 @@ const Workers = () => {
                   fontSize: '0.85rem',
                   textTransform: 'none',
                   bgcolor: pageSize === '36' ? '#087C3D' : 'transparent',
-                  color: pageSize === '36' ? '#FFFFFF' : '#087C3D',
+                  color: pageSize === '36' ? '#FFFFFF' : isDark ? '#4ADE80' : '#087C3D',
                   '&:hover': {
-                    bgcolor: pageSize === '36' ? '#075B32' : 'rgba(11, 138, 67, 0.08)',
+                    bgcolor: pageSize === '36' ? '#075B32' : 'rgba(11, 138, 67, 0.12)',
                   },
                 }}
               >
@@ -826,7 +832,7 @@ const Workers = () => {
                   fontSize: '0.85rem',
                   textTransform: 'none',
                   bgcolor: pageSize === 'all' ? '#087C3D' : 'transparent',
-                  color: pageSize === 'all' ? '#FFFFFF' : '#087C3D',
+                  color: pageSize === 'all' ? '#FFFFFF' : isDark ? '#4ADE80' : '#087C3D',
                   '&:hover': {
                     bgcolor: pageSize === 'all' ? '#075B32' : 'rgba(11, 138, 67, 0.08)',
                   },

@@ -126,3 +126,29 @@
     animation: none;
   }
 }
+
+[data-theme="dark"] .gharfix-loader {
+  background: linear-gradient(135deg, #09130d, #0e1d14, #12261a);
+}
+
+[data-theme="dark"] .loader-ring {
+  border-color: #193524;
+  border-top-color: #22c55e;
+  border-right-color: #8bd64a;
+}
+
+[data-theme="dark"] .loader-brand {
+  color: #ecfdf3;
+}
+
+[data-theme="dark"] .loader-content p {
+  color: #9fc0aa;
+}
+
+[data-theme="dark"] .loader-progress {
+  background: #193524;
+}
+
+[data-theme="dark"] .loader-caption {
+  color: #86efac;
+}

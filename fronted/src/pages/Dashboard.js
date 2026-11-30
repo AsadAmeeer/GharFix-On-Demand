@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useThemeMode } from '../context/ThemeContext';
+import Navbar from '../components/Navbar';
 import API from '../services/api';
 import {
   DASHBOARD_THEME_VARIANTS,
@@ -21,7 +23,6 @@ import {
   Alert,
   Divider,
   Avatar,
-  Badge,
   IconButton,
   Drawer,
   Menu,
@@ -194,36 +195,38 @@ const ROLE_DASHBOARD_VARIANTS = {
   },
 };
 
-const fieldInputStyle = {
-  bgcolor: '#F6FCF7',
+const getFieldInputStyle = (isDark) => ({
+  bgcolor: isDark ? '#0D1912' : '#F6FCF7',
   borderRadius: '14px',
-  '& .MuiInputLabel-root': { color: '#3F5246', fontWeight: 600 },
-  '& .MuiInputLabel-root.Mui-focused': { color: '#087C3D' },
+  '& .MuiInputLabel-root': { color: isDark ? '#9FC0AA' : '#3F5246', fontWeight: 600 },
+  '& .MuiInputLabel-root.Mui-focused': { color: isDark ? '#4ADE80' : '#087C3D' },
   '& .MuiOutlinedInput-root': {
     borderRadius: '14px',
-    color: '#17243A',
-    '& fieldset': { borderColor: 'rgba(11, 138, 67, 0.2)' },
-    '&:hover fieldset': { borderColor: '#0B8A43' },
-    '&.Mui-focused fieldset': { borderColor: '#087C3D', borderWidth: '1.5px' },
+    color: isDark ? '#ECFDF3' : '#17243A',
+    '& fieldset': { borderColor: isDark ? 'rgba(74, 222, 128, 0.22)' : 'rgba(11, 138, 67, 0.2)' },
+    '&:hover fieldset': { borderColor: isDark ? '#4ADE80' : '#0B8A43' },
+    '&.Mui-focused fieldset': { borderColor: isDark ? '#4ADE80' : '#087C3D', borderWidth: '1.5px' },
   },
-};
+});
 
-const Dashboard = ({ themeVariant = 'mint' }) => {
+const Dashboard = ({ themeVariant }) => {
   const { user, logout } = useAuth();
+  const { isDark } = useThemeMode();
+  const fieldInputStyle = getFieldInputStyle(isDark);
   const navigate = useNavigate();
   const isWorker = user?.role === 'worker';
   const roleConfig = isWorker
     ? ROLE_DASHBOARD_VARIANTS.worker
     : ROLE_DASHBOARD_VARIANTS.customer;
+  const resolvedVariant = themeVariant || (isDark ? 'mintDark' : 'mint');
   const themeTokens =
-    DASHBOARD_THEME_VARIANTS[themeVariant] || DASHBOARD_THEME_VARIANTS.mint;
+    DASHBOARD_THEME_VARIANTS[resolvedVariant] || DASHBOARD_THEME_VARIANTS.mint;
 
   // Shared Dashboard state
   const [activeTab, setActiveTab] = useState('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activityRange, setActivityRange] = useState('30d');
   const [rangeMenuAnchor, setRangeMenuAnchor] = useState(null);
-  const [userMenuAnchor, setUserMenuAnchor] = useState(null);
   const [walletBalance, setWalletBalance] = useState(roleConfig.defaultBalance);
   const [walletDialogOpen, setWalletDialogOpen] = useState(false);
   const [walletAmount, setWalletAmount] = useState('1000');
@@ -397,25 +400,6 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
       }}
     >
       <Box>
-        {/* GharFix Brand Logo */}
-        <Box
-          onClick={() => navigate('/')}
-          sx={{
-            px: 1.2,
-            mb: 3,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-          }}
-        >
-          <Box
-            component="img"
-            src="/images/gharfix-navbar-logo.png"
-            alt="GharFix"
-            sx={{ height: 38, width: 'auto', objectFit: 'contain' }}
-          />
-        </Box>
-
         {/* Navigation Items */}
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.6 }}>
           {roleConfig.sidebarNav.map((item) => {
@@ -434,12 +418,12 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
                   borderRadius: '12px',
                   cursor: 'pointer',
                   background: isActive ? themeTokens.primaryGradient : 'transparent',
-                  color: isActive ? '#FFFFFF' : '#2C3A30',
+                  color: isActive ? '#FFFFFF' : isDark ? '#D1FAE5' : '#2C3A30',
                   boxShadow: isActive ? '0 8px 18px rgba(8, 124, 61, 0.22)' : 'none',
                   transition: 'all 0.2s ease',
                   '&:hover': {
-                    bgcolor: isActive ? undefined : '#F1FAF3',
-                    color: isActive ? '#FFFFFF' : '#087C3D',
+                    bgcolor: isActive ? undefined : isDark ? '#173021' : '#F1FAF3',
+                    color: isActive ? '#FFFFFF' : isDark ? '#4ADE80' : '#087C3D',
                   },
                 }}
               >
@@ -466,8 +450,8 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
                       px: 1.1,
                       py: 0.25,
                       borderRadius: '999px',
-                      bgcolor: isActive ? 'rgba(255,255,255,0.22)' : '#E7F7EA',
-                      color: isActive ? '#FFFFFF' : '#087C3D',
+                      bgcolor: isActive ? 'rgba(255,255,255,0.22)' : themeTokens.accentMint,
+                      color: isActive ? '#FFFFFF' : themeTokens.primary,
                       fontSize: '0.73rem',
                       fontWeight: 800,
                     }}
@@ -518,7 +502,7 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
             fontWeight: 800,
             fontSize: '0.95rem',
             lineHeight: 1.25,
-            color: '#17243A',
+            color: themeTokens.textPrimary,
             mb: 0.6,
           }}
         >
@@ -529,7 +513,7 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
         <Typography
           sx={{
             fontSize: '0.74rem',
-            color: '#4E5D52',
+            color: themeTokens.textSecondary,
             fontWeight: 600,
           }}
         >
@@ -546,10 +530,13 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
     <Box
       sx={{
         display: 'flex',
+        flexDirection: 'column',
         minHeight: '100vh',
         background: themeTokens.shellBg,
       }}
     >
+      <Navbar />
+      <Box sx={{ display: 'flex', flexGrow: 1, minHeight: 0 }}>
       {/* Desktop Sidebar */}
       <Box sx={{ display: { xs: 'none', lg: 'block' }, flexShrink: 0 }}>
         {sidebarContent}
@@ -566,143 +553,42 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
 
       {/* Main Content Area */}
       <Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        {/* Top Utility Header */}
-        <Box
-          sx={{
-            px: { xs: 2, md: 3.5 },
-            py: 1.5,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            bgcolor: 'rgba(255, 255, 255, 0.85)',
-            backdropFilter: 'blur(10px)',
-            borderBottom: '1px solid rgba(11, 138, 67, 0.08)',
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        {/* Compact Mobile Drawer / Back Bar (shown only on mobile or sub-tabs) */}
+        {(activeTab !== 'dashboard') && (
+          <Box sx={{ px: { xs: 2, md: 3 }, pt: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <IconButton
               onClick={() => setMobileOpen(true)}
-              sx={{ display: { xs: 'inline-flex', lg: 'none' }, color: '#087C3D' }}
+              sx={{ display: { xs: 'inline-flex', lg: 'none' }, color: themeTokens.primary }}
             >
               <MenuIcon />
             </IconButton>
-            {activeTab !== 'dashboard' && (
-              <Button
-                size="small"
-                onClick={() => setActiveTab('dashboard')}
-                sx={{
-                  color: '#087C3D',
-                  fontWeight: 700,
-                  borderRadius: '999px',
-                  bgcolor: '#E7F7EA',
-                  px: 1.8,
-                }}
-              >
-                ← Back to Overview
-              </Button>
-            )}
-          </Box>
-
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <IconButton
-              onClick={() => {
-                setUnreadCount(0);
-                setActiveTab('notifications');
-              }}
+            <Button
+              size="small"
+              onClick={() => setActiveTab('dashboard')}
               sx={{
-                bgcolor: '#FFFFFF',
-                border: '1px solid rgba(11, 138, 67, 0.14)',
-                width: 38,
-                height: 38,
-              }}
-            >
-              <Badge badgeContent={unreadCount} color="error">
-                <Notifications sx={{ fontSize: 20, color: '#3F5246' }} />
-              </Badge>
-            </IconButton>
-
-            <Box
-              onClick={(e) => setUserMenuAnchor(e.currentTarget)}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-                cursor: 'pointer',
-                px: 1,
-                py: 0.4,
+                color: themeTokens.primary,
+                fontWeight: 700,
                 borderRadius: '999px',
-                '&:hover': { bgcolor: 'rgba(11, 138, 67, 0.06)' },
+                bgcolor: themeTokens.accentMint,
+                px: 1.8,
               }}
             >
-              <Avatar
-                sx={{
-                  width: 34,
-                  height: 34,
-                  bgcolor: '#087C3D',
-                  fontSize: '0.9rem',
-                  fontWeight: 700,
-                }}
-              >
-                {userDisplayName.charAt(0).toUpperCase()}
-              </Avatar>
-              <Typography
-                sx={{
-                  display: { xs: 'none', sm: 'block' },
-                  fontWeight: 700,
-                  fontSize: '0.9rem',
-                  color: '#17243A',
-                }}
-              >
-                {userDisplayName}
-              </Typography>
-              <KeyboardArrowDown sx={{ fontSize: 18, color: '#4E5D52' }} />
-            </Box>
-
-            <Menu
-              anchorEl={userMenuAnchor}
-              open={Boolean(userMenuAnchor)}
-              onClose={() => setUserMenuAnchor(null)}
-            >
-              {isWorker && (
-                <MenuItem
-                  onClick={() => {
-                    setUserMenuAnchor(null);
-                    setActiveTab('workerProfile');
-                  }}
-                >
-                  Worker Profile
-                </MenuItem>
-              )}
-              <MenuItem
-                onClick={() => {
-                  setUserMenuAnchor(null);
-                  setActiveTab('settings');
-                }}
-              >
-                Account Settings
-              </MenuItem>
-              <MenuItem
-                onClick={() => {
-                  setUserMenuAnchor(null);
-                  navigate('/my-bookings');
-                }}
-              >
-                {isWorker ? 'Job Requests' : 'My Bookings'}
-              </MenuItem>
-              <Divider />
-              <MenuItem
-                onClick={() => {
-                  setUserMenuAnchor(null);
-                  logout();
-                  navigate('/');
-                }}
-                sx={{ color: '#DC2626' }}
-              >
-                Log Out
-              </MenuItem>
-            </Menu>
+              ← Back to Overview
+            </Button>
           </Box>
-        </Box>
+        )}
+        {activeTab === 'dashboard' && (
+          <Box sx={{ px: 2, pt: 1.5, display: { xs: 'flex', lg: 'none' }, alignItems: 'center' }}>
+            <Button
+              size="small"
+              startIcon={<MenuIcon />}
+              onClick={() => setMobileOpen(true)}
+              sx={{ color: themeTokens.primary, fontWeight: 700, borderRadius: '999px', bgcolor: themeTokens.accentMint, px: 1.6 }}
+            >
+              Dashboard Menu
+            </Button>
+          </Box>
+        )}
 
         {/* Dashboard Body */}
         <Box sx={{ p: { xs: 2, md: 3 }, flexGrow: 1 }}>
@@ -860,7 +746,13 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
                                   width: 42,
                                   height: 42,
                                   borderRadius: '50%',
-                                  bgcolor: stat.iconBg,
+                                  bgcolor: isDark
+                                    ? stat.iconColor === '#FFFFFF'
+                                      ? '#0B8A43'
+                                      : stat.iconColor === '#F5B400'
+                                      ? 'rgba(250, 204, 21, 0.16)'
+                                      : 'rgba(34, 197, 94, 0.16)'
+                                    : stat.iconBg,
                                   color: stat.iconColor,
                                   display: 'flex',
                                   alignItems: 'center',
@@ -949,7 +841,7 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
                         gap: 2,
                         p: 1.5,
                         borderRadius: '16px',
-                        bgcolor: '#F8FCF9',
+                        bgcolor: themeTokens.surfaceMuted,
                         border: '1px solid rgba(11, 138, 67, 0.1)',
                       }}
                     >
@@ -979,8 +871,8 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
                                 px: 1.1,
                                 py: 0.25,
                                 borderRadius: '999px',
-                                bgcolor: '#E0F5E6',
-                                color: '#087C3D',
+                                bgcolor: themeTokens.accentMint,
+                                color: themeTokens.primary,
                                 fontSize: '0.74rem',
                                 fontWeight: 700,
                               }}
@@ -1029,8 +921,8 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
                         onClick={() => navigate('/my-bookings')}
                         sx={{
                           borderRadius: '999px',
-                          borderColor: 'rgba(11, 138, 67, 0.35)',
-                          color: '#087C3D',
+                          borderColor: isDark ? 'rgba(74, 222, 128, 0.35)' : 'rgba(11, 138, 67, 0.35)',
+                          color: themeTokens.primary,
                           fontWeight: 700,
                           fontSize: '0.84rem',
                           px: 2.2,
@@ -1038,8 +930,8 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
                           whiteSpace: 'nowrap',
                           alignSelf: { xs: 'flex-end', sm: 'center' },
                           '&:hover': {
-                            borderColor: '#087C3D',
-                            bgcolor: '#E7F7EA',
+                            borderColor: themeTokens.primary,
+                            bgcolor: themeTokens.accentMint,
                           },
                         }}
                       >
@@ -1190,7 +1082,7 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
                           sx={{
                             p: 1.6,
                             borderRadius: '14px',
-                            bgcolor: '#E5F7E9',
+                            bgcolor: themeTokens.accentMint,
                             border: '1px solid rgba(11, 138, 67, 0.14)',
                             display: 'flex',
                             alignItems: 'center',
@@ -1198,16 +1090,16 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
                             gap: 1.2,
                             cursor: 'pointer',
                             transition: 'background-color 0.2s ease',
-                            '&:hover': { bgcolor: '#D9F3DF' },
+                            '&:hover': { bgcolor: isDark ? '#1B3626' : '#D9F3DF' },
                           }}
                         >
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-                            <CardGiftcard sx={{ fontSize: 22, color: '#087C3D', flexShrink: 0 }} />
-                            <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, color: '#17243A', lineHeight: 1.35 }}>
+                            <CardGiftcard sx={{ fontSize: 22, color: themeTokens.primary, flexShrink: 0 }} />
+                            <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, color: themeTokens.textPrimary, lineHeight: 1.35 }}>
                               {roleConfig.promoText}
                             </Typography>
                           </Box>
-                          <ChevronRight sx={{ fontSize: 20, color: '#087C3D', flexShrink: 0 }} />
+                          <ChevronRight sx={{ fontSize: 20, color: themeTokens.primary, flexShrink: 0 }} />
                         </Box>
                       </Paper>
                     </Grid>
@@ -1344,13 +1236,13 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
                               sx={{
                                 p: 1.75,
                                 borderRadius: '16px',
-                                bgcolor: '#F8FCF9',
+                                bgcolor: themeTokens.surfaceMuted,
                                 border: '1px solid rgba(11, 138, 67, 0.1)',
                                 textAlign: 'center',
                                 cursor: 'pointer',
                                 transition: 'all 0.2s ease',
                                 '&:hover': {
-                                  bgcolor: '#EFFAF1',
+                                  bgcolor: isDark ? '#1B3626' : '#EFFAF1',
                                   borderColor: 'rgba(11, 138, 67, 0.28)',
                                   transform: 'translateY(-2px)',
                                 },
@@ -1361,7 +1253,11 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
                                   width: 40,
                                   height: 40,
                                   borderRadius: '50%',
-                                  bgcolor: action.iconBg,
+                                  bgcolor: isDark
+                                    ? action.iconColor === '#F5B400'
+                                      ? 'rgba(250, 204, 21, 0.16)'
+                                      : 'rgba(34, 197, 94, 0.16)'
+                                    : action.iconBg,
                                   color: action.iconColor,
                                   display: 'flex',
                                   alignItems: 'center',
@@ -1398,10 +1294,10 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
             <Paper elevation={0} sx={{ p: { xs: 2.5, md: 3.5 }, borderRadius: '20px', border: themeTokens.cardBorder }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 3 }}>
                 <Box>
-                  <Typography variant="h6" fontWeight={800} color="#17243A">
+                  <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary}>
                     Worker Profile Setup
                   </Typography>
-                  <Typography variant="body2" color="#4E5D52">
+                  <Typography variant="body2" color={themeTokens.textSecondary}>
                     Keep your trade, hourly rate, city, and skills up to date for customers.
                   </Typography>
                 </Box>
@@ -1522,14 +1418,14 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
           {activeTab === 'bookings' && (
             <Paper elevation={0} sx={{ p: 3, borderRadius: '20px', border: themeTokens.cardBorder }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5 }}>
-                <Typography variant="h6" fontWeight={800} color="#17243A">
+                <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary}>
                   {isWorker ? 'Job Requests' : 'My Bookings'}
                 </Typography>
                 <Button variant="contained" onClick={() => navigate('/my-bookings')} sx={{ background: themeTokens.primaryGradient, borderRadius: '999px' }}>
                   Open Full Bookings Page
                 </Button>
               </Box>
-              <Typography color="#4E5D52" sx={{ mb: 2 }}>
+              <Typography color={themeTokens.textSecondary} sx={{ mb: 2 }}>
                 Next scheduled {isWorker ? 'job' : 'service'}: <strong>{dashboardObjects.upcomingBooking.title}</strong> ({dashboardObjects.upcomingBooking.workerName}) on {dashboardObjects.upcomingBooking.dateLabel} at {dashboardObjects.upcomingBooking.timeLabel}.
               </Typography>
               {!isWorker && (
@@ -1542,18 +1438,18 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
 
           {activeTab === 'favorites' && (
             <Paper elevation={0} sx={{ p: 3, borderRadius: '20px', border: themeTokens.cardBorder }}>
-              <Typography variant="h6" fontWeight={800} color="#17243A" sx={{ mb: 2.5 }}>
+              <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary} sx={{ mb: 2.5 }}>
                 Favorite Professionals
               </Typography>
               <Grid container spacing={2.5}>
                 {dashboardObjects.favorites.map((fav) => (
                   <Grid item xs={12} sm={6} key={fav.id}>
-                    <Box sx={{ p: 2, borderRadius: '16px', bgcolor: '#F8FCF9', border: '1px solid rgba(11, 138, 67, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+                    <Box sx={{ p: 2, borderRadius: '16px', bgcolor: themeTokens.surfaceMuted, border: '1px solid rgba(11, 138, 67, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                         <Avatar src={fav.image} sx={{ width: 52, height: 52 }} />
                         <Box>
-                          <Typography fontWeight={800} color="#17243A">{fav.name}</Typography>
-                          <Typography variant="body2" color="#4E5D52">{fav.profession} &bull; {fav.city}</Typography>
+                          <Typography fontWeight={800} color={themeTokens.textPrimary}>{fav.name}</Typography>
+                          <Typography variant="body2" color={themeTokens.textSecondary}>{fav.profession} &bull; {fav.city}</Typography>
                           <Typography variant="caption" fontWeight={700} color="#087C3D">{fav.rate} &bull; ⭐ {fav.rating}</Typography>
                         </Box>
                       </Box>
@@ -1569,17 +1465,17 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
 
           {activeTab === 'reviews' && (
             <Paper elevation={0} sx={{ p: 3, borderRadius: '20px', border: themeTokens.cardBorder }}>
-              <Typography variant="h6" fontWeight={800} color="#17243A" sx={{ mb: 2.5 }}>
+              <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary} sx={{ mb: 2.5 }}>
                 {isWorker ? 'Client Reviews & Ratings' : 'Your Reviews & Ratings'}
               </Typography>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {dashboardObjects.reviews.map((rev) => (
-                  <Box key={rev.id} sx={{ p: 2, borderRadius: '16px', bgcolor: '#F8FCF9', border: '1px solid rgba(11, 138, 67, 0.12)' }}>
+                  <Box key={rev.id} sx={{ p: 2, borderRadius: '16px', bgcolor: themeTokens.surfaceMuted, border: '1px solid rgba(11, 138, 67, 0.12)' }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                      <Typography fontWeight={800} color="#17243A">{rev.workerName} — {rev.service}</Typography>
+                      <Typography fontWeight={800} color={themeTokens.textPrimary}>{rev.workerName} — {rev.service}</Typography>
                       <Typography fontWeight={800} color="#087C3D">⭐ {rev.rating}</Typography>
                     </Box>
-                    <Typography variant="body2" color="#4E5D52" sx={{ mb: 0.5 }}>{rev.comment}</Typography>
+                    <Typography variant="body2" color={themeTokens.textSecondary} sx={{ mb: 0.5 }}>{rev.comment}</Typography>
                     <Typography variant="caption" color="#64748B">{rev.date}</Typography>
                   </Box>
                 ))}
@@ -1589,7 +1485,7 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
 
           {activeTab === 'wallet' && (
             <Paper elevation={0} sx={{ p: 3, borderRadius: '20px', border: themeTokens.cardBorder }}>
-              <Typography variant="h6" fontWeight={800} color="#17243A" sx={{ mb: 1 }}>
+              <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary} sx={{ mb: 1 }}>
                 {isWorker ? 'GharFix Earnings' : 'GharFix Wallet'}
               </Typography>
               <Typography variant="h4" fontWeight={900} color="#087C3D" sx={{ mb: 2 }}>
@@ -1603,15 +1499,15 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
 
           {activeTab === 'notifications' && (
             <Paper elevation={0} sx={{ p: 3, borderRadius: '20px', border: themeTokens.cardBorder }}>
-              <Typography variant="h6" fontWeight={800} color="#17243A" sx={{ mb: 2.5 }}>
+              <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary} sx={{ mb: 2.5 }}>
                 Notifications
               </Typography>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                 {dashboardObjects.notifications.map((n) => (
-                  <Box key={n.id} sx={{ p: 2, borderRadius: '14px', bgcolor: '#F8FCF9', border: '1px solid rgba(11, 138, 67, 0.12)', display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                  <Box key={n.id} sx={{ p: 2, borderRadius: '14px', bgcolor: themeTokens.surfaceMuted, border: '1px solid rgba(11, 138, 67, 0.12)', display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                     <Box>
-                      <Typography fontWeight={800} color="#17243A">{n.title}</Typography>
-                      <Typography variant="body2" color="#4E5D52">{n.detail}</Typography>
+                      <Typography fontWeight={800} color={themeTokens.textPrimary}>{n.title}</Typography>
+                      <Typography variant="body2" color={themeTokens.textSecondary}>{n.detail}</Typography>
                     </Box>
                     <Typography variant="caption" color="#64748B" sx={{ whiteSpace: 'nowrap' }}>{n.time}</Typography>
                   </Box>
@@ -1622,10 +1518,10 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
 
           {activeTab === 'support' && (
             <Paper elevation={0} sx={{ p: 3, borderRadius: '20px', border: themeTokens.cardBorder }}>
-              <Typography variant="h6" fontWeight={800} color="#17243A" sx={{ mb: 1 }}>
+              <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary} sx={{ mb: 1 }}>
                 {isWorker ? 'Partner Support' : 'Customer Support'}
               </Typography>
-              <Typography variant="body2" color="#4E5D52" sx={{ mb: 2 }}>
+              <Typography variant="body2" color={themeTokens.textSecondary} sx={{ mb: 2 }}>
                 Need help with a booking or payout? Send us a message and our support desk will reply promptly.
               </Typography>
               <TextField
@@ -1657,24 +1553,24 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
 
           {activeTab === 'settings' && (
             <Paper elevation={0} sx={{ p: 3, borderRadius: '20px', border: themeTokens.cardBorder }}>
-              <Typography variant="h6" fontWeight={800} color="#17243A" sx={{ mb: 2.5 }}>
+              <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary} sx={{ mb: 2.5 }}>
                 Account Settings
               </Typography>
               <Grid container spacing={3}>
                 <Grid item xs={12} sm={6}>
-                  <Typography variant="overline" color="#4E5D52">Full Name</Typography>
-                  <Typography variant="h6" fontWeight={700} color="#17243A">{userDisplayName}</Typography>
+                  <Typography variant="overline" color={themeTokens.textSecondary}>Full Name</Typography>
+                  <Typography variant="h6" fontWeight={700} color={themeTokens.textPrimary}>{userDisplayName}</Typography>
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography variant="overline" color="#4E5D52">Email</Typography>
-                  <Typography variant="h6" fontWeight={700} color="#17243A">{userEmail}</Typography>
+                  <Typography variant="overline" color={themeTokens.textSecondary}>Email</Typography>
+                  <Typography variant="h6" fontWeight={700} color={themeTokens.textPrimary}>{userEmail}</Typography>
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography variant="overline" color="#4E5D52">Phone</Typography>
-                  <Typography variant="h6" fontWeight={700} color="#17243A">{user?.phone || '+92 300 0000000'}</Typography>
+                  <Typography variant="overline" color={themeTokens.textSecondary}>Phone</Typography>
+                  <Typography variant="h6" fontWeight={700} color={themeTokens.textPrimary}>{user?.phone || '+92 300 0000000'}</Typography>
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography variant="overline" color="#4E5D52">Account Role</Typography>
+                  <Typography variant="overline" color={themeTokens.textSecondary}>Account Role</Typography>
                   <Typography variant="h6" fontWeight={700} color="#087C3D" sx={{ textTransform: 'capitalize' }}>
                     {user?.role || 'customer'}
                   </Typography>
@@ -1687,7 +1583,7 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
 
       {/* Wallet / Withdrawal Dialog */}
       <Dialog open={walletDialogOpen} onClose={() => setWalletDialogOpen(false)} maxWidth="xs" fullWidth>
-        <DialogTitle sx={{ fontWeight: 800, color: '#17243A' }}>
+        <DialogTitle sx={{ fontWeight: 800, color: themeTokens.textPrimary }}>
           {isWorker ? 'Withdraw Earnings' : 'Add Money to Wallet'}
         </DialogTitle>
         <DialogContent>
@@ -1707,6 +1603,7 @@ const Dashboard = ({ themeVariant = 'mint' }) => {
           </Button>
         </DialogActions>
       </Dialog>
+      </Box>
     </Box>
   );
 };

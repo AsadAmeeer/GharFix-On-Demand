@@ -1,4 +1,5 @@
 import React from 'react';
+import { useThemeMode } from '../context/ThemeContext';
 import {
   Box,
   Typography,
@@ -161,14 +162,17 @@ const FloatingLeaf = ({ sx = {}, rotation = 0 }) => (
  * Pixel-accurate reproduction of user reference image media_1795881674841_e6b8b77e.jpg
  */
 const HomeTopRatedProviders = () => {
+  const { isDark } = useThemeMode();
   return (
     <Box
       component="section"
       sx={{
         position: 'relative',
         width: '100%',
-        bgcolor: '#f4fbf6',
-        background: 'radial-gradient(ellipse at 50% 12%, rgba(220, 252, 231, 0.55) 0%, rgba(244, 251, 246, 0.95) 60%, #ffffff 100%)',
+        bgcolor: isDark ? '#0A140E' : '#f4fbf6',
+        background: isDark
+          ? 'radial-gradient(ellipse at 50% 12%, rgba(22, 163, 74, 0.14) 0%, rgba(10, 20, 14, 0.98) 65%, #0A140E 100%)'
+          : 'radial-gradient(ellipse at 50% 12%, rgba(220, 252, 231, 0.55) 0%, rgba(244, 251, 246, 0.95) 60%, #ffffff 100%)',
         pt: { xs: 6, md: 8 },
         pb: { xs: 8, md: 10 },
         overflow: 'hidden',
@@ -267,7 +271,7 @@ const HomeTopRatedProviders = () => {
               sx={{
                 fontWeight: 900,
                 fontSize: { xs: '1.9rem', sm: '2.5rem', md: '3rem' },
-                color: '#0f172a',
+                color: isDark ? '#ECFDF3' : '#0f172a',
                 letterSpacing: '-0.025em',
                 lineHeight: 1.15,
                 mb: 1.2,
@@ -299,7 +303,7 @@ const HomeTopRatedProviders = () => {
             <Typography
               variant="body1"
               sx={{
-                color: '#475569',
+                color: isDark ? '#9FC0AA' : '#475569',
                 fontSize: { xs: '0.95rem', md: '1.06rem' },
                 lineHeight: 1.5,
               }}
@@ -312,10 +316,10 @@ const HomeTopRatedProviders = () => {
           <Button
             component={Link}
             to="/workers"
-            endIcon={<ArrowForward sx={{ color: '#0f172a', fontSize: 18 }} />}
+            endIcon={<ArrowForward sx={{ color: isDark ? '#ECFDF3' : '#0f172a', fontSize: 18 }} />}
             sx={{
-              bgcolor: '#FFFFFF',
-              color: '#0f172a',
+              bgcolor: isDark ? '#112017' : '#FFFFFF',
+              color: isDark ? '#ECFDF3' : '#0f172a',
               fontWeight: 700,
               fontSize: '0.92rem',
               textTransform: 'none',
@@ -326,7 +330,7 @@ const HomeTopRatedProviders = () => {
               boxShadow: '0 4px 14px rgba(22, 163, 74, 0.12)',
               transition: 'all 0.25s ease',
               '&:hover': {
-                bgcolor: '#f0fdf4',
+                bgcolor: isDark ? '#173021' : '#f0fdf4',
                 borderColor: '#15803d',
                 transform: 'translateY(-2px)',
                 boxShadow: '0 8px 20px rgba(22, 163, 74, 0.2)',
@@ -347,9 +351,11 @@ const HomeTopRatedProviders = () => {
                 sx={{
                   height: '100%',
                   borderRadius: '28px',
-                  bgcolor: '#FFFFFF',
-                  border: '1.5px solid rgba(22, 163, 74, 0.18)',
-                  boxShadow: '0 10px 30px rgba(15, 81, 40, 0.05), 0 2px 6px rgba(0,0,0,0.02)',
+                  bgcolor: isDark ? '#112017' : '#FFFFFF',
+                  border: isDark ? '1.5px solid rgba(74, 222, 128, 0.2)' : '1.5px solid rgba(22, 163, 74, 0.18)',
+                  boxShadow: isDark
+                    ? '0 10px 30px rgba(0, 0, 0, 0.36)'
+                    : '0 10px 30px rgba(15, 81, 40, 0.05), 0 2px 6px rgba(0,0,0,0.02)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -435,7 +441,7 @@ const HomeTopRatedProviders = () => {
                         sx={{
                           fontWeight: 800,
                           fontSize: { xs: '1.2rem', sm: '1.28rem' },
-                          color: '#0f172a',
+                          color: isDark ? '#ECFDF3' : '#0f172a',
                           lineHeight: 1.2,
                           mb: 0.4,
                           whiteSpace: 'nowrap',
@@ -450,7 +456,7 @@ const HomeTopRatedProviders = () => {
                       <Typography
                         variant="body2"
                         sx={{
-                          color: '#64748b',
+                          color: isDark ? '#9FC0AA' : '#64748b',
                           fontSize: '0.82rem',
                           display: 'flex',
                           alignItems: 'center',
@@ -506,21 +512,21 @@ const HomeTopRatedProviders = () => {
                     {/* Rating */}
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                       <Star sx={{ color: '#facc15', fontSize: 18 }} />
-                      <Typography variant="body2" sx={{ fontWeight: 800, color: '#0f172a', fontSize: '0.9rem' }}>
+                      <Typography variant="body2" sx={{ fontWeight: 800, color: isDark ? '#ECFDF3' : '#0f172a', fontSize: '0.9rem' }}>
                         {worker.rating}
                       </Typography>
-                      <Typography variant="caption" sx={{ color: '#64748b', fontSize: '0.82rem' }}>
+                      <Typography variant="caption" sx={{ color: isDark ? '#9FC0AA' : '#64748b', fontSize: '0.82rem' }}>
                         ({worker.reviews} reviews)
                       </Typography>
                     </Box>
 
                     {/* Vertical Divider */}
-                    <Box sx={{ width: '1.2px', height: '14px', bgcolor: '#cbd5e1' }} />
+                    <Box sx={{ width: '1.2px', height: '14px', bgcolor: isDark ? 'rgba(74, 222, 128, 0.25)' : '#cbd5e1' }} />
 
                     {/* Experience */}
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <AccessTime sx={{ color: '#64748b', fontSize: 16 }} />
-                      <Typography variant="body2" sx={{ fontWeight: 600, color: '#334155', fontSize: '0.84rem' }}>
+                      <AccessTime sx={{ color: isDark ? '#9FC0AA' : '#64748b', fontSize: 16 }} />
+                      <Typography variant="body2" sx={{ fontWeight: 600, color: isDark ? '#D1FAE5' : '#334155', fontSize: '0.84rem' }}>
                         {worker.experience} yrs exp.
                       </Typography>
                     </Box>
@@ -530,7 +536,7 @@ const HomeTopRatedProviders = () => {
                   <Typography
                     variant="body2"
                     sx={{
-                      color: '#475569',
+                      color: isDark ? '#9FC0AA' : '#475569',
                       fontSize: '0.84rem',
                       lineHeight: 1.48,
                       display: '-webkit-box',
@@ -556,7 +562,7 @@ const HomeTopRatedProviders = () => {
                     >
                       Rs. {worker.hourlyRate}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: '#64748b', fontWeight: 500, fontSize: '0.86rem' }}>
+                    <Typography variant="body2" sx={{ color: isDark ? '#9FC0AA' : '#64748b', fontWeight: 500, fontSize: '0.86rem' }}>
                       /hour
                     </Typography>
                   </Box>
@@ -627,12 +633,14 @@ const HomeTopRatedProviders = () => {
             maxWidth: '1180px',
             mx: 'auto',
             mt: { xs: 6, md: 8 },
-            bgcolor: '#FFFFFF',
+            bgcolor: isDark ? '#112017' : '#FFFFFF',
             borderRadius: '40px',
             py: { xs: 2.2, md: 2.5 },
             px: { xs: 2, sm: 4, md: 6 },
-            boxShadow: '0 12px 35px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0,0,0,0.02)',
-            border: '1.5px solid rgba(22, 163, 74, 0.2)',
+            boxShadow: isDark
+              ? '0 12px 35px rgba(0, 0, 0, 0.36)'
+              : '0 12px 35px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0,0,0,0.02)',
+            border: isDark ? '1.5px solid rgba(74, 222, 128, 0.2)' : '1.5px solid rgba(22, 163, 74, 0.2)',
             position: 'relative',
             zIndex: 10,
           }}
@@ -682,7 +690,7 @@ const HomeTopRatedProviders = () => {
                       variant="subtitle1"
                       sx={{
                         fontWeight: 700,
-                        color: '#1e293b',
+                        color: isDark ? '#ECFDF3' : '#1e293b',
                         fontSize: { xs: '0.84rem', sm: '0.92rem', md: '0.98rem' },
                         lineHeight: 1.25,
                         whiteSpace: { xs: 'normal', sm: 'nowrap' },

@@ -33,6 +33,7 @@ import {
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
+import { useThemeMode } from '../context/ThemeContext';
 import {
   AuthSkyClouds,
   MinarEPakistanWatermark,
@@ -58,6 +59,7 @@ import {
  *   Forgot Password modal, OR divider, Google/Facebook buttons, and Sign Up link
  */
 const Login = () => {
+  const { isDark } = useThemeMode();
   const navigate = useNavigate();
   const location = useLocation();
   const returnUrl = location.state?.returnUrl;
@@ -127,7 +129,9 @@ const Login = () => {
         maxHeight: { xs: 'none', md: '100vh' },
         overflow: { xs: 'auto', md: 'hidden' },
         position: 'relative',
-        background: 'linear-gradient(135deg, #F1F9F2 0%, #E6F7EA 52%, #DCFCE7 100%)',
+        background: isDark
+          ? 'linear-gradient(135deg, #09130D 0%, #102418 52%, #0A160F 100%)'
+          : 'linear-gradient(135deg, #F1F9F2 0%, #E6F7EA 52%, #DCFCE7 100%)',
       }}
     >
       {/* 1. Soft White Clouds in Upper Mint Sky */}
@@ -158,14 +162,15 @@ const Login = () => {
         }}
       />
 
-      {/* Soft Mint Readability Wash behind Left Welcome Typography */}
+      {/* Soft Mint / Dark Twilight Readability Wash behind Left Welcome Typography */}
       <Box
         sx={{
           display: { xs: 'none', md: 'block' },
           position: 'absolute',
           inset: 0,
-          background:
-            'radial-gradient(circle at 44% 19%, rgba(241, 249, 242, 0.88) 0%, rgba(241, 249, 242, 0.55) 36%, rgba(241, 249, 242, 0) 65%)',
+          background: isDark
+            ? 'linear-gradient(115deg, rgba(9, 19, 13, 0.45) 0%, rgba(9, 19, 13, 0.86) 48%, #09130D 85%)'
+            : 'radial-gradient(circle at 44% 19%, rgba(241, 249, 242, 0.88) 0%, rgba(241, 249, 242, 0.55) 36%, rgba(241, 249, 242, 0) 65%)',
           pointerEvents: 'none',
           zIndex: 2,
         }}
@@ -232,7 +237,7 @@ const Login = () => {
                     fontSize: { xs: '2.3rem', sm: '2.75rem', md: '3.1rem', lg: '3.4rem' },
                     lineHeight: 1.1,
                     letterSpacing: '-1px',
-                    color: '#17243A',
+                    color: isDark ? '#ECFDF3' : '#17243A',
                     mb: 1,
                   }}
                 >
@@ -240,14 +245,14 @@ const Login = () => {
                   <Box
                     component="span"
                     sx={{
-                      color: '#087C3D',
+                      color: isDark ? '#4ADE80' : '#087C3D',
                       position: 'relative',
                       display: 'inline-block',
                     }}
                   >
                     Back!
                     <Box sx={{ position: 'absolute', bottom: -5, left: 0, width: '100%' }}>
-                      <GreenBrushUnderline width="100%" color="#087C3D" />
+                      <GreenBrushUnderline width="100%" color={isDark ? '#4ADE80' : '#087C3D'} />
                     </Box>
                   </Box>
                 </Typography>
@@ -255,7 +260,7 @@ const Login = () => {
                 {/* Subtitle */}
                 <Typography
                   sx={{
-                    color: '#334155',
+                    color: isDark ? '#9FC0AA' : '#334155',
                     fontWeight: 600,
                     fontSize: { xs: '0.94rem', md: '1.02rem' },
                     mb: { xs: 2.4, md: 2.8 },
@@ -288,8 +293,8 @@ const Login = () => {
                         width: 46,
                         height: 46,
                         borderRadius: '50%',
-                        bgcolor: 'rgba(220, 252, 231, 0.92)',
-                        border: '1.5px solid rgba(134, 239, 172, 0.9)',
+                        bgcolor: isDark ? 'rgba(17, 32, 23, 0.9)' : 'rgba(220, 252, 231, 0.92)',
+                        border: isDark ? '1.5px solid rgba(74, 222, 128, 0.32)' : '1.5px solid rgba(134, 239, 172, 0.9)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -297,13 +302,13 @@ const Login = () => {
                         boxShadow: '0 4px 12px rgba(8, 124, 61, 0.12)',
                       }}
                     >
-                      <Shield sx={{ color: '#087C3D', fontSize: 24 }} />
+                      <Shield sx={{ color: isDark ? '#4ADE80' : '#087C3D', fontSize: 24 }} />
                     </Box>
                     <Box>
-                      <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: '#17243A', lineHeight: 1.22 }}>
+                      <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: isDark ? '#ECFDF3' : '#17243A', lineHeight: 1.22 }}>
                         Trusted Services
                       </Typography>
-                      <Typography sx={{ fontWeight: 600, fontSize: '0.84rem', color: '#475569', lineHeight: 1.22 }}>
+                      <Typography sx={{ fontWeight: 600, fontSize: '0.84rem', color: isDark ? '#9FC0AA' : '#475569', lineHeight: 1.22 }}>
                         Across Pakistan
                       </Typography>
                     </Box>
@@ -324,8 +329,8 @@ const Login = () => {
                         width: 46,
                         height: 46,
                         borderRadius: '50%',
-                        bgcolor: 'rgba(220, 252, 231, 0.92)',
-                        border: '1.5px solid rgba(134, 239, 172, 0.9)',
+                        bgcolor: isDark ? 'rgba(17, 32, 23, 0.9)' : 'rgba(220, 252, 231, 0.92)',
+                        border: isDark ? '1.5px solid rgba(74, 222, 128, 0.32)' : '1.5px solid rgba(134, 239, 172, 0.9)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -333,13 +338,13 @@ const Login = () => {
                         boxShadow: '0 4px 12px rgba(8, 124, 61, 0.12)',
                       }}
                     >
-                      <Bolt sx={{ color: '#087C3D', fontSize: 25 }} />
+                      <Bolt sx={{ color: isDark ? '#4ADE80' : '#087C3D', fontSize: 25 }} />
                     </Box>
                     <Box>
-                      <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: '#17243A', lineHeight: 1.22 }}>
+                      <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: isDark ? '#ECFDF3' : '#17243A', lineHeight: 1.22 }}>
                         Fast & Reliable
                       </Typography>
-                      <Typography sx={{ fontWeight: 600, fontSize: '0.84rem', color: '#475569', lineHeight: 1.22 }}>
+                      <Typography sx={{ fontWeight: 600, fontSize: '0.84rem', color: isDark ? '#9FC0AA' : '#475569', lineHeight: 1.22 }}>
                         Support
                       </Typography>
                     </Box>
@@ -360,8 +365,8 @@ const Login = () => {
                         width: 46,
                         height: 46,
                         borderRadius: '50%',
-                        bgcolor: 'rgba(220, 252, 231, 0.92)',
-                        border: '1.5px solid rgba(134, 239, 172, 0.9)',
+                        bgcolor: isDark ? 'rgba(17, 32, 23, 0.9)' : 'rgba(220, 252, 231, 0.92)',
+                        border: isDark ? '1.5px solid rgba(74, 222, 128, 0.32)' : '1.5px solid rgba(134, 239, 172, 0.9)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -369,13 +374,13 @@ const Login = () => {
                         boxShadow: '0 4px 12px rgba(8, 124, 61, 0.12)',
                       }}
                     >
-                      <Support247Icon size={25} color="#087C3D" />
+                      <Support247Icon size={25} color={isDark ? '#4ADE80' : '#087C3D'} />
                     </Box>
                     <Box>
-                      <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: '#17243A', lineHeight: 1.22 }}>
+                      <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: isDark ? '#ECFDF3' : '#17243A', lineHeight: 1.22 }}>
                         24/7 Customer
                       </Typography>
-                      <Typography sx={{ fontWeight: 600, fontSize: '0.84rem', color: '#475569', lineHeight: 1.22 }}>
+                      <Typography sx={{ fontWeight: 600, fontSize: '0.84rem', color: isDark ? '#9FC0AA' : '#475569', lineHeight: 1.22 }}>
                         Assistance
                       </Typography>
                     </Box>
@@ -396,11 +401,15 @@ const Login = () => {
                   mx: 'auto',
                   p: { xs: 2.6, sm: 3.2, md: 3.5 },
                   borderRadius: '30px',
-                  bgcolor: '#FFFFFF',
+                  bgcolor: isDark ? '#112017' : '#FFFFFF',
                   position: 'relative',
                   zIndex: 10,
-                  boxShadow: '0 20px 50px rgba(8, 124, 61, 0.14), 0 4px 18px rgba(0, 0, 0, 0.04)',
-                  border: '1.5px solid rgba(220, 252, 231, 0.95)',
+                  boxShadow: isDark
+                    ? '0 20px 50px rgba(0, 0, 0, 0.45)'
+                    : '0 20px 50px rgba(8, 124, 61, 0.14), 0 4px 18px rgba(0, 0, 0, 0.04)',
+                  border: isDark
+                    ? '1.5px solid rgba(74, 222, 128, 0.2)'
+                    : '1.5px solid rgba(220, 252, 231, 0.95)',
                   maxHeight: { xs: 'none', md: 'calc(100vh - 96px)' },
                   overflowY: 'auto',
                 }}
@@ -450,7 +459,7 @@ const Login = () => {
                         display: 'block',
                         fontWeight: 700,
                         fontSize: '0.84rem',
-                        color: '#17243A',
+                        color: isDark ? '#ECFDF3' : '#17243A',
                         mb: 0.6,
                       }}
                     >
@@ -488,11 +497,11 @@ const Login = () => {
                       sx={{
                         '& .MuiOutlinedInput-root': {
                           borderRadius: '14px',
-                          bgcolor: '#eef4ff',
+                          bgcolor: isDark ? '#0D1912' : '#eef4ff',
                           fontSize: '0.9rem',
                           fontWeight: 500,
-                          color: '#17243A',
-                          '& fieldset': { borderColor: '#e2e8f0', borderWidth: '1px' },
+                          color: isDark ? '#ECFDF3' : '#17243A',
+                          '& fieldset': { borderColor: isDark ? 'rgba(74, 222, 128, 0.22)' : '#e2e8f0', borderWidth: '1px' },
                           '&:hover fieldset': { borderColor: '#087C3D' },
                           '&.Mui-focused fieldset': { borderColor: '#087C3D', borderWidth: '2px' },
                         },
@@ -512,7 +521,7 @@ const Login = () => {
                         display: 'block',
                         fontWeight: 700,
                         fontSize: '0.84rem',
-                        color: '#17243A',
+                        color: isDark ? '#ECFDF3' : '#17243A',
                         mb: 0.6,
                       }}
                     >
@@ -562,11 +571,11 @@ const Login = () => {
                       sx={{
                         '& .MuiOutlinedInput-root': {
                           borderRadius: '14px',
-                          bgcolor: '#eef4ff',
+                          bgcolor: isDark ? '#0D1912' : '#eef4ff',
                           fontSize: '0.9rem',
                           fontWeight: 500,
-                          color: '#17243A',
-                          '& fieldset': { borderColor: '#e2e8f0', borderWidth: '1px' },
+                          color: isDark ? '#ECFDF3' : '#17243A',
+                          '& fieldset': { borderColor: isDark ? 'rgba(74, 222, 128, 0.22)' : '#e2e8f0', borderWidth: '1px' },
                           '&:hover fieldset': { borderColor: '#087C3D' },
                           '&.Mui-focused fieldset': { borderColor: '#087C3D', borderWidth: '2px' },
                         },
@@ -647,16 +656,16 @@ const Login = () => {
                       sx={{
                         py: 0.78,
                         borderRadius: '18px',
-                        border: '1.2px solid #cbd5e1',
-                        color: '#17243A',
+                        border: isDark ? '1.2px solid rgba(74, 222, 128, 0.24)' : '1.2px solid #cbd5e1',
+                        color: isDark ? '#ECFDF3' : '#17243A',
                         fontWeight: 700,
                         fontSize: '0.85rem',
                         textTransform: 'none',
-                        bgcolor: '#FFFFFF',
+                        bgcolor: isDark ? '#15281D' : '#FFFFFF',
                         transition: 'all 0.2s ease',
                         '&:hover': {
-                          borderColor: '#94a3b8',
-                          bgcolor: '#f8fafc',
+                          borderColor: isDark ? '#4ADE80' : '#94a3b8',
+                          bgcolor: isDark ? '#1E3F2B' : '#f8fafc',
                           transform: 'translateY(-1px)',
                         },
                       }}
@@ -672,16 +681,16 @@ const Login = () => {
                       sx={{
                         py: 0.78,
                         borderRadius: '18px',
-                        border: '1.2px solid #cbd5e1',
-                        color: '#17243A',
+                        border: isDark ? '1.2px solid rgba(74, 222, 128, 0.24)' : '1.2px solid #cbd5e1',
+                        color: isDark ? '#ECFDF3' : '#17243A',
                         fontWeight: 700,
                         fontSize: '0.85rem',
                         textTransform: 'none',
-                        bgcolor: '#FFFFFF',
+                        bgcolor: isDark ? '#15281D' : '#FFFFFF',
                         transition: 'all 0.2s ease',
                         '&:hover': {
-                          borderColor: '#94a3b8',
-                          bgcolor: '#f8fafc',
+                          borderColor: isDark ? '#4ADE80' : '#94a3b8',
+                          bgcolor: isDark ? '#1E3F2B' : '#f8fafc',
                           transform: 'translateY(-1px)',
                         },
                       }}
@@ -713,15 +722,17 @@ const Login = () => {
                   sx={{
                     mt: 1.5,
                     p: 1.1,
-                    bgcolor: 'rgba(8, 124, 61, 0.05)',
+                    bgcolor: isDark ? 'rgba(34, 197, 94, 0.08)' : 'rgba(8, 124, 61, 0.05)',
                     borderRadius: '14px',
-                    border: '1.2px dashed rgba(8, 124, 61, 0.3)',
+                    border: isDark
+                      ? '1.2px dashed rgba(74, 222, 128, 0.35)'
+                      : '1.2px dashed rgba(8, 124, 61, 0.3)',
                   }}
                 >
                   <Typography
                     variant="caption"
                     fontWeight={800}
-                    color="#075B32"
+                    color={isDark ? '#86EFAC' : '#075B32'}
                     display="block"
                     sx={{ mb: 0.6, fontSize: '0.73rem' }}
                   >
@@ -737,9 +748,9 @@ const Login = () => {
                         fontWeight: 700,
                         fontSize: '0.73rem',
                         height: '24px',
-                        bgcolor: '#075B32',
+                        bgcolor: '#087C3D',
                         color: '#FFFFFF',
-                        '&:hover': { bgcolor: '#054625' },
+                        '&:hover': { bgcolor: '#075B32' },
                       }}
                     />
                     <Chip
@@ -751,10 +762,10 @@ const Login = () => {
                         fontWeight: 700,
                         fontSize: '0.73rem',
                         height: '24px',
-                        bgcolor: '#FFFFFF',
-                        color: '#087C3D',
-                        border: '1px solid #8BD64A',
-                        '&:hover': { bgcolor: '#f0fdf4' },
+                        bgcolor: isDark ? '#15281D' : '#FFFFFF',
+                        color: isDark ? '#D1FAE5' : '#087C3D',
+                        border: isDark ? '1px solid rgba(74, 222, 128, 0.35)' : '1px solid #8BD64A',
+                        '&:hover': { bgcolor: isDark ? '#1E3F2B' : '#f0fdf4' },
                       }}
                     />
                     <Chip
@@ -766,10 +777,10 @@ const Login = () => {
                         fontWeight: 700,
                         fontSize: '0.73rem',
                         height: '24px',
-                        bgcolor: '#FFFFFF',
-                        color: '#087C3D',
-                        border: '1px solid #8BD64A',
-                        '&:hover': { bgcolor: '#f0fdf4' },
+                        bgcolor: isDark ? '#15281D' : '#FFFFFF',
+                        color: isDark ? '#D1FAE5' : '#087C3D',
+                        border: isDark ? '1px solid rgba(74, 222, 128, 0.35)' : '1px solid #8BD64A',
+                        '&:hover': { bgcolor: isDark ? '#1E3F2B' : '#f0fdf4' },
                       }}
                     />
                   </Stack>

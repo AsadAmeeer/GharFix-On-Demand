@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useThemeMode } from '../context/ThemeContext';
 import {
   Box,
   Typography,
@@ -81,6 +82,7 @@ const featuredPros = [
  * landmark skyline vector watermark, and green gable roof canopy.
  */
 const HeroProsShowcase = ({ variant = 'floating' }) => {
+  const { isDark } = useThemeMode();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -150,8 +152,8 @@ const HeroProsShowcase = ({ variant = 'floating' }) => {
             display: 'inline-flex',
             alignItems: 'center',
             gap: 0.8,
-            bgcolor: '#FFFFFF',
-            border: '1px solid #e2e8f0',
+            bgcolor: isDark ? '#112017' : '#FFFFFF',
+            border: isDark ? '1px solid rgba(74, 222, 128, 0.22)' : '1px solid #e2e8f0',
             borderRadius: '18px',
             px: 1.2,
             py: 0.3,
@@ -173,7 +175,7 @@ const HeroProsShowcase = ({ variant = 'floating' }) => {
             <Bolt sx={{ fontSize: 13 }} />
           </Box>
           <Box>
-            <Typography variant="caption" fontWeight={900} color="#14532d" display="block" sx={{ fontSize: '0.68rem', lineHeight: 1 }}>
+            <Typography variant="caption" fontWeight={900} color={isDark ? '#ECFDF3' : '#14532d'} display="block" sx={{ fontSize: '0.68rem', lineHeight: 1 }}>
               30-Min Fast Dispatch
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.58rem' }}>
@@ -190,9 +192,9 @@ const HeroProsShowcase = ({ variant = 'floating' }) => {
         sx={{
           position: 'relative',
           width: '100%',
-          bgcolor: '#FFFFFF',
+          bgcolor: isDark ? '#112017' : '#FFFFFF',
           borderRadius: '20px',
-          border: '1.5px solid #bbf7d0',
+          border: isDark ? '1.5px solid rgba(74, 222, 128, 0.24)' : '1.5px solid #bbf7d0',
           boxShadow: '0 16px 36px rgba(22, 101, 52, 0.1)',
           overflow: 'hidden',
           zIndex: 5,
@@ -265,8 +267,8 @@ const HeroProsShowcase = ({ variant = 'floating' }) => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              bgcolor: '#f8fafc',
-              border: '1px solid #e2e8f0',
+              bgcolor: isDark ? '#15281D' : '#f8fafc',
+              border: isDark ? '1px solid rgba(74, 222, 128, 0.16)' : '1px solid #e2e8f0',
               borderRadius: '12px',
               p: 1,
               mb: 1.2,
@@ -277,7 +279,7 @@ const HeroProsShowcase = ({ variant = 'floating' }) => {
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}>
                 <Star sx={{ color: '#f59e0b', fontSize: 15 }} />
-                <Typography variant="caption" fontWeight={900} color="#0f172a">
+                <Typography variant="caption" fontWeight={900} color={isDark ? '#ECFDF3' : '#0f172a'}>
                   {pro.rating}
                 </Typography>
               </Box>
@@ -287,8 +289,8 @@ const HeroProsShowcase = ({ variant = 'floating' }) => {
             </Box>
 
             {/* Experience */}
-            <Box sx={{ borderLeft: '1px solid #e2e8f0', pl: 1 }}>
-              <Typography variant="caption" fontWeight={900} color="#0f172a" display="block">
+            <Box sx={{ borderLeft: isDark ? '1px solid rgba(74, 222, 128, 0.16)' : '1px solid #e2e8f0', pl: 1 }}>
+              <Typography variant="caption" fontWeight={900} color={isDark ? '#ECFDF3' : '#0f172a'} display="block">
                 {pro.experience}+ Yrs
               </Typography>
               <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.62rem' }}>
@@ -297,8 +299,8 @@ const HeroProsShowcase = ({ variant = 'floating' }) => {
             </Box>
 
             {/* Jobs Completed */}
-            <Box sx={{ borderLeft: '1px solid #e2e8f0', pl: 1 }}>
-              <Typography variant="caption" fontWeight={900} color="#15803d" display="block">
+            <Box sx={{ borderLeft: isDark ? '1px solid rgba(74, 222, 128, 0.16)' : '1px solid #e2e8f0', pl: 1 }}>
+              <Typography variant="caption" fontWeight={900} color={isDark ? '#4ADE80' : '#15803d'} display="block">
                 {pro.jobsCompleted}+
               </Typography>
               <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.62rem' }}>
@@ -307,8 +309,8 @@ const HeroProsShowcase = ({ variant = 'floating' }) => {
             </Box>
 
             {/* Hourly Rate */}
-            <Box sx={{ borderLeft: '1px solid #e2e8f0', pl: 1, textAlign: 'right' }}>
-              <Typography variant="caption" fontWeight={900} color="#0f5128" display="block">
+            <Box sx={{ borderLeft: isDark ? '1px solid rgba(74, 222, 128, 0.16)' : '1px solid #e2e8f0', pl: 1, textAlign: 'right' }}>
+              <Typography variant="caption" fontWeight={900} color={isDark ? '#ECFDF3' : '#0f5128'} display="block">
                 Rs. {pro.hourlyRate}/hr
               </Typography>
               <Typography variant="caption" color="#16a34a" fontWeight={800} sx={{ fontSize: '0.6rem' }}>
@@ -325,13 +327,13 @@ const HeroProsShowcase = ({ variant = 'floating' }) => {
                 label={tag}
                 size="small"
                 sx={{
-                  bgcolor: '#f1f5f9',
-                  color: '#334155',
+                  bgcolor: isDark ? '#173021' : '#f1f5f9',
+                  color: isDark ? '#D1FAE5' : '#334155',
                   fontWeight: 600,
                   fontSize: '0.68rem',
                   height: '20px',
                   borderRadius: '5px',
-                  border: '1px solid #e2e8f0',
+                  border: isDark ? '1px solid rgba(74, 222, 128, 0.2)' : '1px solid #e2e8f0',
                 }}
               />
             ))}

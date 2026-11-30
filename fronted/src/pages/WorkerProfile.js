@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
+import { useThemeMode } from '../context/ThemeContext';
 import Footer from '../components/Footer';
 import {
   Container,
@@ -30,6 +31,7 @@ import { mockWorkers, mockReviews } from '../data/mockData';
 import { getProfessionMeta } from '../components/WorkerCard';
 
 const WorkerProfile = () => {
+  const { isDark } = useThemeMode();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -152,7 +154,7 @@ const WorkerProfile = () => {
   const rate = worker.hourlyRate || 800;
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: '#FCFDF9' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: isDark ? '#0A140E' : '#FCFDF9' }}>
       <Navbar />
 
       <Box component="main" sx={{ flexGrow: 1, py: { xs: 4, md: 6 } }}>
@@ -181,10 +183,10 @@ const WorkerProfile = () => {
               <Paper
                 elevation={0}
                 sx={{
-                  bgcolor: '#FFFFFF',
+                  bgcolor: isDark ? '#112017' : '#FFFFFF',
                   borderRadius: '26px',
-                  border: '1.5px solid #e2e8f0',
-                  boxShadow: '0 12px 35px rgba(15, 81, 40, 0.08)',
+                  border: isDark ? '1.5px solid rgba(74, 222, 128, 0.18)' : '1.5px solid #e2e8f0',
+                  boxShadow: isDark ? '0 12px 35px rgba(0, 0, 0, 0.36)' : '0 12px 35px rgba(15, 81, 40, 0.08)',
                   p: { xs: 3, sm: 3.5 },
                   textAlign: 'center',
                   position: 'sticky',
@@ -254,7 +256,7 @@ const WorkerProfile = () => {
                 </Box>
 
                 {/* Worker Name */}
-                <Typography variant="h4" sx={{ fontWeight: 900, color: '#0f172a', fontSize: '1.45rem', mb: 0.5 }}>
+                <Typography variant="h4" sx={{ fontWeight: 900, color: isDark ? '#ECFDF3' : '#0f172a', fontSize: '1.45rem', mb: 0.5 }}>
                   {workerName}
                 </Typography>
 
@@ -320,19 +322,19 @@ const WorkerProfile = () => {
                 >
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <Star sx={{ color: '#facc15', fontSize: 20 }} />
-                    <Typography variant="body1" sx={{ fontWeight: 800, color: '#0f172a' }}>
+                    <Typography variant="body1" sx={{ fontWeight: 800, color: isDark ? '#ECFDF3' : '#0f172a' }}>
                       {ratingValue}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: '#64748b' }}>
+                    <Typography variant="caption" sx={{ color: isDark ? '#9FC0AA' : '#64748b' }}>
                       ({reviewsCount})
                     </Typography>
                   </Box>
 
-                  <Box sx={{ width: '1.5px', height: '18px', bgcolor: '#cbd5e1' }} />
+                  <Box sx={{ width: '1.5px', height: '18px', bgcolor: isDark ? 'rgba(74, 222, 128, 0.25)' : '#cbd5e1' }} />
 
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <AccessTime sx={{ color: '#0284c7', fontSize: 18 }} />
-                    <Typography variant="body2" sx={{ fontWeight: 700, color: '#334155' }}>
+                    <Typography variant="body2" sx={{ fontWeight: 700, color: isDark ? '#D1FAE5' : '#334155' }}>
                       {experienceYears} yrs exp.
                     </Typography>
                   </Box>
@@ -340,12 +342,12 @@ const WorkerProfile = () => {
 
                 {/* Hourly Rate */}
                 <Box sx={{ mb: 3 }}>
-                  <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600, display: 'block', mb: 0.2 }}>
+                  <Typography variant="caption" sx={{ color: isDark ? '#9FC0AA' : '#64748b', fontWeight: 600, display: 'block', mb: 0.2 }}>
                     Standard Service Hourly Rate:
                   </Typography>
-                  <Typography variant="h3" sx={{ fontWeight: 900, color: '#15803d', fontSize: '1.85rem' }}>
+                  <Typography variant="h3" sx={{ fontWeight: 900, color: isDark ? '#4ADE80' : '#15803d', fontSize: '1.85rem' }}>
                     Rs. {rate}{' '}
-                    <Typography component="span" variant="body2" sx={{ color: '#64748b', fontWeight: 500, fontSize: '0.95rem' }}>
+                    <Typography component="span" variant="body2" sx={{ color: isDark ? '#9FC0AA' : '#64748b', fontWeight: 500, fontSize: '0.95rem' }}>
                       /hour
                     </Typography>
                   </Typography>
@@ -388,7 +390,7 @@ const WorkerProfile = () => {
                   ].map((feat) => (
                     <Box key={feat} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <CheckCircle sx={{ color: '#16a34a', fontSize: 16 }} />
-                      <Typography variant="caption" sx={{ color: '#475569', fontWeight: 600, fontSize: '0.78rem' }}>
+                      <Typography variant="caption" sx={{ color: isDark ? '#9FC0AA' : '#475569', fontWeight: 600, fontSize: '0.78rem' }}>
                         {feat}
                       </Typography>
                     </Box>
@@ -403,10 +405,10 @@ const WorkerProfile = () => {
               <Paper
                 elevation={0}
                 sx={{
-                  bgcolor: '#FFFFFF',
+                  bgcolor: isDark ? '#112017' : '#FFFFFF',
                   borderRadius: '24px',
-                  border: '1.5px solid #e2e8f0',
-                  boxShadow: '0 4px 18px rgba(0, 0, 0, 0.04)',
+                  border: isDark ? '1.5px solid rgba(74, 222, 128, 0.18)' : '1.5px solid #e2e8f0',
+                  boxShadow: isDark ? '0 4px 18px rgba(0, 0, 0, 0.32)' : '0 4px 18px rgba(0, 0, 0, 0.04)',
                   p: { xs: 3, sm: 4 },
                   mb: 3.5,
                 }}
@@ -421,34 +423,34 @@ const WorkerProfile = () => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: '#15803d',
+                      color: isDark ? '#4ADE80' : '#15803d',
                     }}
                   >
                     <Person sx={{ fontSize: 22 }} />
                   </Box>
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a' }}>
+                  <Typography variant="h5" sx={{ fontWeight: 800, color: isDark ? '#ECFDF3' : '#0f172a' }}>
                     About the Professional
                   </Typography>
                 </Box>
 
-                <Typography sx={{ color: '#475569', lineHeight: 1.75, fontSize: '0.96rem', mb: 3 }}>
+                <Typography sx={{ color: isDark ? '#9FC0AA' : '#475569', lineHeight: 1.75, fontSize: '0.96rem', mb: 3 }}>
                   {worker.description}
                 </Typography>
 
-                <Divider sx={{ my: 2.5, borderColor: '#f1f5f9' }} />
+                <Divider sx={{ my: 2.5, borderColor: isDark ? 'rgba(74, 222, 128, 0.16)' : '#f1f5f9' }} />
 
                 {/* Experience & Specializations */}
                 <Box sx={{ mb: 3 }}>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#0f172a', mb: 0.5 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 800, color: isDark ? '#ECFDF3' : '#0f172a', mb: 0.5 }}>
                     Field Experience
                   </Typography>
-                  <Typography variant="body2" sx={{ color: '#64748b' }}>
+                  <Typography variant="body2" sx={{ color: isDark ? '#9FC0AA' : '#64748b' }}>
                     {worker.experience} years of verified on-site service across {locationText}.
                   </Typography>
                 </Box>
 
                 {/* Skills */}
-                <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#0f172a', mb: 1.5 }}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 800, color: isDark ? '#ECFDF3' : '#0f172a', mb: 1.5 }}>
                   Skills & Core Competencies
                 </Typography>
                 <Box display="flex" gap={1} flexWrap="wrap">
@@ -459,9 +461,9 @@ const WorkerProfile = () => {
                         label={skill}
                         size="medium"
                         sx={{
-                          bgcolor: 'rgba(22, 163, 74, 0.08)',
-                          color: '#15803d',
-                          border: '1px solid rgba(22, 163, 74, 0.2)',
+                          bgcolor: isDark ? 'rgba(34, 197, 94, 0.14)' : 'rgba(22, 163, 74, 0.08)',
+                          color: isDark ? '#4ADE80' : '#15803d',
+                          border: isDark ? '1px solid rgba(74, 222, 128, 0.28)' : '1px solid rgba(22, 163, 74, 0.2)',
                           fontWeight: 700,
                           fontSize: '0.82rem',
                           borderRadius: '12px',
@@ -480,10 +482,10 @@ const WorkerProfile = () => {
               <Paper
                 elevation={0}
                 sx={{
-                  bgcolor: '#FFFFFF',
+                  bgcolor: isDark ? '#112017' : '#FFFFFF',
                   borderRadius: '24px',
-                  border: '1.5px solid #e2e8f0',
-                  boxShadow: '0 4px 18px rgba(0, 0, 0, 0.04)',
+                  border: isDark ? '1.5px solid rgba(74, 222, 128, 0.18)' : '1.5px solid #e2e8f0',
+                  boxShadow: isDark ? '0 4px 18px rgba(0, 0, 0, 0.32)' : '0 4px 18px rgba(0, 0, 0, 0.04)',
                   p: { xs: 3, sm: 4 },
                 }}
               >
@@ -503,14 +505,14 @@ const WorkerProfile = () => {
                     >
                       <Star sx={{ fontSize: 22 }} />
                     </Box>
-                    <Typography variant="h5" sx={{ fontWeight: 800, color: '#0f172a' }}>
+                    <Typography variant="h5" sx={{ fontWeight: 800, color: isDark ? '#ECFDF3' : '#0f172a' }}>
                       Verified Customer Reviews ({reviews.length})
                     </Typography>
                   </Box>
 
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <Star sx={{ color: '#facc15', fontSize: 20 }} />
-                    <Typography variant="h6" sx={{ fontWeight: 800, color: '#0f172a' }}>
+                    <Typography variant="h6" sx={{ fontWeight: 800, color: isDark ? '#ECFDF3' : '#0f172a' }}>
                       {ratingValue}
                     </Typography>
                   </Box>
@@ -526,8 +528,8 @@ const WorkerProfile = () => {
                         sx={{
                           p: 2.5,
                           borderRadius: '18px',
-                          bgcolor: '#f8fafc',
-                          border: '1px solid #e2e8f0',
+                          bgcolor: isDark ? '#15281D' : '#f8fafc',
+                          border: isDark ? '1px solid rgba(74, 222, 128, 0.16)' : '1px solid #e2e8f0',
                         }}
                       >
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
@@ -545,7 +547,7 @@ const WorkerProfile = () => {
                               {review.customerId?.name?.[0] || 'U'}
                             </Avatar>
                             <Box>
-                              <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#0f172a', lineHeight: 1.2 }}>
+                              <Typography variant="subtitle2" sx={{ fontWeight: 800, color: isDark ? '#ECFDF3' : '#0f172a', lineHeight: 1.2 }}>
                                 {review.customerId?.name || 'Customer'}
                               </Typography>
                               <Typography variant="caption" sx={{ color: '#16a34a', fontWeight: 600 }}>
@@ -557,7 +559,7 @@ const WorkerProfile = () => {
                           <Rating value={review.rating} readOnly size="small" />
                         </Box>
 
-                        <Typography variant="body2" sx={{ color: '#475569', lineHeight: 1.6, mt: 1 }}>
+                        <Typography variant="body2" sx={{ color: isDark ? '#9FC0AA' : '#475569', lineHeight: 1.6, mt: 1 }}>
                           "{review.comment}"
                         </Typography>
                       </Box>

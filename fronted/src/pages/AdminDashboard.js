@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useThemeMode } from '../context/ThemeContext';
+import Navbar from '../components/Navbar';
 import API from '../services/api';
 import { mockCustomers, mockWorkers } from '../data/mockData';
 import {
@@ -20,7 +22,6 @@ import {
   Alert,
   Divider,
   Avatar,
-  Badge,
   IconButton,
   Drawer,
   Menu,
@@ -111,17 +112,18 @@ const ADMIN_QUICK_ACTIONS = [
   },
 ];
 
-const AdminDashboard = ({ themeVariant = 'mint' }) => {
+const AdminDashboard = ({ themeVariant }) => {
   const { user, logout } = useAuth();
+  const { isDark } = useThemeMode();
   const navigate = useNavigate();
+  const resolvedVariant = themeVariant || (isDark ? 'mintDark' : 'mint');
   const themeTokens =
-    DASHBOARD_THEME_VARIANTS[themeVariant] || DASHBOARD_THEME_VARIANTS.mint;
+    DASHBOARD_THEME_VARIANTS[resolvedVariant] || DASHBOARD_THEME_VARIANTS.mint;
 
   const [activeTab, setActiveTab] = useState('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activityRange, setActivityRange] = useState('30d');
   const [rangeMenuAnchor, setRangeMenuAnchor] = useState(null);
-  const [userMenuAnchor, setUserMenuAnchor] = useState(null);
   const [users, setUsers] = useState([]);
   const [workers, setWorkers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -220,24 +222,6 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
       }}
     >
       <Box>
-        <Box
-          onClick={() => navigate('/')}
-          sx={{
-            px: 1.2,
-            mb: 3,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-          }}
-        >
-          <Box
-            component="img"
-            src="/images/gharfix-navbar-logo.png"
-            alt="GharFix"
-            sx={{ height: 38, width: 'auto', objectFit: 'contain' }}
-          />
-        </Box>
-
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.6 }}>
           {ADMIN_SIDEBAR_VARIANTS.map((item) => {
             const IconComp = item.icon;
@@ -255,12 +239,12 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
                   borderRadius: '12px',
                   cursor: 'pointer',
                   background: isActive ? themeTokens.primaryGradient : 'transparent',
-                  color: isActive ? '#FFFFFF' : '#2C3A30',
+                  color: isActive ? '#FFFFFF' : isDark ? '#D1FAE5' : '#2C3A30',
                   boxShadow: isActive ? '0 8px 18px rgba(8, 124, 61, 0.22)' : 'none',
                   transition: 'all 0.2s ease',
                   '&:hover': {
-                    bgcolor: isActive ? undefined : '#F1FAF3',
-                    color: isActive ? '#FFFFFF' : '#087C3D',
+                    bgcolor: isActive ? undefined : isDark ? '#173021' : '#F1FAF3',
+                    color: isActive ? '#FFFFFF' : isDark ? '#4ADE80' : '#087C3D',
                   },
                 }}
               >
@@ -342,7 +326,7 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
             fontWeight: 800,
             fontSize: '0.95rem',
             lineHeight: 1.25,
-            color: '#17243A',
+            color: themeTokens.textPrimary,
             mb: 0.6,
           }}
         >
@@ -353,7 +337,7 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
         <Typography
           sx={{
             fontSize: '0.74rem',
-            color: '#4E5D52',
+            color: themeTokens.textSecondary,
             fontWeight: 600,
           }}
         >
@@ -381,7 +365,9 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
   }
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', background: themeTokens.shellBg }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: themeTokens.shellBg }}>
+      <Navbar />
+      <Box sx={{ display: 'flex', flexGrow: 1, minHeight: 0 }}>
       {/* Desktop Sidebar */}
       <Box sx={{ display: { xs: 'none', lg: 'block' }, flexShrink: 0 }}>
         {sidebarContent}
@@ -398,130 +384,41 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
 
       {/* Main Content */}
       <Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        {/* Top Utility Header */}
-        <Box
-          sx={{
-            px: { xs: 2, md: 3.5 },
-            py: 1.5,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            bgcolor: 'rgba(255, 255, 255, 0.85)',
-            backdropFilter: 'blur(10px)',
-            borderBottom: '1px solid rgba(11, 138, 67, 0.08)',
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        {activeTab !== 'dashboard' && (
+          <Box sx={{ px: { xs: 2, md: 3 }, pt: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <IconButton
               onClick={() => setMobileOpen(true)}
-              sx={{ display: { xs: 'inline-flex', lg: 'none' }, color: '#087C3D' }}
+              sx={{ display: { xs: 'inline-flex', lg: 'none' }, color: themeTokens.primary }}
             >
               <MenuIcon />
             </IconButton>
-            {activeTab !== 'dashboard' && (
-              <Button
-                size="small"
-                onClick={() => setActiveTab('dashboard')}
-                sx={{
-                  color: '#087C3D',
-                  fontWeight: 700,
-                  borderRadius: '999px',
-                  bgcolor: '#E7F7EA',
-                  px: 1.8,
-                }}
-              >
-                ← Back to Overview
-              </Button>
-            )}
-          </Box>
-
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <IconButton
-              onClick={() => setActiveTab('notifications')}
+            <Button
+              size="small"
+              onClick={() => setActiveTab('dashboard')}
               sx={{
-                bgcolor: '#FFFFFF',
-                border: '1px solid rgba(11, 138, 67, 0.14)',
-                width: 38,
-                height: 38,
-              }}
-            >
-              <Badge badgeContent={adminObjects.alerts.length} color="error">
-                <Notifications sx={{ fontSize: 20, color: '#3F5246' }} />
-              </Badge>
-            </IconButton>
-
-            <Box
-              onClick={(e) => setUserMenuAnchor(e.currentTarget)}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-                cursor: 'pointer',
-                px: 1,
-                py: 0.4,
+                color: themeTokens.primary,
+                fontWeight: 700,
                 borderRadius: '999px',
-                '&:hover': { bgcolor: 'rgba(11, 138, 67, 0.06)' },
+                bgcolor: themeTokens.accentMint,
+                px: 1.8,
               }}
             >
-              <Avatar
-                sx={{
-                  width: 34,
-                  height: 34,
-                  bgcolor: '#087C3D',
-                  fontSize: '0.9rem',
-                  fontWeight: 700,
-                }}
-              >
-                {userDisplayName.charAt(0).toUpperCase()}
-              </Avatar>
-              <Typography
-                sx={{
-                  display: { xs: 'none', sm: 'block' },
-                  fontWeight: 700,
-                  fontSize: '0.9rem',
-                  color: '#17243A',
-                }}
-              >
-                {userDisplayName}
-              </Typography>
-              <KeyboardArrowDown sx={{ fontSize: 18, color: '#4E5D52' }} />
-            </Box>
-
-            <Menu
-              anchorEl={userMenuAnchor}
-              open={Boolean(userMenuAnchor)}
-              onClose={() => setUserMenuAnchor(null)}
-            >
-              <MenuItem
-                onClick={() => {
-                  setUserMenuAnchor(null);
-                  setActiveTab('verification');
-                }}
-              >
-                Pending Verifications
-              </MenuItem>
-              <MenuItem
-                onClick={() => {
-                  setUserMenuAnchor(null);
-                  setActiveTab('settings');
-                }}
-              >
-                Admin Settings
-              </MenuItem>
-              <Divider />
-              <MenuItem
-                onClick={() => {
-                  setUserMenuAnchor(null);
-                  logout();
-                  navigate('/');
-                }}
-                sx={{ color: '#DC2626' }}
-              >
-                Log Out
-              </MenuItem>
-            </Menu>
+              ← Back to Overview
+            </Button>
           </Box>
-        </Box>
+        )}
+        {activeTab === 'dashboard' && (
+          <Box sx={{ px: 2, pt: 1.5, display: { xs: 'flex', lg: 'none' }, alignItems: 'center' }}>
+            <Button
+              size="small"
+              startIcon={<MenuIcon />}
+              onClick={() => setMobileOpen(true)}
+              sx={{ color: themeTokens.primary, fontWeight: 700, borderRadius: '999px', bgcolor: themeTokens.accentMint, px: 1.6 }}
+            >
+              Admin Menu
+            </Button>
+          </Box>
+        )}
 
         {/* Body */}
         <Box sx={{ p: { xs: 2, md: 3 }, flexGrow: 1 }}>
@@ -673,7 +570,13 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
                                   width: 42,
                                   height: 42,
                                   borderRadius: '50%',
-                                  bgcolor: stat.iconBg,
+                                  bgcolor: isDark
+                                    ? stat.iconColor === '#FFFFFF'
+                                      ? '#0B8A43'
+                                      : stat.iconColor === '#F5B400' || stat.iconColor === '#D97706'
+                                      ? 'rgba(250, 204, 21, 0.16)'
+                                      : 'rgba(34, 197, 94, 0.16)'
+                                    : stat.iconBg,
                                   color: stat.iconColor,
                                   display: 'flex',
                                   alignItems: 'center',
@@ -762,7 +665,7 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
                         gap: 2,
                         p: 1.5,
                         borderRadius: '16px',
-                        bgcolor: '#F8FCF9',
+                        bgcolor: themeTokens.surfaceMuted,
                         border: '1px solid rgba(11, 138, 67, 0.1)',
                       }}
                     >
@@ -981,23 +884,23 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
                           sx={{
                             p: 1.6,
                             borderRadius: '14px',
-                            bgcolor: '#E5F7E9',
+                            bgcolor: themeTokens.accentMint,
                             border: '1px solid rgba(11, 138, 67, 0.14)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
                             gap: 1.2,
                             cursor: 'pointer',
-                            '&:hover': { bgcolor: '#D9F3DF' },
+                            '&:hover': { bgcolor: isDark ? '#1B3626' : '#D9F3DF' },
                           }}
                         >
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-                            <VerifiedUser sx={{ fontSize: 22, color: '#087C3D', flexShrink: 0 }} />
-                            <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, color: '#17243A', lineHeight: 1.35 }}>
+                            <VerifiedUser sx={{ fontSize: 22, color: themeTokens.primary, flexShrink: 0 }} />
+                            <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, color: themeTokens.textPrimary, lineHeight: 1.35 }}>
                               {adminObjects.pendingCount} worker application{adminObjects.pendingCount === 1 ? '' : 's'} awaiting approval
                             </Typography>
                           </Box>
-                          <ChevronRight sx={{ fontSize: 20, color: '#087C3D', flexShrink: 0 }} />
+                          <ChevronRight sx={{ fontSize: 20, color: themeTokens.primary, flexShrink: 0 }} />
                         </Box>
                       </Paper>
                     </Grid>
@@ -1120,13 +1023,13 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
                               sx={{
                                 p: 1.75,
                                 borderRadius: '16px',
-                                bgcolor: '#F8FCF9',
+                                bgcolor: themeTokens.surfaceMuted,
                                 border: '1px solid rgba(11, 138, 67, 0.1)',
                                 textAlign: 'center',
                                 cursor: 'pointer',
                                 transition: 'all 0.2s ease',
                                 '&:hover': {
-                                  bgcolor: '#EFFAF1',
+                                  bgcolor: isDark ? '#1B3626' : '#EFFAF1',
                                   borderColor: 'rgba(11, 138, 67, 0.28)',
                                   transform: 'translateY(-2px)',
                                 },
@@ -1137,7 +1040,11 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
                                   width: 40,
                                   height: 40,
                                   borderRadius: '50%',
-                                  bgcolor: action.iconBg,
+                                  bgcolor: isDark
+                                    ? action.iconColor === '#D97706'
+                                      ? 'rgba(250, 204, 21, 0.16)'
+                                      : 'rgba(34, 197, 94, 0.16)'
+                                    : action.iconBg,
                                   color: action.iconColor,
                                   display: 'flex',
                                   alignItems: 'center',
@@ -1172,13 +1079,13 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
           {/* Customers Table */}
           {activeTab === 'customers' && (
             <Paper elevation={0} sx={{ p: 3, borderRadius: '20px', border: themeTokens.cardBorder }}>
-              <Typography variant="h6" fontWeight={800} color="#17243A" sx={{ mb: 2 }}>
+              <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary} sx={{ mb: 2 }}>
                 All Customers ({adminObjects.customerCount})
               </Typography>
               <TableContainer>
                 <Table>
                   <TableHead>
-                    <TableRow sx={{ bgcolor: '#F6FCF7' }}>
+                    <TableRow sx={{ bgcolor: themeTokens.surfaceMuted }}>
                       <TableCell><strong>Name</strong></TableCell>
                       <TableCell><strong>Email</strong></TableCell>
                       <TableCell><strong>Phone</strong></TableCell>
@@ -1203,7 +1110,7 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
           {/* Workers / Verification Table */}
           {(activeTab === 'workers' || activeTab === 'verification') && (
             <Paper elevation={0} sx={{ p: 3, borderRadius: '20px', border: themeTokens.cardBorder }}>
-              <Typography variant="h6" fontWeight={800} color="#17243A" sx={{ mb: 2 }}>
+              <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary} sx={{ mb: 2 }}>
                 {activeTab === 'workers'
                   ? `Verified Workers (${adminObjects.verifiedCount})`
                   : `Pending Worker Verifications (${adminObjects.pendingCount})`}
@@ -1211,7 +1118,7 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
               <TableContainer>
                 <Table>
                   <TableHead>
-                    <TableRow sx={{ bgcolor: '#F6FCF7' }}>
+                    <TableRow sx={{ bgcolor: themeTokens.surfaceMuted }}>
                       <TableCell><strong>Worker Name</strong></TableCell>
                       <TableCell><strong>Profession</strong></TableCell>
                       <TableCell><strong>Feedback Rating</strong></TableCell>
@@ -1287,7 +1194,7 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
           {/* Platform Alerts */}
           {activeTab === 'notifications' && (
             <Paper elevation={0} sx={{ p: 3, borderRadius: '20px', border: themeTokens.cardBorder }}>
-              <Typography variant="h6" fontWeight={800} color="#17243A" sx={{ mb: 2.5 }}>
+              <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary} sx={{ mb: 2.5 }}>
                 Platform Alerts
               </Typography>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
@@ -1297,7 +1204,7 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
                     sx={{
                       p: 2,
                       borderRadius: '14px',
-                      bgcolor: '#F8FCF9',
+                      bgcolor: themeTokens.surfaceMuted,
                       border: '1px solid rgba(11, 138, 67, 0.12)',
                       display: 'flex',
                       justifyContent: 'space-between',
@@ -1305,8 +1212,8 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
                     }}
                   >
                     <Box>
-                      <Typography fontWeight={800} color="#17243A">{a.title}</Typography>
-                      <Typography variant="body2" color="#4E5D52">{a.detail}</Typography>
+                      <Typography fontWeight={800} color={themeTokens.textPrimary}>{a.title}</Typography>
+                      <Typography variant="body2" color={themeTokens.textSecondary}>{a.detail}</Typography>
                     </Box>
                     <Typography variant="caption" color="#64748B" sx={{ whiteSpace: 'nowrap' }}>
                       {a.time}
@@ -1320,30 +1227,31 @@ const AdminDashboard = ({ themeVariant = 'mint' }) => {
           {/* Admin Settings */}
           {activeTab === 'settings' && (
             <Paper elevation={0} sx={{ p: 3, borderRadius: '20px', border: themeTokens.cardBorder }}>
-              <Typography variant="h6" fontWeight={800} color="#17243A" sx={{ mb: 2.5 }}>
+              <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary} sx={{ mb: 2.5 }}>
                 Admin Settings
               </Typography>
               <Grid container spacing={3}>
                 <Grid item xs={12} sm={6}>
-                  <Typography variant="overline" color="#4E5D52">Administrator</Typography>
-                  <Typography variant="h6" fontWeight={700} color="#17243A">{userDisplayName}</Typography>
+                  <Typography variant="overline" color={themeTokens.textSecondary}>Administrator</Typography>
+                  <Typography variant="h6" fontWeight={700} color={themeTokens.textPrimary}>{userDisplayName}</Typography>
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography variant="overline" color="#4E5D52">Email</Typography>
-                  <Typography variant="h6" fontWeight={700} color="#17243A">{userEmail}</Typography>
+                  <Typography variant="overline" color={themeTokens.textSecondary}>Email</Typography>
+                  <Typography variant="h6" fontWeight={700} color={themeTokens.textPrimary}>{userEmail}</Typography>
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography variant="overline" color="#4E5D52">Role</Typography>
+                  <Typography variant="overline" color={themeTokens.textSecondary}>Role</Typography>
                   <Typography variant="h6" fontWeight={700} color="#087C3D">Admin</Typography>
                 </Grid>
                 <Grid item xs={12} sm={6}>
-                  <Typography variant="overline" color="#4E5D52">Verification Policy</Typography>
-                  <Typography variant="h6" fontWeight={700} color="#17243A">Manual Review Enabled</Typography>
+                  <Typography variant="overline" color={themeTokens.textSecondary}>Verification Policy</Typography>
+                  <Typography variant="h6" fontWeight={700} color={themeTokens.textPrimary}>Manual Review Enabled</Typography>
                 </Grid>
               </Grid>
             </Paper>
           )}
         </Box>
+      </Box>
       </Box>
     </Box>
   );

@@ -12,6 +12,7 @@ import {
   ArrowForward,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { useThemeMode } from '../context/ThemeContext';
 
 /**
  * Sparkle decorative accent lines (radiating 3 lines)
@@ -81,6 +82,7 @@ const DotMatrix = ({ sx = {} }) => (
  */
 const HomeFeatureShowcase = () => {
   const navigate = useNavigate();
+  const { isDark } = useThemeMode();
   const theme = useTheme();
   const isMdUp = useMediaQuery(theme.breakpoints.up('md'));
 
@@ -113,8 +115,10 @@ const HomeFeatureShowcase = () => {
       sx={{
         position: 'relative',
         width: '100%',
-        bgcolor: '#ffffff',
-        background: 'radial-gradient(ellipse 90% 60% at 50% 35%, rgba(220, 252, 231, 0.45) 0%, rgba(240, 253, 244, 0.2) 55%, #ffffff 85%)',
+        bgcolor: isDark ? '#0A140E' : '#ffffff',
+        background: isDark
+          ? 'radial-gradient(ellipse 90% 60% at 50% 35%, rgba(22, 163, 74, 0.14) 0%, rgba(10, 20, 14, 0.96) 60%, #0A140E 100%)'
+          : 'radial-gradient(ellipse 90% 60% at 50% 35%, rgba(220, 252, 231, 0.45) 0%, rgba(240, 253, 244, 0.2) 55%, #ffffff 85%)',
         pt: { xs: 5, md: 7 },
         pb: { xs: 8, md: 10 },
         overflow: 'hidden',
@@ -149,10 +153,12 @@ const HomeFeatureShowcase = () => {
           <Box
             sx={{
               flexGrow: 1,
-              bgcolor: '#ffffff',
+              bgcolor: isDark ? '#112017' : '#ffffff',
               borderRadius: { xs: '20px', md: '36px' },
-              border: '1.5px solid rgba(22, 163, 74, 0.18)',
-              boxShadow: '0 12px 36px rgba(22, 101, 52, 0.08), 0 2px 8px rgba(0, 0, 0, 0.03)',
+              border: isDark ? '1.5px solid rgba(74, 222, 128, 0.2)' : '1.5px solid rgba(22, 163, 74, 0.18)',
+              boxShadow: isDark
+                ? '0 12px 36px rgba(0, 0, 0, 0.36)'
+                : '0 12px 36px rgba(22, 101, 52, 0.08), 0 2px 8px rgba(0, 0, 0, 0.03)',
               py: { xs: 2.2, md: 2.5 },
               px: { xs: 2, sm: 3, md: 5 },
             }}
@@ -195,7 +201,7 @@ const HomeFeatureShowcase = () => {
                         variant="h5"
                         sx={{
                           fontWeight: 800,
-                          color: '#0f172a',
+                          color: isDark ? '#ECFDF3' : '#0f172a',
                           fontSize: { xs: '1.15rem', md: '1.45rem' },
                           lineHeight: 1.15,
                         }}
@@ -205,7 +211,7 @@ const HomeFeatureShowcase = () => {
                       <Typography
                         variant="body2"
                         sx={{
-                          color: '#64748b',
+                          color: isDark ? '#9FC0AA' : '#64748b',
                           fontWeight: 500,
                           fontSize: { xs: '0.78rem', md: '0.88rem' },
                           whiteSpace: 'nowrap',
@@ -268,7 +274,7 @@ const HomeFeatureShowcase = () => {
               sx={{
                 fontSize: { xs: '1.85rem', sm: '2.5rem', md: '3.1rem' },
                 fontWeight: 800,
-                color: '#0f172a',
+                color: isDark ? '#ECFDF3' : '#0f172a',
                 letterSpacing: '-0.02em',
                 position: 'relative',
                 display: 'inline-block',
@@ -308,7 +314,7 @@ const HomeFeatureShowcase = () => {
           <Typography
             variant="body1"
             sx={{
-              color: '#475569',
+              color: isDark ? '#9FC0AA' : '#475569',
               fontSize: { xs: '0.98rem', sm: '1.1rem', md: '1.18rem' },
               fontWeight: 400,
               maxWidth: '680px',
@@ -695,13 +701,16 @@ const HomeFeatureShowcase = () => {
  * Reusable Feature Pill Card
  */
 const FeaturePillCard = ({ icon, title, desc, align = 'left' }) => {
+  const { isDark } = useThemeMode();
   return (
     <Box
       sx={{
-        bgcolor: '#ffffff',
+        bgcolor: isDark ? '#112017' : '#ffffff',
         borderRadius: '24px',
-        border: '1.5px solid rgba(22, 163, 74, 0.16)',
-        boxShadow: '0 10px 30px rgba(15, 60, 25, 0.06), 0 2px 6px rgba(0, 0, 0, 0.02)',
+        border: isDark ? '1.5px solid rgba(74, 222, 128, 0.2)' : '1.5px solid rgba(22, 163, 74, 0.16)',
+        boxShadow: isDark
+          ? '0 10px 30px rgba(0, 0, 0, 0.32)'
+          : '0 10px 30px rgba(15, 60, 25, 0.06), 0 2px 6px rgba(0, 0, 0, 0.02)',
         py: 1.8,
         px: 2.4,
         display: 'flex',
@@ -725,7 +734,7 @@ const FeaturePillCard = ({ icon, title, desc, align = 'left' }) => {
           variant="subtitle1"
           sx={{
             fontWeight: 800,
-            color: '#0f172a',
+            color: isDark ? '#ECFDF3' : '#0f172a',
             fontSize: { xs: '0.98rem', md: '1.05rem' },
             lineHeight: 1.2,
             mb: 0.3,
@@ -736,7 +745,7 @@ const FeaturePillCard = ({ icon, title, desc, align = 'left' }) => {
         <Typography
           variant="body2"
           sx={{
-            color: '#64748b',
+            color: isDark ? '#9FC0AA' : '#64748b',
             fontSize: { xs: '0.8rem', md: '0.86rem' },
             lineHeight: 1.35,
           }}
