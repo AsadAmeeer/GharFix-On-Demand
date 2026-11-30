@@ -344,6 +344,20 @@ const Register = () => {
                   value={formData.profession}
                   onChange={handleChange}
                   required
+                  SelectProps={{
+                    displayEmpty: true,
+                    renderValue: (selected) => {
+                      if (!selected) {
+                        return (
+                          <Box component="span" sx={{ color: '#64748b', fontWeight: 500 }}>
+                            Select Trade / Profession
+                          </Box>
+                        );
+                      }
+                      const match = professions.find((p) => p.value === selected);
+                      return match ? match.label : selected;
+                    },
+                  }}
                   InputProps={{ startAdornment: renderIconBadge(<Work sx={{ fontSize: 18 }} />) }}
                   sx={inputStyle}
                 >
@@ -472,6 +486,15 @@ const Register = () => {
                   value={formData.address.city}
                   onChange={handleChange}
                   required
+                  SelectProps={{
+                    displayEmpty: true,
+                    renderValue: (selected) =>
+                      selected || (
+                        <Box component="span" sx={{ color: '#64748b', fontWeight: 500 }}>
+                          Select City
+                        </Box>
+                      ),
+                  }}
                   InputProps={{ startAdornment: renderIconBadge(<HomeIcon sx={{ fontSize: 18 }} />) }}
                   sx={inputStyle}
                 >

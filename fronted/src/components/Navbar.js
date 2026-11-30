@@ -407,9 +407,9 @@ const Navbar = () => {
                     mt: 1,
                     minWidth: 200,
                     borderRadius: 3,
-                    boxShadow: '0 10px 30px rgba(0,0,0,0.12)',
-                    border: '1px solid rgba(20, 94, 40, 0.1)',
-                    bgcolor: '#FFFDF5',
+                    boxShadow: '0 10px 30px rgba(15, 45, 28, 0.12)',
+                    border: '1px solid rgba(11, 138, 67, 0.16)',
+                    bgcolor: '#FFFFFF',
                   },
                 }}
               >

@@ -27,12 +27,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2E7D32;
+  background: #087C3D;
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #1B5E20;
+  background: #075B32;
 }
 
 /* Animations */
@@ -96,9 +96,9 @@ body {
 
 /* Glassmorphism Effect */
 .glass {
-  background: rgba(255, 249, 230, 0.95);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 249, 230, 0.3);
+  border: 1px solid rgba(11, 138, 67, 0.16);
 }
 
 .glass-dark {
@@ -109,7 +109,7 @@ body {
 
 /* Gradient Text */
 .gradient-text {
-  background: linear-gradient(135deg, #2E7D32 0%, #4CAF50 100%);
+  background: linear-gradient(135deg, #087C3D 0%, #39A844 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

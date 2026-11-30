@@ -467,14 +467,15 @@ const Workers = () => {
           - 3 Inputs (Search, Profession, City) + "More Filters" rounded button
         */}
         <Paper
-          elevation={10}
+          elevation={0}
           sx={{
             mb: 3,
             p: { xs: 2, sm: 2.5 },
-            borderRadius: '28px',
-            bgcolor: '#FFFDF5',
-            border: '2px solid #d4ecd5',
-            boxShadow: '0 18px 40px rgba(20, 94, 40, 0.12)',
+            borderRadius: '26px',
+            bgcolor: 'rgba(255, 255, 255, 0.96)',
+            backdropFilter: 'blur(12px)',
+            border: '1.5px solid rgba(11, 138, 67, 0.16)',
+            boxShadow: '0 16px 38px rgba(15, 45, 28, 0.08)',
             position: 'relative',
             zIndex: 10,
           }}
@@ -488,21 +489,30 @@ const Workers = () => {
               placeholder="e.g. Tariq, AC, Wiring, Lahore..."
               value={filters.keyword}
               onChange={handleFilterChange}
+              InputLabelProps={{ shrink: true }}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <Search sx={{ color: '#145e28' }} />
+                    <Search sx={{ color: '#087C3D' }} />
                   </InputAdornment>
                 ),
               }}
               sx={{
-                bgcolor: '#FFFFFF',
+                bgcolor: '#F6FCF7',
                 borderRadius: '16px',
+                '& .MuiInputLabel-root': {
+                  color: '#3F5246',
+                  fontWeight: 600,
+                },
+                '& .MuiInputLabel-root.Mui-focused': {
+                  color: '#087C3D',
+                },
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '16px',
-                  '& fieldset': { borderColor: '#d4ecd5' },
-                  '&:hover fieldset': { borderColor: '#145e28' },
-                  '&.Mui-focused fieldset': { borderColor: '#145e28' },
+                  color: '#17243A',
+                  '& fieldset': { borderColor: 'rgba(11, 138, 67, 0.2)' },
+                  '&:hover fieldset': { borderColor: '#0B8A43' },
+                  '&.Mui-focused fieldset': { borderColor: '#087C3D', borderWidth: '1.5px' },
                 },
               }}
             />
@@ -515,21 +525,31 @@ const Workers = () => {
               name="profession"
               value={filters.profession}
               onChange={handleFilterChange}
+              InputLabelProps={{ shrink: true }}
+              SelectProps={{ displayEmpty: true }}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <Work sx={{ color: '#145e28' }} />
+                    <Work sx={{ color: '#087C3D' }} />
                   </InputAdornment>
                 ),
               }}
               sx={{
-                bgcolor: '#FFFFFF',
+                bgcolor: '#F6FCF7',
                 borderRadius: '16px',
+                '& .MuiInputLabel-root': {
+                  color: '#3F5246',
+                  fontWeight: 600,
+                },
+                '& .MuiInputLabel-root.Mui-focused': {
+                  color: '#087C3D',
+                },
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '16px',
-                  '& fieldset': { borderColor: '#d4ecd5' },
-                  '&:hover fieldset': { borderColor: '#145e28' },
-                  '&.Mui-focused fieldset': { borderColor: '#145e28' },
+                  color: '#17243A',
+                  '& fieldset': { borderColor: 'rgba(11, 138, 67, 0.2)' },
+                  '&:hover fieldset': { borderColor: '#0B8A43' },
+                  '&.Mui-focused fieldset': { borderColor: '#087C3D', borderWidth: '1.5px' },
                 },
               }}
             >
@@ -548,21 +568,31 @@ const Workers = () => {
               name="city"
               value={filters.city}
               onChange={handleFilterChange}
+              InputLabelProps={{ shrink: true }}
+              SelectProps={{ displayEmpty: true }}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <LocationOn sx={{ color: '#145e28' }} />
+                    <LocationOn sx={{ color: '#087C3D' }} />
                   </InputAdornment>
                 ),
               }}
               sx={{
-                bgcolor: '#FFFFFF',
+                bgcolor: '#F6FCF7',
                 borderRadius: '16px',
+                '& .MuiInputLabel-root': {
+                  color: '#3F5246',
+                  fontWeight: 600,
+                },
+                '& .MuiInputLabel-root.Mui-focused': {
+                  color: '#087C3D',
+                },
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '16px',
-                  '& fieldset': { borderColor: '#d4ecd5' },
-                  '&:hover fieldset': { borderColor: '#145e28' },
-                  '&.Mui-focused fieldset': { borderColor: '#145e28' },
+                  color: '#17243A',
+                  '& fieldset': { borderColor: 'rgba(11, 138, 67, 0.2)' },
+                  '&:hover fieldset': { borderColor: '#0B8A43' },
+                  '&.Mui-focused fieldset': { borderColor: '#087C3D', borderWidth: '1.5px' },
                 },
               }}
             >
@@ -582,16 +612,18 @@ const Workers = () => {
                 whiteSpace: 'nowrap',
                 minWidth: { xs: '100%', md: '175px' },
                 height: '56px',
-                bgcolor: '#0f5128',
+                background: 'linear-gradient(135deg, #087C3D 0%, #0B8A43 100%)',
                 color: '#FFFFFF',
                 borderRadius: '16px',
                 fontWeight: 800,
                 textTransform: 'none',
                 fontSize: '1rem',
-                boxShadow: '0 4px 14px rgba(15, 81, 40, 0.3)',
+                boxShadow: '0 8px 20px rgba(8, 124, 61, 0.28)',
+                transition: 'all 0.2s ease',
                 '&:hover': {
-                  bgcolor: '#0a381c',
-                  boxShadow: '0 6px 18px rgba(15, 81, 40, 0.4)',
+                  background: 'linear-gradient(135deg, #075B32 0%, #087C3D 100%)',
+                  boxShadow: '0 10px 24px rgba(8, 124, 61, 0.36)',
+                  transform: 'translateY(-1px)',
                 },
               }}
             >
@@ -604,7 +636,7 @@ const Workers = () => {
             <Grid
               container
               spacing={2}
-              sx={{ mt: 2, pt: 2, borderTop: '1px solid #d4ecd5' }}
+              sx={{ mt: 2, pt: 2, borderTop: '1px solid rgba(11, 138, 67, 0.14)' }}
             >
               <Grid item xs={12} sm={6} md={4}>
                 <TextField
@@ -616,9 +648,17 @@ const Workers = () => {
                   onChange={handleFilterChange}
                   size="small"
                   sx={{
-                    bgcolor: '#FFFFFF',
-                    borderRadius: '12px',
-                    '& .MuiOutlinedInput-root': { borderRadius: '12px' },
+                    bgcolor: '#F6FCF7',
+                    borderRadius: '14px',
+                    '& .MuiInputLabel-root': { color: '#3F5246', fontWeight: 600 },
+                    '& .MuiInputLabel-root.Mui-focused': { color: '#087C3D' },
+                    '& .MuiOutlinedInput-root': {
+                      borderRadius: '14px',
+                      color: '#17243A',
+                      '& fieldset': { borderColor: 'rgba(11, 138, 67, 0.2)' },
+                      '&:hover fieldset': { borderColor: '#0B8A43' },
+                      '&.Mui-focused fieldset': { borderColor: '#087C3D', borderWidth: '1.5px' },
+                    },
                   }}
                 />
               </Grid>
@@ -632,9 +672,17 @@ const Workers = () => {
                   onChange={handleFilterChange}
                   size="small"
                   sx={{
-                    bgcolor: '#FFFFFF',
-                    borderRadius: '12px',
-                    '& .MuiOutlinedInput-root': { borderRadius: '12px' },
+                    bgcolor: '#F6FCF7',
+                    borderRadius: '14px',
+                    '& .MuiInputLabel-root': { color: '#3F5246', fontWeight: 600 },
+                    '& .MuiInputLabel-root.Mui-focused': { color: '#087C3D' },
+                    '& .MuiOutlinedInput-root': {
+                      borderRadius: '14px',
+                      color: '#17243A',
+                      '& fieldset': { borderColor: 'rgba(11, 138, 67, 0.2)' },
+                      '&:hover fieldset': { borderColor: '#0B8A43' },
+                      '&.Mui-focused fieldset': { borderColor: '#087C3D', borderWidth: '1.5px' },
+                    },
                   }}
                 />
               </Grid>
@@ -649,8 +697,13 @@ const Workers = () => {
                   startIcon={<Clear />}
                   onClick={clearFilters}
                   size="small"
-                  color="secondary"
-                  sx={{ fontWeight: 800 }}
+                  sx={{
+                    fontWeight: 800,
+                    color: '#087C3D',
+                    borderRadius: '12px',
+                    px: 1.5,
+                    '&:hover': { bgcolor: 'rgba(11, 138, 67, 0.08)' },
+                  }}
                 >
                   Clear All Filters
                 </Button>
@@ -668,15 +721,15 @@ const Workers = () => {
             mb: 4,
             p: { xs: 2, sm: 2.2 },
             px: { xs: 2.5, sm: 3.5 },
-            bgcolor: '#f4fbf5',
-            border: '1.5px solid #dcfce7',
+            bgcolor: 'rgba(255, 255, 255, 0.96)',
+            border: '1.5px solid rgba(11, 138, 67, 0.16)',
             borderRadius: '24px',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: 2,
-            boxShadow: '0 8px 24px rgba(20, 94, 40, 0.06)',
+            boxShadow: '0 10px 28px rgba(15, 45, 28, 0.06)',
           }}
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -685,25 +738,25 @@ const Workers = () => {
                 width: 44,
                 height: 44,
                 borderRadius: '50%',
-                bgcolor: '#e6f7ec',
+                bgcolor: '#E7F7EA',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#0f5128',
+                color: '#087C3D',
               }}
             >
-              <People sx={{ fontSize: 26, color: '#0f5128' }} />
+              <People sx={{ fontSize: 26, color: '#087C3D' }} />
             </Box>
             <Box>
               <Typography
                 variant="h6"
                 fontWeight={900}
-                color="#0f5128"
+                color="#17243A"
                 sx={{ fontSize: { xs: '1.05rem', sm: '1.18rem' }, lineHeight: 1.2 }}
               >
                 Showing {displayedWorkers.length} of {filteredWorkers.length} Verified Professionals
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.86rem', mt: 0.2 }}>
+              <Typography variant="body2" color="#4E5D52" sx={{ fontSize: '0.86rem', mt: 0.2 }}>
                 {workers.length} active verified workers registered across 11 Pakistani cities
               </Typography>
             </Box>
@@ -711,15 +764,15 @@ const Workers = () => {
 
           {/* View Mode Segmented Controls */}
           <Stack direction="row" spacing={1.5} alignItems="center">
-            <Typography variant="body2" fontWeight={700} color="#2d3748">
+            <Typography variant="body2" fontWeight={700} color="#17243A">
               View:
             </Typography>
             <Box
               sx={{
                 display: 'inline-flex',
-                bgcolor: '#FFFFFF',
+                bgcolor: '#F6FCF7',
                 borderRadius: '18px',
-                border: '1.5px solid #d4ecd5',
+                border: '1.5px solid rgba(11, 138, 67, 0.18)',
                 p: 0.4,
                 gap: 0.5,
               }}
@@ -734,10 +787,10 @@ const Workers = () => {
                   fontWeight: 800,
                   fontSize: '0.85rem',
                   textTransform: 'none',
-                  bgcolor: pageSize === '18' ? '#0f5128' : 'transparent',
-                  color: pageSize === '18' ? '#FFFFFF' : '#0f5128',
+                  bgcolor: pageSize === '18' ? '#087C3D' : 'transparent',
+                  color: pageSize === '18' ? '#FFFFFF' : '#087C3D',
                   '&:hover': {
-                    bgcolor: pageSize === '18' ? '#0a381c' : 'rgba(20, 94, 40, 0.08)',
+                    bgcolor: pageSize === '18' ? '#075B32' : 'rgba(11, 138, 67, 0.08)',
                   },
                 }}
               >
@@ -753,10 +806,10 @@ const Workers = () => {
                   fontWeight: 800,
                   fontSize: '0.85rem',
                   textTransform: 'none',
-                  bgcolor: pageSize === '36' ? '#0f5128' : 'transparent',
-                  color: pageSize === '36' ? '#FFFFFF' : '#0f5128',
+                  bgcolor: pageSize === '36' ? '#087C3D' : 'transparent',
+                  color: pageSize === '36' ? '#FFFFFF' : '#087C3D',
                   '&:hover': {
-                    bgcolor: pageSize === '36' ? '#0a381c' : 'rgba(20, 94, 40, 0.08)',
+                    bgcolor: pageSize === '36' ? '#075B32' : 'rgba(11, 138, 67, 0.08)',
                   },
                 }}
               >
@@ -772,10 +825,10 @@ const Workers = () => {
                   fontWeight: 800,
                   fontSize: '0.85rem',
                   textTransform: 'none',
-                  bgcolor: pageSize === 'all' ? '#0f5128' : 'transparent',
-                  color: pageSize === 'all' ? '#FFFFFF' : '#0f5128',
+                  bgcolor: pageSize === 'all' ? '#087C3D' : 'transparent',
+                  color: pageSize === 'all' ? '#FFFFFF' : '#087C3D',
                   '&:hover': {
-                    bgcolor: pageSize === 'all' ? '#0a381c' : 'rgba(20, 94, 40, 0.08)',
+                    bgcolor: pageSize === 'all' ? '#075B32' : 'rgba(11, 138, 67, 0.08)',
                   },
                 }}
               >
@@ -787,10 +840,20 @@ const Workers = () => {
 
         {loading ? (
           <Box display="flex" justifyContent="center" alignItems="center" minHeight="50vh">
-            <CircularProgress size={60} />
+            <CircularProgress size={60} sx={{ color: '#087C3D' }} />
           </Box>
         ) : filteredWorkers.length === 0 ? (
-          <Paper sx={{ p: 6, textAlign: 'center', bgcolor: '#FFF9E6', borderRadius: 4 }}>
+          <Paper
+            elevation={0}
+            sx={{
+              p: 6,
+              textAlign: 'center',
+              bgcolor: 'rgba(255, 255, 255, 0.96)',
+              border: '1.5px solid rgba(11, 138, 67, 0.16)',
+              borderRadius: '24px',
+              boxShadow: '0 12px 30px rgba(15, 45, 28, 0.06)',
+            }}
+          >
             <Typography variant="h5" fontWeight={700} gutterBottom>
               No professionals found
             </Typography>

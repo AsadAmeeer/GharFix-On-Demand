@@ -3,24 +3,24 @@ import { createTheme } from '@mui/material/styles';
 export const theme = createTheme({
   palette: {
     primary: {
-      main: '#2E7D32',
-      light: '#4CAF50',
-      dark: '#1B5E20',
+      main: '#087C3D',
+      light: '#0B8A43',
+      dark: '#075B32',
       contrastText: '#ffffff',
     },
     secondary: {
-      main: '#FF6B00',
-      light: '#FF8A33',
-      dark: '#E65C00',
-      contrastText: '#ffffff',
+      main: '#8BD64A',
+      light: '#A5E26E',
+      dark: '#39A844',
+      contrastText: '#075B32',
     },
     background: {
-      default: '#FAFBFC',
-      paper: '#FFF9E6',
+      default: '#F4FBF5',
+      paper: '#FFFFFF',
     },
     text: {
-      primary: '#1A1A1A',
-      secondary: '#666666',
+      primary: '#17243A',
+      secondary: '#4E5D52',
     },
   },
   typography: {
@@ -80,12 +80,12 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 16,
-          backgroundColor: '#FFF9E6',
+          backgroundColor: '#FFFFFF',
           transition: 'all 0.3s ease',
-          boxShadow: '0 8px 24px rgba(0,0,0,0.05)',
+          boxShadow: '0 8px 24px rgba(15, 45, 28, 0.06)',
           '&:hover': {
             transform: 'translateY(-4px)',
-            boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
+            boxShadow: '0 20px 40px rgba(8, 124, 61, 0.12)',
           },
         },
       },
@@ -93,11 +93,45 @@ export const theme = createTheme({
     MuiPaper: {
       styleOverrides: {
         root: {
-          backgroundColor: '#FFF9E6',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
+          backgroundColor: '#FFFFFF',
+          boxShadow: '0 4px 20px rgba(15, 45, 28, 0.04)',
         },
         rounded: {
           borderRadius: 16,
+        },
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: '#FFFFFF',
+          borderRadius: 16,
+          border: '1px solid rgba(11, 138, 67, 0.16)',
+          boxShadow: '0 14px 34px rgba(15, 45, 28, 0.12)',
+          marginTop: 6,
+        },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: {
+          borderRadius: 10,
+          margin: '2px 6px',
+          padding: '8px 14px',
+          color: '#17243A',
+          fontWeight: 500,
+          '&:hover': {
+            backgroundColor: '#F3FBF4',
+            color: '#087C3D',
+          },
+          '&.Mui-selected': {
+            backgroundColor: '#E7F7EA',
+            color: '#087C3D',
+            fontWeight: 700,
+            '&:hover': {
+              backgroundColor: '#D8F1DE',
+            },
+          },
         },
       },
     },
