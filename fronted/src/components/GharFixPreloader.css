@@ -1,0 +1,128 @@
+.gharfix-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(
+    135deg,
+    #f1f9f2,
+    #ffffff,
+    #e6f7e9
+  );
+}
+
+.loader-content {
+  text-align: center;
+  animation: loaderFade 0.8s ease;
+}
+
+.loader-logo {
+  width: 130px;
+  height: 130px;
+  margin: 0 auto 22px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loader-ring {
+  position: absolute;
+  inset: 0;
+  border: 5px solid #d9efdf;
+  border-top-color: #087c3d;
+  border-right-color: #8bd64a;
+  border-radius: 50%;
+  animation: loaderSpin 1.3s linear infinite;
+}
+
+.loader-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 86px;
+  height: 86px;
+  animation: loaderPulse 1.8s ease-in-out infinite;
+}
+
+.loader-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.loader-brand {
+  color: #075b32;
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  margin: 0;
+}
+
+.loader-brand span {
+  color: #39a844;
+}
+
+.loader-content p {
+  color: #526052;
+  font-size: 14px;
+  margin: 14px 0 22px;
+}
+
+.loader-progress {
+  width: 220px;
+  height: 6px;
+  background: #dcefe0;
+  border-radius: 20px;
+  margin: auto;
+  overflow: hidden;
+}
+
+.loader-progress-fill {
+  height: 100%;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    #087c3d,
+    #8bd64a
+  );
+  border-radius: inherit;
+  animation: loaderProgress 1.8s ease-in-out infinite;
+}
+
+.loader-caption {
+  display: block;
+  margin-top: 18px;
+  color: #7a927e;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+@keyframes loaderSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes loaderPulse {
+  50% { transform: scale(1.08); }
+}
+
+@keyframes loaderProgress {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(350%); }
+}
+
+@keyframes loaderFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-ring,
+  .loader-icon,
+  .loader-progress-fill {
+    animation: none;
+  }
+}

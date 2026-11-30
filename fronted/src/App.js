@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import GharFixPreloader from './components/GharFixPreloader';
 import { theme } from './styles/theme';
 import './styles/global.css';
 
@@ -20,12 +21,41 @@ import About from './pages/About';
 import PrivateRoute from './components/PrivateRoute';
 import PublicOnlyRoute from './components/PublicOnlyRoute';
 
-function App() {
+function AppContent() {
+  const { loading: authLoading } = useAuth();
+  const [assetsReady, setAssetsReady] = useState(
+    () => document.readyState === 'complete'
+  );
+
+  useEffect(() => {
+    let active = true;
+
+    const initializeApp = async () => {
+      if (document.readyState !== 'complete') {
+        await new Promise((resolve) => {
+          window.addEventListener('load', resolve, { once: true });
+        });
+      }
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+      if (active) {
+        setAssetsReady(true);
+      }
+    };
+
+    initializeApp();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const isInitializing = authLoading || !assetsReady;
+
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <AuthProvider>
-        <Router>
+    <>
+      <GharFixPreloader isLoading={isInitializing} />
+      <Router>
           <Routes>
             <Route
               path="/"
@@ -88,6 +118,16 @@ function App() {
             />
           </Routes>
         </Router>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <AuthProvider>
+        <AppContent />
       </AuthProvider>
     </ThemeProvider>
   );
