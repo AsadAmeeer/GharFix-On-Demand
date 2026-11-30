@@ -46,7 +46,7 @@ export const AboutHeroLeftHouseSilhouette = () => (
 export const AboutStepIllustration = ({ variant = 'find' }) => {
   if (variant === 'find') {
     return (
-      <svg viewBox="0 0 280 145" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '138px', display: 'block' }}>
+      <svg viewBox="0 0 280 145" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', maxWidth: '280px', height: 'auto', maxHeight: '142px', display: 'block' }}>
         {/* Mini Search Results Card */}
         <rect x="8" y="34" width="142" height="102" rx="12" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1.5" />
         {/* Result Row 1 */}
@@ -95,7 +95,7 @@ export const AboutStepIllustration = ({ variant = 'find' }) => {
 
   if (variant === 'book') {
     return (
-      <svg viewBox="0 0 280 145" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '138px', display: 'block' }}>
+      <svg viewBox="0 0 280 145" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', maxWidth: '280px', height: 'auto', maxHeight: '142px', display: 'block' }}>
         {/* Calendar Card */}
         <rect x="44" y="20" width="144" height="114" rx="14" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
         {/* Calendar Header */}
@@ -154,7 +154,7 @@ export const AboutStepIllustration = ({ variant = 'find' }) => {
 
   // variant === 'relax'
   return (
-    <svg viewBox="0 0 280 145" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: '138px', display: 'block' }}>
+    <svg viewBox="0 0 280 145" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', maxWidth: '280px', height: 'auto', maxHeight: '142px', display: 'block' }}>
       {/* Soft Sofa Back & Cushions */}
       <rect x="26" y="72" width="184" height="66" rx="18" fill="#E7E5E4" />
       <rect x="18" y="92" width="28" height="46" rx="12" fill="#D6D3D1" />

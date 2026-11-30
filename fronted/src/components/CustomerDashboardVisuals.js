@@ -614,6 +614,126 @@ export const buildWorkerDashboardObjects = (
   };
 };
 
+export const buildAdminDashboardObjects = (
+  user,
+  users = [],
+  workers = []
+) => {
+  const safeUsers = Array.isArray(users) ? users : [];
+  const safeWorkers = Array.isArray(workers) ? workers : [];
+
+  const customerCount = safeUsers.filter((u) => u.role === 'customer').length;
+  const verifiedWorkers = safeWorkers.filter((w) => w.verified);
+  const pendingWorkers = safeWorkers.filter((w) => !w.verified);
+
+  const avgRating =
+    safeWorkers.length > 0
+      ? (
+          safeWorkers.reduce((sum, w) => sum + (Number(w.averageRating) || 4.8), 0) /
+          safeWorkers.length
+        ).toFixed(1)
+      : '4.8';
+
+  const firstName = (user?.name || 'Admin').trim().split(' ')[0];
+  const featuredWorker = pendingWorkers[0] || verifiedWorkers[0] || null;
+  const featuredProfession = featuredWorker?.profession || 'electrician';
+
+  const spotlightWorker = featuredWorker
+    ? {
+        id: featuredWorker._id,
+        name: featuredWorker.userId?.name || 'Muhammad Bilal',
+        profession:
+          featuredProfession.charAt(0).toUpperCase() +
+          featuredProfession.slice(1),
+        city: featuredWorker.location?.city || 'Lahore',
+        rating: featuredWorker.averageRating
+          ? featuredWorker.averageRating.toFixed(1)
+          : '4.9',
+        reviews: featuredWorker.totalReviews || 12,
+        verified: Boolean(featuredWorker.verified),
+        image:
+          SERVICE_MEDIA_MAP[featuredProfession.toLowerCase()] ||
+          '/images/services/electrician.jpg',
+      }
+    : {
+        id: 'admin-sample-1',
+        name: 'Muhammad Bilal',
+        profession: 'Electrician',
+        city: 'Lahore',
+        rating: '4.9',
+        reviews: 12,
+        verified: false,
+        image: '/images/services/electrician.jpg',
+      };
+
+  const statCards = [
+    {
+      variant: 'bookings',
+      label: 'Customers',
+      value: customerCount,
+      iconBg: '#E7F7EA',
+      iconColor: '#0B8A43',
+      targetTab: 'customers',
+    },
+    {
+      variant: 'completed',
+      label: 'Verified Pros',
+      value: verifiedWorkers.length,
+      iconBg: '#0B8A43',
+      iconColor: '#FFFFFF',
+      targetTab: 'workers',
+    },
+    {
+      variant: 'progress',
+      label: 'Pending Queue',
+      value: pendingWorkers.length,
+      iconBg: '#FEF7DF',
+      iconColor: '#D97706',
+      targetTab: 'verification',
+    },
+    {
+      variant: 'rating',
+      label: 'Avg Rating',
+      value: avgRating,
+      iconBg: '#FEF7DF',
+      iconColor: '#F5B400',
+      targetTab: 'workers',
+    },
+  ];
+
+  const alerts = [
+    {
+      id: 'a1',
+      title: `${pendingWorkers.length} Worker Verification${pendingWorkers.length === 1 ? '' : 's'} Pending`,
+      detail: 'Review CNIC and trade credentials to approve new professionals.',
+      time: 'Just now',
+    },
+    {
+      id: 'a2',
+      title: `${verifiedWorkers.length} Active Verified Professionals`,
+      detail: 'Live across major Pakistani cities with active bookings.',
+      time: '1h ago',
+    },
+    {
+      id: 'a3',
+      title: `${customerCount} Registered Customers`,
+      detail: 'Platform customer accounts synced with backend API.',
+      time: 'Today',
+    },
+  ];
+
+  return {
+    firstName,
+    customerCount,
+    verifiedCount: verifiedWorkers.length,
+    pendingCount: pendingWorkers.length,
+    spotlightWorker,
+    statCards,
+    alerts,
+    memberSince: 'Aug 2026',
+  };
+};
+
 export const DashboardSectionLabel = ({ children }) => (
   <Typography
     sx={{

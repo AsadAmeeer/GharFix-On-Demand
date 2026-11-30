@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Container, Typography, Paper, Fade } from '@mui/material';
-import { CheckCircle, ArrowForward } from '@mui/icons-material';
+import { CheckCircle, ArrowForward, ArrowDownward } from '@mui/icons-material';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { AuthSkyClouds } from '../components/AuthVisuals';
@@ -85,9 +85,9 @@ const About = ({ heroVariant = 'mint' }) => {
           background: theme.background,
           minHeight: { lg: 'calc(100vh - 64px)' },
           display: 'flex',
-          alignItems: 'center',
-          pt: { xs: 5, md: 6 },
-          pb: { xs: 10, md: 12 },
+          alignItems: { xs: 'flex-start', lg: 'center' },
+          pt: { xs: 4, md: 6 },
+          pb: { xs: 9, md: 12 },
         }}
       >
         {/* Coded atmospheric backdrop */}
@@ -200,7 +200,8 @@ const About = ({ heroVariant = 'mint' }) => {
                     <Paper
                       elevation={0}
                       sx={{
-                        flex: '1 1 0',
+                        flex: { xs: '0 0 auto', md: '1 1 0' },
+                        width: { xs: '100%', md: 'auto' },
                         minWidth: 0,
                         display: 'flex',
                         flexDirection: 'column',
@@ -291,10 +292,11 @@ const About = ({ heroVariant = 'mint' }) => {
                     {index < ABOUT_STEP_VARIANTS.length - 1 && (
                       <Box
                         sx={{
-                          display: { xs: 'none', md: 'flex' },
+                          display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           flexShrink: 0,
+                          py: { xs: 0.25, md: 0 },
                           px: { md: 0.25, lg: 0.5 },
                         }}
                       >
@@ -311,7 +313,8 @@ const About = ({ heroVariant = 'mint' }) => {
                             boxShadow: '0 4px 12px rgba(8, 124, 61, 0.1)',
                           }}
                         >
-                          <ArrowForward sx={{ fontSize: 19 }} />
+                          <ArrowDownward sx={{ fontSize: 19, display: { xs: 'block', md: 'none' } }} />
+                          <ArrowForward sx={{ fontSize: 19, display: { xs: 'none', md: 'block' } }} />
                         </Box>
                       </Box>
                     )}
