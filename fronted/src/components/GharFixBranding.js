@@ -336,30 +336,30 @@ export const GharFixFooterCenter = () => {
         }}
       />
 
-      {/* Center White Logo */}
+      {/* Center Logo Pill */}
       <Box
         sx={{
-          display: 'flex',
+          display: 'inline-flex',
           alignItems: 'center',
-          gap: 1.2,
-          color: '#FFFFFF',
+          bgcolor: '#FFFFFF',
+          borderRadius: '12px',
+          px: 1.5,
+          py: 0.5,
           userSelect: 'none',
+          boxShadow: '0 2px 10px rgba(0, 0, 0, 0.2)',
         }}
       >
-        <GharFixToolboxIcon size={26} color="#FFFFFF" latchColor="#0b3d18" />
-        <Typography
-          variant="h5"
-          component="span"
+        <Box
+          component="img"
+          src="/images/gharfix-navbar-logo.png"
+          alt="GharFix"
           sx={{
-            fontWeight: 800,
-            color: '#FFFFFF',
-            letterSpacing: '-0.5px',
-            fontSize: { xs: '1.25rem', sm: '1.5rem' },
-            lineHeight: 1,
+            height: { xs: 24, sm: 28 },
+            width: 'auto',
+            display: 'block',
+            objectFit: 'contain',
           }}
-        >
-          GharFix
-        </Typography>
+        />
       </Box>
 
       {/* Right White Line */}

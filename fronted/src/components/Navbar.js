@@ -32,7 +32,6 @@ import {
   Home as HomeIcon,
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
-import { GharFixToolboxIcon } from './GharFixBranding';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -114,10 +113,17 @@ const Navbar = () => {
           cursor: 'pointer',
         }}
       >
-        <GharFixToolboxIcon size={32} color="#0f5128" latchColor="#ffffff" />
-        <Typography variant="h5" fontWeight={900} color="#0f5128">
-          GharFix
-        </Typography>
+        <Box
+          component="img"
+          src="/images/gharfix-navbar-logo.png"
+          alt="GharFix"
+          sx={{
+            height: 36,
+            width: 'auto',
+            display: 'block',
+            objectFit: 'contain',
+          }}
+        />
       </Box>
 
       {user && (
@@ -289,26 +295,23 @@ const Navbar = () => {
             sx={{
               display: 'flex',
               alignItems: 'center',
-              gap: 1.2,
               cursor: 'pointer',
               userSelect: 'none',
               transition: 'transform 0.2s ease',
               '&:hover': { transform: 'scale(1.02)' },
             }}
           >
-            <GharFixToolboxIcon size={30} color="#0f5128" latchColor="#ffffff" />
-            <Typography
-              variant="h5"
+            <Box
+              component="img"
+              src="/images/gharfix-navbar-logo.png"
+              alt="GharFix"
               sx={{
-                fontWeight: 900,
-                color: '#0f5128',
-                letterSpacing: '-0.5px',
-                fontSize: { xs: '1.25rem', sm: '1.45rem', md: '1.55rem' },
-                lineHeight: 1,
+                height: { xs: 32, sm: 36, md: 40 },
+                width: 'auto',
+                display: 'block',
+                objectFit: 'contain',
               }}
-            >
-              GharFix
-            </Typography>
+            />
           </Box>
         </Box>
 

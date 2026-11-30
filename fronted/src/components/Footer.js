@@ -24,7 +24,6 @@ import {
   FooterWaveLeft,
   FooterWaveRight,
   GharFixFooterCenter,
-  GharFixToolboxIcon,
 } from './GharFixBranding';
 
 const Footer = () => {
@@ -45,11 +44,29 @@ const Footer = () => {
         <Grid container spacing={4}>
           {/* Brand & Mission Column */}
           <Grid item xs={12} md={4}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-              <GharFixToolboxIcon size={34} color="#FFFFFF" latchColor="#0a3515" />
-              <Typography variant="h5" fontWeight={900} letterSpacing="-0.5px">
-                GharFix
-              </Typography>
+            <Box
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                bgcolor: '#FFFFFF',
+                borderRadius: '14px',
+                px: 1.8,
+                py: 0.75,
+                mb: 2,
+                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.2)',
+              }}
+            >
+              <Box
+                component="img"
+                src="/images/gharfix-navbar-logo.png"
+                alt="GharFix"
+                sx={{
+                  height: 34,
+                  width: 'auto',
+                  display: 'block',
+                  objectFit: 'contain',
+                }}
+              />
             </Box>
             <Typography variant="body2" sx={{ opacity: 0.85, mb: 2.5, lineHeight: 1.7 }}>
               Pakistan's leading trusted platform connecting households with verified local
