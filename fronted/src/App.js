@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeModeProvider } from './context/ThemeContext';
 import { ROLES, getRoleHomePath } from './utils/rbac';
@@ -15,10 +15,20 @@ import Workers from './pages/Workers';
 import WorkerProfile from './pages/WorkerProfile';
 import Booking from './pages/Booking';
 import MyBookings from './pages/MyBookings';
+import Messages from './pages/Messages';
 import AdminDashboard from './pages/AdminDashboard';
+import MessageNotifier from './components/MessageNotifier';
 import About from './pages/About';
 import PrivateRoute from './components/PrivateRoute';
 import PublicOnlyRoute from './components/PublicOnlyRoute';
+
+function ScrollToTop() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname, search]);
+  return null;
+}
 
 function RoleDashboardRedirect() {
   const { user } = useAuth();
@@ -77,6 +87,8 @@ function AppContent() {
     <>
       <GharFixPreloader isLoading={isInitializing} />
       <Router>
+          <ScrollToTop />
+          <MessageNotifier />
           <Routes>
             <Route
               path="/"
@@ -156,6 +168,14 @@ function AppContent() {
               element={
                 <PrivateRoute allowedRoles={[ROLES.CUSTOMER, ROLES.WORKER]}>
                   <MyBookings />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/messages"
+              element={
+                <PrivateRoute allowedRoles={[ROLES.CUSTOMER, ROLES.WORKER, ROLES.ADMIN]}>
+                  <Messages />
                 </PrivateRoute>
               }
             />

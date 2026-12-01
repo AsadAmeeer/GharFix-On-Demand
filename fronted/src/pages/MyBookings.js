@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useThemeMode } from '../context/ThemeContext';
 import Navbar from '../components/Navbar';
@@ -44,6 +44,7 @@ import {
   CleaningServices,
   RateReview,
   Payments,
+  ChatBubbleOutline,
 } from '@mui/icons-material';
 
 const SERVICE_IMAGES = {
@@ -261,6 +262,7 @@ const BookingsHeaderIllustration = ({ isDark }) => (
 const MyBookings = () => {
   const { isDark } = useThemeMode();
   const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const isWorker = user?.role === 'worker';
 
@@ -1065,6 +1067,37 @@ const MyBookings = () => {
                             Cancel Booking
                           </Button>
                         </>
+                      )}
+
+                      {counterpart?._id && (
+                        <Button
+                          fullWidth
+                          variant="outlined"
+                          startIcon={<ChatBubbleOutline sx={{ fontSize: 17 }} />}
+                          onClick={() =>
+                            navigate(
+                              `/messages?userId=${counterpart._id}&bookingId=${booking._id}`
+                            )
+                          }
+                          sx={{
+                            borderRadius: '999px',
+                            borderColor: isDark
+                              ? 'rgba(74, 222, 128, 0.45)'
+                              : '#087C3D',
+                            color: isDark ? '#4ADE80' : '#087C3D',
+                            fontWeight: 700,
+                            fontSize: '0.84rem',
+                            py: 0.75,
+                            '&:hover': {
+                              bgcolor: isDark
+                                ? 'rgba(34, 197, 94, 0.14)'
+                                : '#E7F7EA',
+                              borderColor: '#087C3D',
+                            },
+                          }}
+                        >
+                          {isWorker ? 'Chat with Customer' : 'Chat with Pro'}
+                        </Button>
                       )}
 
                       {!isWorker && statusLower === 'completed' && (

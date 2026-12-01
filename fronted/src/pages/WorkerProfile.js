@@ -25,6 +25,7 @@ import {
   ArrowBack,
   CheckCircle,
   Person,
+  ChatBubbleOutline,
 } from '@mui/icons-material';
 import API from '../services/api';
 import { mockWorkers, mockReviews } from '../data/mockData';
@@ -380,6 +381,40 @@ const WorkerProfile = () => {
                 >
                   {worker.isAvailable ? 'Book Service Now' : 'Currently Unavailable'}
                 </Button>
+
+                {worker.userId?._id && (
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    size="large"
+                    startIcon={<ChatBubbleOutline sx={{ fontSize: 19 }} />}
+                    onClick={() => {
+                      if (!user) {
+                        navigate('/login', {
+                          state: { returnUrl: `/messages?userId=${worker.userId._id}` },
+                        });
+                        return;
+                      }
+                      navigate(`/messages?userId=${worker.userId._id}`);
+                    }}
+                    sx={{
+                      mt: 1.4,
+                      borderRadius: '18px',
+                      py: 1.25,
+                      borderColor: '#087C3D',
+                      color: isDark ? '#4ADE80' : '#087C3D',
+                      fontWeight: 800,
+                      fontSize: '0.95rem',
+                      textTransform: 'none',
+                      '&:hover': {
+                        borderColor: '#064E2B',
+                        bgcolor: isDark ? 'rgba(34, 197, 94, 0.12)' : '#F0FDF4',
+                      },
+                    }}
+                  >
+                    Chat with Professional
+                  </Button>
+                )}
 
                 {/* 3 Trust Checkmarks */}
                 <Stack spacing={1} sx={{ mt: 3, textAlign: 'left' }}>

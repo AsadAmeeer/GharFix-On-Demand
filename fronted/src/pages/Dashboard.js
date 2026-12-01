@@ -58,6 +58,7 @@ import {
   Work,
   PhotoCamera,
   DeleteOutline,
+  ChatBubbleOutline,
 } from '@mui/icons-material';
 
 const STAT_ICON_MAP = {
@@ -72,6 +73,7 @@ const ROLE_DASHBOARD_VARIANTS = {
     sidebarNav: [
       { id: 'dashboard', label: 'Dashboard', icon: HomeIcon },
       { id: 'bookings', label: 'My Bookings', icon: CalendarMonth },
+      { id: 'messages', label: 'Messages', icon: ChatBubbleOutline, badgeType: 'messagesCount' },
       { id: 'favorites', label: 'Favorites', icon: FavoriteBorder },
       { id: 'reviews', label: 'Reviews', icon: Star },
       { id: 'wallet', label: 'Wallet', icon: AccountBalanceWallet, badgeType: 'wallet' },
@@ -136,6 +138,7 @@ const ROLE_DASHBOARD_VARIANTS = {
     sidebarNav: [
       { id: 'dashboard', label: 'Dashboard', icon: HomeIcon },
       { id: 'bookings', label: 'Job Requests', icon: CalendarMonth },
+      { id: 'messages', label: 'Messages', icon: ChatBubbleOutline, badgeType: 'messagesCount' },
       { id: 'workerProfile', label: 'Worker Profile', icon: Work },
       { id: 'reviews', label: 'Reviews', icon: Star },
       { id: 'wallet', label: 'Earnings', icon: AccountBalanceWallet, badgeType: 'wallet' },
@@ -258,7 +261,8 @@ const Dashboard = ({ themeVariant, dashboardRole }) => {
   const [walletDialogOpen, setWalletDialogOpen] = useState(false);
   const [walletAmount, setWalletAmount] = useState('1000');
   const [bookings, setBookings] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(3);
+  const [unreadMessageCount, setUnreadMessageCount] = useState(0);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [supportMessage, setSupportMessage] = useState('');
   const [notice, setNotice] = useState(null);
 
@@ -309,11 +313,23 @@ const Dashboard = ({ themeVariant, dashboardRole }) => {
       const response = await API.get('/bookings/my-bookings');
       if (Array.isArray(response?.data)) {
         setBookings(response.data);
+        const uid = user?.id || user?._id || 'guest';
+        const seenRaw = localStorage.getItem(`gharfix_seen_notifs_${uid}`);
+        const seenSet = new Set(seenRaw ? JSON.parse(seenRaw) : []);
+        const activeNotifIds = response.data
+          .filter((b) =>
+            ['pending', 'confirmed', 'accepted', 'in-progress'].includes(
+              (b.status || '').toLowerCase()
+            )
+          )
+          .map((b) => `${b._id}:${b.status}`);
+        const newCount = activeNotifIds.filter((id) => !seenSet.has(id)).length;
+        setUnreadCount(newCount);
       }
     } catch (error) {
       // Fallback sample objects in builder handle offline/empty state
     }
-  }, []);
+  }, [user?.id, user?._id]);
 
   const fetchWorkerProfile = useCallback(async () => {
     try {
@@ -358,14 +374,31 @@ const Dashboard = ({ themeVariant, dashboardRole }) => {
     }
   }, [user?.id, user?.email]);
 
+  const fetchMessageNotifications = useCallback(async () => {
+    const activeToken = localStorage.getItem('token');
+    if (!activeToken || activeToken.startsWith('mock-')) return;
+    try {
+      const response = await API.get('/messages/conversations');
+      if (Array.isArray(response?.data)) {
+        const totalUnread = response.data.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
+        setUnreadMessageCount(totalUnread);
+      }
+    } catch {
+      // Ignore silent poll errors
+    }
+  }, []);
+
   useEffect(() => {
     if (user) {
       fetchBookings();
+      fetchMessageNotifications();
       if (isWorker) {
         fetchWorkerProfile();
       }
+      const msgTimer = setInterval(fetchMessageNotifications, 4000);
+      return () => clearInterval(msgTimer);
     }
-  }, [user, isWorker, fetchBookings, fetchWorkerProfile]);
+  }, [user, isWorker, fetchBookings, fetchMessageNotifications, fetchWorkerProfile]);
 
   const dashboardObjects = useMemo(
     () =>
@@ -382,7 +415,20 @@ const Dashboard = ({ themeVariant, dashboardRole }) => {
       navigate('/');
       return;
     }
+    if (item.id === 'messages') {
+      navigate('/messages');
+      return;
+    }
     if (item.id === 'notifications') {
+      const uid = user?.id || user?._id || 'guest';
+      const activeNotifIds = bookings
+        .filter((b) =>
+          ['pending', 'confirmed', 'accepted', 'in-progress'].includes(
+            (b.status || '').toLowerCase()
+          )
+        )
+        .map((b) => `${b._id}:${b.status}`);
+      localStorage.setItem(`gharfix_seen_notifs_${uid}`, JSON.stringify(activeNotifIds));
       setUnreadCount(0);
     }
     setActiveTab(item.id);
@@ -607,6 +653,26 @@ const Dashboard = ({ themeVariant, dashboardRole }) => {
                     }}
                   >
                     Rs. {walletBalance.toLocaleString()}
+                  </Box>
+                )}
+
+                {item.badgeType === 'messagesCount' && unreadMessageCount > 0 && (
+                  <Box
+                    sx={{
+                      minWidth: 20,
+                      height: 20,
+                      px: 0.6,
+                      borderRadius: '50%',
+                      bgcolor: '#EF4444',
+                      color: '#FFFFFF',
+                      fontSize: '0.72rem',
+                      fontWeight: 800,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {unreadMessageCount}
                   </Box>
                 )}
 
