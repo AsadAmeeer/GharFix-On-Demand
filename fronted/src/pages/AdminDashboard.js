@@ -128,6 +128,7 @@ const AdminDashboard = ({ themeVariant }) => {
   const [workers, setWorkers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState(null);
+  const [unreadAlertsCount, setUnreadAlertsCount] = useState(0);
 
   useEffect(() => {
     if (user?.role === 'admin') {
@@ -188,12 +189,28 @@ const AdminDashboard = ({ themeVariant }) => {
     [user, users, workers]
   );
 
+  useEffect(() => {
+    const pendingKey = adminObjects.pendingCount > 0 ? `pending:${adminObjects.pendingCount}` : '';
+    if (!pendingKey) {
+      setUnreadAlertsCount(0);
+      return;
+    }
+    const seen = localStorage.getItem('gharfix_admin_seen_alert') || '';
+    setUnreadAlertsCount(seen === pendingKey ? 0 : 1);
+  }, [adminObjects.pendingCount]);
+
   const handleSidebarClick = (item) => {
     setMobileOpen(false);
     if (item.id === 'logout') {
       logout();
       navigate('/');
       return;
+    }
+    if (item.id === 'notifications') {
+      if (adminObjects.pendingCount > 0) {
+        localStorage.setItem('gharfix_admin_seen_alert', `pending:${adminObjects.pendingCount}`);
+      }
+      setUnreadAlertsCount(0);
     }
     setActiveTab(item.id);
   };
@@ -285,7 +302,7 @@ const AdminDashboard = ({ themeVariant }) => {
                   </Box>
                 )}
 
-                {item.badgeType === 'alerts' && (
+                {item.badgeType === 'alerts' && unreadAlertsCount > 0 && (
                   <Box
                     sx={{
                       minWidth: 20,
@@ -301,7 +318,7 @@ const AdminDashboard = ({ themeVariant }) => {
                       justifyContent: 'center',
                     }}
                   >
-                    {adminObjects.alerts.length}
+                    {unreadAlertsCount}
                   </Box>
                 )}
               </Box>

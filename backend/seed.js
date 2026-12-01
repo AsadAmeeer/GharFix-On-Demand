@@ -4467,6 +4467,7 @@ const seedDatabase = async () => {
       email: 'abdullah@electrician.com',
       password: 'password123',
       phone: '0301-4455667',
+      cnic: '35202-4455667-1',
       role: 'worker',
       address: {
         street: 'Gulberg III',
@@ -4482,6 +4483,7 @@ const seedDatabase = async () => {
       hourlyRate: 1000,
       description: 'Certified residential & commercial electrician specializing in UPS, solar inverter, and complete home wiring.',
       skills: ['Home Wiring', 'UPS & Inverter Setup', 'Circuit Breaker Repair', 'LED Lighting'],
+      cnic: '35202-4455667-1',
       location: { city: 'Lahore', area: 'Gulberg III' },
       verified: true,
       averageRating: 4.8,
