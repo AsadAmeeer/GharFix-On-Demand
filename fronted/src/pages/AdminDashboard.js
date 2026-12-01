@@ -924,6 +924,7 @@ const AdminDashboard = ({ themeVariant }) => {
                   >
                     <Box sx={{ position: 'relative', display: 'inline-block', mb: 1.5 }}>
                       <Avatar
+                        src={user?.profileImage || undefined}
                         sx={{
                           width: 82,
                           height: 82,

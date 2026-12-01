@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeModeProvider } from './context/ThemeContext';
+import { ROLES, getRoleHomePath } from './utils/rbac';
 import GharFixPreloader from './components/GharFixPreloader';
 import './styles/global.css';
 
@@ -18,6 +19,28 @@ import AdminDashboard from './pages/AdminDashboard';
 import About from './pages/About';
 import PrivateRoute from './components/PrivateRoute';
 import PublicOnlyRoute from './components/PublicOnlyRoute';
+
+function RoleDashboardRedirect() {
+  const { user } = useAuth();
+  return <Navigate to={getRoleHomePath(user?.role)} replace />;
+}
+
+function WorkersBrowseGuard({ children }) {
+  const { user, loading } = useAuth();
+  if (!loading && user?.role === ROLES.WORKER) {
+    return <Navigate to={getRoleHomePath(ROLES.WORKER)} replace />;
+  }
+  return children;
+}
+
+function WorkerProfileGuard({ children }) {
+  const { user, loading } = useAuth();
+  const { id } = useParams();
+  if (!loading && user?.role === ROLES.WORKER && String(user.id) !== String(id)) {
+    return <Navigate to={getRoleHomePath(ROLES.WORKER)} replace />;
+  }
+  return children;
+}
 
 function AppContent() {
   const { loading: authLoading } = useAuth();
@@ -80,20 +103,50 @@ function AppContent() {
                 </PublicOnlyRoute>
               }
             />
-            <Route path="/workers" element={<Workers />} />
-            <Route path="/workers/:id" element={<WorkerProfile />} />
+            <Route
+              path="/workers"
+              element={
+                <WorkersBrowseGuard>
+                  <Workers />
+                </WorkersBrowseGuard>
+              }
+            />
+            <Route
+              path="/workers/:id"
+              element={
+                <WorkerProfileGuard>
+                  <WorkerProfile />
+                </WorkerProfileGuard>
+              }
+            />
             <Route
               path="/dashboard"
               element={
                 <PrivateRoute>
-                  <Dashboard />
+                  <RoleDashboardRedirect />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/customer/dashboard"
+              element={
+                <PrivateRoute allowedRoles={[ROLES.CUSTOMER]}>
+                  <Dashboard dashboardRole={ROLES.CUSTOMER} />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/worker/dashboard"
+              element={
+                <PrivateRoute allowedRoles={[ROLES.WORKER]}>
+                  <Dashboard dashboardRole={ROLES.WORKER} />
                 </PrivateRoute>
               }
             />
             <Route
               path="/booking/:id"
               element={
-                <PrivateRoute>
+                <PrivateRoute allowedRoles={[ROLES.CUSTOMER]}>
                   <Booking />
                 </PrivateRoute>
               }
@@ -101,7 +154,7 @@ function AppContent() {
             <Route
               path="/my-bookings"
               element={
-                <PrivateRoute>
+                <PrivateRoute allowedRoles={[ROLES.CUSTOMER, ROLES.WORKER]}>
                   <MyBookings />
                 </PrivateRoute>
               }
@@ -109,7 +162,7 @@ function AppContent() {
             <Route
               path="/admin"
               element={
-                <PrivateRoute allowedRoles={['admin']}>
+                <PrivateRoute allowedRoles={[ROLES.ADMIN]}>
                   <AdminDashboard />
                 </PrivateRoute>
               }

@@ -319,9 +319,9 @@ export const buildCustomerDashboardObjects = (user, bookings = []) => {
     ? {
         id: upcomingRaw._id,
         title: `${
-          upcomingRaw.worker?.profession
-            ? upcomingRaw.worker.profession.charAt(0).toUpperCase() +
-              upcomingRaw.worker.profession.slice(1)
+          (upcomingRaw.workerProfileId?.profession || upcomingRaw.worker?.profession)
+            ? (upcomingRaw.workerProfileId?.profession || upcomingRaw.worker?.profession).charAt(0).toUpperCase() +
+              (upcomingRaw.workerProfileId?.profession || upcomingRaw.worker?.profession).slice(1)
             : 'Home'
         } Service`,
         status:
@@ -336,30 +336,31 @@ export const buildCustomerDashboardObjects = (user, bookings = []) => {
               day: 'numeric',
               year: 'numeric',
             })
-          : 'Dec 5, 2026',
-        timeLabel: upcomingRaw.serviceTime || '10:00 AM',
+          : 'TBD',
+        timeLabel: upcomingRaw.serviceTime || 'TBD',
         locationLabel:
           upcomingRaw.address?.city ||
           upcomingRaw.address?.street ||
-          'DHA Phase 2, Lahore',
-        workerName: upcomingRaw.worker?.name || 'Ali Raza',
+          'Location not specified',
+        workerName:
+          upcomingRaw.workerId?.name ||
+          upcomingRaw.worker?.name ||
+          'Service Professional',
         workerRole: 'Professional',
+        avatar:
+          upcomingRaw.workerId?.profileImage ||
+          upcomingRaw.worker?.profileImage ||
+          '',
         image:
           SERVICE_MEDIA_MAP[
-            (upcomingRaw.worker?.profession || 'plumber').toLowerCase()
+            (
+              upcomingRaw.workerProfileId?.profession ||
+              upcomingRaw.worker?.profession ||
+              'plumber'
+            ).toLowerCase()
           ] || '/images/services/plumber.jpg',
       }
-    : {
-        id: 'sample-1',
-        title: 'Plumber Service',
-        status: 'Confirmed',
-        dateLabel: 'Dec 5, 2026',
-        timeLabel: '10:00 AM',
-        locationLabel: 'DHA Phase 2, Lahore',
-        workerName: 'Ali Raza',
-        workerRole: 'Professional',
-        image: '/images/services/plumber.jpg',
-      };
+    : null;
 
   const statCards = [
     {
@@ -397,13 +398,17 @@ export const buildCustomerDashboardObjects = (user, bookings = []) => {
   ];
 
   const notifications = [
-    {
-      id: 'n1',
-      title: 'Booking Confirmed',
-      detail: `${upcomingBooking.workerName} confirmed ${upcomingBooking.title} for ${upcomingBooking.dateLabel}.`,
-      time: '15m ago',
-      unread: true,
-    },
+    ...(upcomingBooking
+      ? [
+          {
+            id: 'n1',
+            title: 'Booking Update',
+            detail: `${upcomingBooking.workerName} - ${upcomingBooking.title} for ${upcomingBooking.dateLabel}.`,
+            time: '15m ago',
+            unread: true,
+          },
+        ]
+      : []),
     {
       id: 'n2',
       title: '10% Cashback Unlocked',
@@ -515,34 +520,28 @@ export const buildWorkerDashboardObjects = (
               day: 'numeric',
               year: 'numeric',
             })
-          : 'Dec 6, 2026',
-        timeLabel: upcomingRaw.serviceTime || '11:30 AM',
+          : 'TBD',
+        timeLabel: upcomingRaw.serviceTime || 'TBD',
         locationLabel:
           upcomingRaw.address?.city ||
           upcomingRaw.address?.street ||
           workerProfile?.location?.city ||
-          'Gulberg III, Lahore',
-        workerName: upcomingRaw.customer?.name || 'Ahmed Khan',
+          'Location not specified',
+        workerName:
+          upcomingRaw.customerId?.name ||
+          upcomingRaw.customer?.name ||
+          'Customer',
         workerRole: 'Customer',
+        avatar:
+          upcomingRaw.customerId?.profileImage ||
+          upcomingRaw.customer?.profileImage ||
+          '',
         image:
           SERVICE_MEDIA_MAP[
             (workerProfile?.profession || 'electrician').toLowerCase()
           ] || '/images/services/electrician.jpg',
       }
-    : {
-        id: 'worker-sample-1',
-        title: `${professionLabel} Job Request`,
-        status: 'Confirmed',
-        dateLabel: 'Dec 6, 2026',
-        timeLabel: '11:30 AM',
-        locationLabel: workerProfile?.location?.city || 'Gulberg III, Lahore',
-        workerName: 'Ahmed Khan',
-        workerRole: 'Customer',
-        image:
-          SERVICE_MEDIA_MAP[
-            (workerProfile?.profession || 'electrician').toLowerCase()
-          ] || '/images/services/electrician.jpg',
-      };
+    : null;
 
   const statCards = [
     {
@@ -580,13 +579,17 @@ export const buildWorkerDashboardObjects = (
   ];
 
   const notifications = [
-    {
-      id: 'wn1',
-      title: 'New Job Request',
-      detail: `${upcomingJob.workerName} booked ${upcomingJob.title} for ${upcomingJob.dateLabel}.`,
-      time: '10m ago',
-      unread: true,
-    },
+    ...(upcomingJob
+      ? [
+          {
+            id: 'wn1',
+            title: 'New Job Request',
+            detail: `${upcomingJob.workerName} booked ${upcomingJob.title} for ${upcomingJob.dateLabel}.`,
+            time: '10m ago',
+            unread: true,
+          },
+        ]
+      : []),
     {
       id: 'wn2',
       title: 'Weekly Payout Ready',

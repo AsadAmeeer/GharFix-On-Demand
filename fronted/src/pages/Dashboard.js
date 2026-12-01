@@ -235,13 +235,13 @@ const resizeImageToDataUrl = (file, maxDim = 320, quality = 0.84) =>
     reader.readAsDataURL(file);
   });
 
-const Dashboard = ({ themeVariant }) => {
+const Dashboard = ({ themeVariant, dashboardRole }) => {
   const { user, logout, updateProfilePicture, updateUserProfile } = useAuth();
   const fileInputRef = useRef(null);
   const { isDark } = useThemeMode();
   const fieldInputStyle = getFieldInputStyle(isDark);
   const navigate = useNavigate();
-  const isWorker = user?.role === 'worker';
+  const isWorker = (dashboardRole || user?.role) === 'worker';
   const roleConfig = isWorker
     ? ROLE_DASHBOARD_VARIANTS.worker
     : ROLE_DASHBOARD_VARIANTS.customer;
@@ -511,17 +511,27 @@ const Dashboard = ({ themeVariant }) => {
     try {
       const dataUrl = await resizeImageToDataUrl(file);
       await updateProfilePicture(dataUrl);
-      setNotice({ type: 'success', text: 'Profile picture updated successfully!' });
+      setNotice({ type: 'success', text: 'Profile picture saved to your account!' });
     } catch (err) {
-      setNotice({ type: 'error', text: 'Could not process the selected image.' });
+      setNotice({
+        type: 'error',
+        text: err?.response?.data?.message || 'Could not save profile picture to database. Please try again.',
+      });
     } finally {
       e.target.value = '';
     }
   };
 
   const handleRemoveProfilePicture = async () => {
-    await updateProfilePicture('');
-    setNotice({ type: 'info', text: 'Profile picture removed.' });
+    try {
+      await updateProfilePicture('');
+      setNotice({ type: 'info', text: 'Profile picture removed.' });
+    } catch (err) {
+      setNotice({
+        type: 'error',
+        text: err?.response?.data?.message || 'Failed to remove profile picture from database.',
+      });
+    }
   };
 
   // Sidebar Content (shared between Desktop fixed sidebar and Mobile Drawer)
@@ -972,112 +982,143 @@ const Dashboard = ({ themeVariant }) => {
                       </Button>
                     </Box>
 
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        flexDirection: { xs: 'column', sm: 'row' },
-                        alignItems: { xs: 'flex-start', sm: 'center' },
-                        justifyContent: 'space-between',
-                        gap: 2,
-                        p: 1.5,
-                        borderRadius: '16px',
-                        bgcolor: themeTokens.surfaceMuted,
-                        border: '1px solid rgba(11, 138, 67, 0.1)',
-                      }}
-                    >
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                        <Box
-                          component="img"
-                          src={dashboardObjects.upcomingBooking.image}
-                          alt={dashboardObjects.upcomingBooking.title}
-                          sx={{
-                            width: { xs: 88, sm: 132 },
-                            height: { xs: 80, sm: 92 },
-                            borderRadius: '14px',
-                            objectFit: 'cover',
-                            flexShrink: 0,
-                          }}
-                        />
-                        <Box>
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 0.7 }}>
-                            <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: themeTokens.textPrimary }}>
-                              {dashboardObjects.upcomingBooking.title}
-                            </Typography>
-                            <Box
-                              sx={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 0.5,
-                                px: 1.1,
-                                py: 0.25,
-                                borderRadius: '999px',
-                                bgcolor: themeTokens.accentMint,
-                                color: themeTokens.primary,
-                                fontSize: '0.74rem',
-                                fontWeight: 700,
-                              }}
-                            >
-                              <CheckCircle sx={{ fontSize: 13 }} />
-                              {dashboardObjects.upcomingBooking.status}
+                    {dashboardObjects.upcomingBooking ? (
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          flexDirection: { xs: 'column', sm: 'row' },
+                          alignItems: { xs: 'flex-start', sm: 'center' },
+                          justifyContent: 'space-between',
+                          gap: 2,
+                          p: 1.5,
+                          borderRadius: '16px',
+                          bgcolor: themeTokens.surfaceMuted,
+                          border: '1px solid rgba(11, 138, 67, 0.1)',
+                        }}
+                      >
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                          <Box
+                            component="img"
+                            src={dashboardObjects.upcomingBooking.image}
+                            alt={dashboardObjects.upcomingBooking.title}
+                            sx={{
+                              width: { xs: 88, sm: 132 },
+                              height: { xs: 80, sm: 92 },
+                              borderRadius: '14px',
+                              objectFit: 'cover',
+                              flexShrink: 0,
+                            }}
+                          />
+                          <Box>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 0.7 }}>
+                              <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: themeTokens.textPrimary }}>
+                                {dashboardObjects.upcomingBooking.title}
+                              </Typography>
+                              <Box
+                                sx={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 0.5,
+                                  px: 1.1,
+                                  py: 0.25,
+                                  borderRadius: '999px',
+                                  bgcolor: themeTokens.accentMint,
+                                  color: themeTokens.primary,
+                                  fontSize: '0.74rem',
+                                  fontWeight: 700,
+                                }}
+                              >
+                                <CheckCircle sx={{ fontSize: 13 }} />
+                                {dashboardObjects.upcomingBooking.status}
+                              </Box>
                             </Box>
-                          </Box>
 
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.4, color: themeTokens.textSecondary }}>
-                            <CalendarMonth sx={{ fontSize: 15, color: '#64748B' }} />
-                            <Typography sx={{ fontSize: '0.82rem', fontWeight: 500 }}>
-                              {dashboardObjects.upcomingBooking.dateLabel} &bull; {dashboardObjects.upcomingBooking.timeLabel}
-                            </Typography>
-                          </Box>
-
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.9, color: themeTokens.textSecondary }}>
-                            <LocationOn sx={{ fontSize: 15, color: '#64748B' }} />
-                            <Typography sx={{ fontSize: '0.82rem', fontWeight: 500 }}>
-                              {dashboardObjects.upcomingBooking.locationLabel}
-                            </Typography>
-                          </Box>
-
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Avatar
-                              src={isWorker ? undefined : '/images/workers/ghulam-plumber.jpg'}
-                              sx={{ width: 26, height: 26, fontSize: '0.75rem', bgcolor: '#087C3D' }}
-                            >
-                              {dashboardObjects.upcomingBooking.workerName.charAt(0)}
-                            </Avatar>
-                            <Box>
-                              <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: themeTokens.textPrimary, lineHeight: 1.1 }}>
-                                {dashboardObjects.upcomingBooking.workerName}
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.4, color: themeTokens.textSecondary }}>
+                              <CalendarMonth sx={{ fontSize: 15, color: '#64748B' }} />
+                              <Typography sx={{ fontSize: '0.82rem', fontWeight: 500 }}>
+                                {dashboardObjects.upcomingBooking.dateLabel} &bull; {dashboardObjects.upcomingBooking.timeLabel}
                               </Typography>
-                              <Typography sx={{ fontSize: '0.7rem', color: themeTokens.textSecondary, lineHeight: 1.1 }}>
-                                {dashboardObjects.upcomingBooking.workerRole}
+                            </Box>
+
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.9, color: themeTokens.textSecondary }}>
+                              <LocationOn sx={{ fontSize: 15, color: '#64748B' }} />
+                              <Typography sx={{ fontSize: '0.82rem', fontWeight: 500 }}>
+                                {dashboardObjects.upcomingBooking.locationLabel}
                               </Typography>
+                            </Box>
+
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                              <Avatar
+                                src={dashboardObjects.upcomingBooking.avatar || undefined}
+                                sx={{ width: 26, height: 26, fontSize: '0.75rem', bgcolor: '#087C3D' }}
+                              >
+                                {dashboardObjects.upcomingBooking.workerName.charAt(0)}
+                              </Avatar>
+                              <Box>
+                                <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: themeTokens.textPrimary, lineHeight: 1.1 }}>
+                                  {dashboardObjects.upcomingBooking.workerName}
+                                </Typography>
+                                <Typography sx={{ fontSize: '0.7rem', color: themeTokens.textSecondary, lineHeight: 1.1 }}>
+                                  {dashboardObjects.upcomingBooking.workerRole}
+                                </Typography>
+                              </Box>
                             </Box>
                           </Box>
                         </Box>
-                      </Box>
 
-                      <Button
-                        variant="outlined"
-                        endIcon={<ArrowForward sx={{ fontSize: 16 }} />}
-                        onClick={() => navigate('/my-bookings')}
+                        <Button
+                          variant="outlined"
+                          endIcon={<ArrowForward sx={{ fontSize: 16 }} />}
+                          onClick={() => navigate('/my-bookings')}
+                          sx={{
+                            borderRadius: '999px',
+                            borderColor: isDark ? 'rgba(74, 222, 128, 0.35)' : 'rgba(11, 138, 67, 0.35)',
+                            color: themeTokens.primary,
+                            fontWeight: 700,
+                            fontSize: '0.84rem',
+                            px: 2.2,
+                            py: 0.8,
+                            whiteSpace: 'nowrap',
+                            alignSelf: { xs: 'flex-end', sm: 'center' },
+                            '&:hover': {
+                              borderColor: themeTokens.primary,
+                              bgcolor: themeTokens.accentMint,
+                            },
+                          }}
+                        >
+                          View Details
+                        </Button>
+                      </Box>
+                    ) : (
+                      <Box
                         sx={{
-                          borderRadius: '999px',
-                          borderColor: isDark ? 'rgba(74, 222, 128, 0.35)' : 'rgba(11, 138, 67, 0.35)',
-                          color: themeTokens.primary,
-                          fontWeight: 700,
-                          fontSize: '0.84rem',
-                          px: 2.2,
-                          py: 0.8,
-                          whiteSpace: 'nowrap',
-                          alignSelf: { xs: 'flex-end', sm: 'center' },
-                          '&:hover': {
-                            borderColor: themeTokens.primary,
-                            bgcolor: themeTokens.accentMint,
-                          },
+                          p: 3,
+                          borderRadius: '16px',
+                          bgcolor: themeTokens.surfaceMuted,
+                          border: '1px dashed rgba(11, 138, 67, 0.25)',
+                          textAlign: 'center',
                         }}
                       >
-                        View Details
-                      </Button>
-                    </Box>
+                        <Typography sx={{ fontWeight: 700, color: themeTokens.textPrimary, mb: 0.5 }}>
+                          {isWorker ? 'No upcoming job requests yet' : 'No upcoming bookings yet'}
+                        </Typography>
+                        <Typography variant="body2" sx={{ color: themeTokens.textSecondary, mb: isWorker ? 0 : 1.5 }}>
+                          {isWorker
+                            ? 'When a customer books your service, the request will appear here.'
+                            : 'Book a verified professional and your upcoming service will appear here.'}
+                        </Typography>
+                        {!isWorker && (
+                          <Button
+                            size="small"
+                            variant="contained"
+                            onClick={() => navigate('/workers')}
+                            sx={{ background: themeTokens.primaryGradient, borderRadius: '999px', textTransform: 'none', fontWeight: 700 }}
+                          >
+                            Find Professionals
+                          </Button>
+                        )}
+                      </Box>
+                    )}
                   </Paper>
 
                   {/* 4. Bottom Row: Activity Chart + Wallet / Earnings Balance */}
@@ -1586,9 +1627,17 @@ const Dashboard = ({ themeVariant }) => {
                   Open Full Bookings Page
                 </Button>
               </Box>
-              <Typography color={themeTokens.textSecondary} sx={{ mb: 2 }}>
-                Next scheduled {isWorker ? 'job' : 'service'}: <strong>{dashboardObjects.upcomingBooking.title}</strong> ({dashboardObjects.upcomingBooking.workerName}) on {dashboardObjects.upcomingBooking.dateLabel} at {dashboardObjects.upcomingBooking.timeLabel}.
-              </Typography>
+              {dashboardObjects.upcomingBooking ? (
+                <Typography color={themeTokens.textSecondary} sx={{ mb: 2 }}>
+                  Next scheduled {isWorker ? 'job' : 'service'}: <strong>{dashboardObjects.upcomingBooking.title}</strong> ({dashboardObjects.upcomingBooking.workerName}) on {dashboardObjects.upcomingBooking.dateLabel} at {dashboardObjects.upcomingBooking.timeLabel}.
+                </Typography>
+              ) : (
+                <Typography color={themeTokens.textSecondary} sx={{ mb: 2 }}>
+                  {isWorker
+                    ? 'You have no upcoming job requests at the moment.'
+                    : 'You have no upcoming bookings at the moment.'}
+                </Typography>
+              )}
               {!isWorker && (
                 <Button variant="outlined" onClick={() => navigate('/workers')} sx={{ borderRadius: '999px' }}>
                   Book Another Service

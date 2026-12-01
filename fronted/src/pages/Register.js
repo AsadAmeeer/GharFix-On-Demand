@@ -38,6 +38,7 @@ import {
   CheckCircle,
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
+import { getRoleHomePath } from '../utils/rbac';
 import Navbar from '../components/Navbar';
 import { useThemeMode } from '../context/ThemeContext';
 import {
@@ -105,7 +106,7 @@ const Register = () => {
 
   React.useEffect(() => {
     if (user) {
-      navigate(user.role === 'admin' ? '/admin' : '/dashboard');
+      navigate(getRoleHomePath(user.role));
     }
   }, [user, navigate]);
 
@@ -158,8 +159,8 @@ const Register = () => {
     setLoading(true);
     try {
       const { confirmPassword, ...registerData } = formData;
-      await register(registerData);
-      navigate('/dashboard');
+      const data = await register(registerData);
+      navigate(getRoleHomePath(data?.user?.role || formData.role));
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed. Please check all fields.');
     } finally {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getRoleHomePath } from '../utils/rbac';
 import LoadingSpinner from './LoadingSpinner';
 
 const PrivateRoute = ({ children, allowedRoles = [] }) => {
@@ -11,11 +12,11 @@ const PrivateRoute = ({ children, allowedRoles = [] }) => {
   }
 
   if (!user) {
-    return <Navigate to="/login" />;
+    return <Navigate to="/login" replace />;
   }
 
   if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/dashboard" />;
+    return <Navigate to={getRoleHomePath(user.role)} replace />;
   }
 
   return children;

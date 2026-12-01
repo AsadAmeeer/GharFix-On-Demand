@@ -78,6 +78,18 @@ const customerUsers = [
       "city": "Multan",
       "pincode": "60000"
     }
+  },
+  {
+    "_id": "cust-demo",
+    "name": "Asad Ameer",
+    "email": "asad.customer@gmail.com",
+    "phone": "0300-1122334",
+    "role": "customer",
+    "address": {
+      "street": "House 12, DHA Phase 2",
+      "city": "Lahore",
+      "pincode": "54792"
+    }
   }
 ].map(c => {
   const { _id, ...rest } = c;
@@ -4448,6 +4460,35 @@ const seedDatabase = async () => {
       createdWorkers.push({ user, profile });
     }
     console.log(`🔧 Created ${createdWorkers.length} Worker Users & Profiles across Pakistan`);
+
+    // 3b. Create Quick Demo Worker Account (Muhammad Abdullah)
+    const demoWorkerUser = new User({
+      name: 'Muhammad Abdullah',
+      email: 'abdullah@electrician.com',
+      password: 'password123',
+      phone: '0301-4455667',
+      role: 'worker',
+      address: {
+        street: 'Gulberg III',
+        city: 'Lahore',
+        pincode: '54660',
+      },
+    });
+    await demoWorkerUser.save();
+    const demoWorkerProfile = new WorkerProfile({
+      userId: demoWorkerUser._id,
+      profession: 'electrician',
+      experience: 6,
+      hourlyRate: 1000,
+      description: 'Certified residential & commercial electrician specializing in UPS, solar inverter, and complete home wiring.',
+      skills: ['Home Wiring', 'UPS & Inverter Setup', 'Circuit Breaker Repair', 'LED Lighting'],
+      location: { city: 'Lahore', area: 'Gulberg III' },
+      verified: true,
+      averageRating: 4.8,
+      totalReviews: 14,
+    });
+    await demoWorkerProfile.save();
+    console.log('👷 Created Quick Demo Worker:', demoWorkerUser.email);
 
     // 4. Sample Bookings
     const bookingsData = [

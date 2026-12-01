@@ -32,6 +32,7 @@ import {
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import { useThemeMode } from '../context/ThemeContext';
+import { ROLES, getRoleHomePath } from '../utils/rbac';
 import ThemeToggleButton from './ThemeToggleButton';
 
 const Navbar = () => {
@@ -60,7 +61,7 @@ const Navbar = () => {
 
   const handleLogoClick = () => {
     if (user) {
-      navigate(user.role === 'admin' ? '/admin' : '/dashboard');
+      navigate(getRoleHomePath(user.role));
     } else {
       navigate('/');
     }
@@ -71,26 +72,34 @@ const Navbar = () => {
     return location.pathname.startsWith(path);
   };
 
-  // Main branded navbar links:
-  // When logged in, user is restricted from Home until logout, so their primary link is their Dashboard.
+  // Role-based navbar links:
+  // - Admin: Admin Portal, About Us
+  // - Worker: Worker Dashboard, Job Requests, About Us (no customer Find Workers page)
+  // - Customer: Dashboard, Find Workers, My Bookings, About Us
+  // - Guest: Home, Find Workers, About Us
   const mainNavItems = user
-    ? user.role === 'admin'
+    ? user.role === ROLES.ADMIN
       ? [
-        { label: 'Admin Portal', path: '/admin', icon: <Person /> },
-        { label: 'Find Workers', path: '/workers', icon: <People /> },
-        { label: 'About Us', path: '/about', icon: <InfoIcon /> },
-      ]
+          { label: 'Admin Portal', path: getRoleHomePath(ROLES.ADMIN), icon: <Person /> },
+          { label: 'About Us', path: '/about', icon: <InfoIcon /> },
+        ]
+      : user.role === ROLES.WORKER
+      ? [
+          { label: 'Worker Dashboard', path: getRoleHomePath(ROLES.WORKER), icon: <Dashboard /> },
+          { label: 'Job Requests', path: '/my-bookings', icon: <BookOnline /> },
+          { label: 'About Us', path: '/about', icon: <InfoIcon /> },
+        ]
       : [
-        { label: 'Dashboard', path: '/dashboard', icon: <Dashboard /> },
-        { label: 'Find Workers', path: '/workers', icon: <People /> },
-        { label: 'My Bookings', path: '/my-bookings', icon: <BookOnline /> },
-        { label: 'About Us', path: '/about', icon: <InfoIcon /> },
-      ]
+          { label: 'Dashboard', path: getRoleHomePath(ROLES.CUSTOMER), icon: <Dashboard /> },
+          { label: 'Find Workers', path: '/workers', icon: <People /> },
+          { label: 'My Bookings', path: '/my-bookings', icon: <BookOnline /> },
+          { label: 'About Us', path: '/about', icon: <InfoIcon /> },
+        ]
     : [
-      { label: 'Home', path: '/', icon: <HomeIcon /> },
-      { label: 'Find Workers', path: '/workers', icon: <People /> },
-      { label: 'About Us', path: '/about', icon: <InfoIcon /> },
-    ];
+        { label: 'Home', path: '/', icon: <HomeIcon /> },
+        { label: 'Find Workers', path: '/workers', icon: <People /> },
+        { label: 'About Us', path: '/about', icon: <InfoIcon /> },
+      ];
 
   // Full items for mobile drawer
   const drawerNavItems = [...mainNavItems];
@@ -450,8 +459,8 @@ const Navbar = () => {
                   },
                 }}
               >
-                <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
-                  <Typography variant="subtitle2" fontWeight={700} color="#145e28">
+                <Box sx={{ px: 2, py: 1.5, borderBottom: isDark ? '1px solid rgba(74, 222, 128, 0.14)' : '1px solid rgba(0,0,0,0.06)' }}>
+                  <Typography variant="subtitle2" fontWeight={700} color={isDark ? '#ECFDF3' : '#145e28'}>
                     {user.name}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
@@ -459,21 +468,23 @@ const Navbar = () => {
                   </Typography>
                 </Box>
 
-                {user?.role !== 'admin' && (
-                  <MenuItem
-                    onClick={() => {
-                      navigate('/dashboard');
-                      handleMenuClose();
-                    }}
-                  >
-                    <ListItemIcon>
-                      <Person fontSize="small" sx={{ color: '#145e28' }} />
-                    </ListItemIcon>
-                    Dashboard
-                  </MenuItem>
-                )}
+                <MenuItem
+                  onClick={() => {
+                    navigate(getRoleHomePath(user.role));
+                    handleMenuClose();
+                  }}
+                >
+                  <ListItemIcon>
+                    <Person fontSize="small" sx={{ color: isDark ? '#4ADE80' : '#145e28' }} />
+                  </ListItemIcon>
+                  {user.role === ROLES.ADMIN
+                    ? 'Admin Portal'
+                    : user.role === ROLES.WORKER
+                    ? 'Worker Dashboard'
+                    : 'Customer Dashboard'}
+                </MenuItem>
 
-                {user?.role !== 'admin' && (
+                {user?.role !== ROLES.ADMIN && (
                   <MenuItem
                     onClick={() => {
                       navigate('/my-bookings');
@@ -481,23 +492,9 @@ const Navbar = () => {
                     }}
                   >
                     <ListItemIcon>
-                      <BookOnline fontSize="small" sx={{ color: '#145e28' }} />
+                      <BookOnline fontSize="small" sx={{ color: isDark ? '#4ADE80' : '#145e28' }} />
                     </ListItemIcon>
-                    My Bookings
-                  </MenuItem>
-                )}
-
-                {user?.role === 'admin' && (
-                  <MenuItem
-                    onClick={() => {
-                      navigate('/admin');
-                      handleMenuClose();
-                    }}
-                  >
-                    <ListItemIcon>
-                      <Person fontSize="small" sx={{ color: '#145e28' }} />
-                    </ListItemIcon>
-                    Admin Portal
+                    {user.role === ROLES.WORKER ? 'Job Requests' : 'My Bookings'}
                   </MenuItem>
                 )}
 

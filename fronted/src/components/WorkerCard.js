@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, Box, Typography, Button, Tooltip } from '@mui/material';
 import { useThemeMode } from '../context/ThemeContext';
@@ -127,8 +127,12 @@ export const getProfessionMeta = (prof) => {
  */
 const WorkerCard = ({ worker }) => {
   const meta = getProfessionMeta(worker.profession);
-  const initialImg = worker.image || worker.userId?.profileImage || meta.fallbackImg;
+  const initialImg = worker.userId?.profileImage || worker.image || meta.fallbackImg;
   const [imgSrc, setImgSrc] = useState(initialImg);
+
+  useEffect(() => {
+    setImgSrc(initialImg);
+  }, [initialImg]);
 
   const workerId = worker._id || worker.id || worker.userId?._id;
   const workerName = worker.userId?.name || worker.name || 'Verified Professional';

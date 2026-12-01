@@ -53,7 +53,7 @@ exports.createReview = async (req, res) => {
 exports.getWorkerReviews = async (req, res) => {
   try {
     const reviews = await Review.find({ workerId: req.params.workerId })
-      .populate('customerId', 'name')
+      .populate('customerId', 'name profileImage')
       .sort({ createdAt: -1 });
     res.json(reviews);
   } catch (error) {

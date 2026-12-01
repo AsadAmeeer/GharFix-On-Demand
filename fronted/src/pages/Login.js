@@ -32,6 +32,7 @@ import {
   CheckCircle,
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
+import { getRoleHomePath } from '../utils/rbac';
 import Navbar from '../components/Navbar';
 import { useThemeMode } from '../context/ThemeContext';
 import {
@@ -79,7 +80,7 @@ const Login = () => {
       if (returnUrl) {
         navigate(returnUrl);
       } else {
-        navigate(user.role === 'admin' ? '/admin' : '/dashboard');
+        navigate(getRoleHomePath(user.role));
       }
     }
   }, [user, navigate, returnUrl]);
@@ -96,10 +97,8 @@ const Login = () => {
       const data = await login(formData.email, formData.password);
       if (returnUrl) {
         navigate(returnUrl);
-      } else if (data?.user?.role === 'admin') {
-        navigate('/admin');
       } else {
-        navigate('/dashboard');
+        navigate(getRoleHomePath(data?.user?.role));
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please check your credentials.');

@@ -149,7 +149,7 @@ exports.updateAvailability = async (req, res) => {
 exports.getWorkerBookings = async (req, res) => {
   try {
     const bookings = await Booking.find({ workerId: req.user.id })
-      .populate('customerId', 'name email phone address')
+      .populate('customerId', 'name email phone address profileImage')
       .populate('workerProfileId')
       .sort({ createdAt: -1 });
     res.json(bookings);
@@ -181,8 +181,8 @@ exports.updateBookingStatus = async (req, res) => {
     await booking.save();
     
     const updated = await Booking.findById(booking._id)
-      .populate('customerId', 'name email phone address')
-      .populate('workerId', 'name email phone');
+      .populate('customerId', 'name email phone address profileImage')
+      .populate('workerId', 'name email phone profileImage');
       
     res.json(updated);
   } catch (error) {

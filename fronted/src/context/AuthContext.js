@@ -29,8 +29,12 @@ export const AuthProvider = ({ children }) => {
   const fetchUser = async () => {
     try {
       const response = await API.get('/auth/me');
-      setUser(response.data);
-      localStorage.setItem('user', JSON.stringify(response.data));
+      const normalizedUser = {
+        ...response.data,
+        id: response.data.id || response.data._id,
+      };
+      setUser(normalizedUser);
+      localStorage.setItem('user', JSON.stringify(normalizedUser));
     } catch (error) {
       if (token && token.startsWith('mock-')) {
         const savedUser = localStorage.getItem('user');
@@ -176,7 +180,17 @@ export const AuthProvider = ({ children }) => {
   };
 
   const updateProfilePicture = async (profileImage) => {
-    const cleanEmail = (user?.email || '').trim().toLowerCase();
+    const activeToken = token || localStorage.getItem('token');
+    let serverUser = null;
+
+    if (activeToken && !activeToken.startsWith('mock-')) {
+      const res = await API.put('/auth/profile-picture', { profileImage });
+      if (res?.data?.user) {
+        serverUser = res.data.user;
+      }
+    }
+
+    const cleanEmail = (user?.email || serverUser?.email || '').trim().toLowerCase();
     if (cleanEmail) {
       if (profileImage) {
         localStorage.setItem(`gharfix_avatar_${cleanEmail}`, profileImage);
@@ -185,15 +199,11 @@ export const AuthProvider = ({ children }) => {
       }
     }
 
-    if (token && !token.startsWith('mock-')) {
-      try {
-        await API.put('/auth/profile-picture', { profileImage });
-      } catch (error) {
-        console.error('Failed to sync profile picture to server, saved locally:', error);
-      }
-    }
-
-    const updatedUser = { ...user, profileImage };
+    const updatedUser = {
+      ...user,
+      ...(serverUser || {}),
+      profileImage,
+    };
     setUser(updatedUser);
     localStorage.setItem('user', JSON.stringify(updatedUser));
     return updatedUser;

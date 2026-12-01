@@ -17,6 +17,7 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getRoleHomePath } from '../utils/rbac';
 import { useThemeMode } from '../context/ThemeContext';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -33,7 +34,7 @@ const Home = () => {
 
   React.useEffect(() => {
     if (!loading && user) {
-      navigate(user.role === 'admin' ? '/admin' : '/dashboard', { replace: true });
+      navigate(getRoleHomePath(user.role), { replace: true });
     }
   }, [user, loading, navigate]);
 

@@ -91,8 +91,8 @@ exports.createBooking = async (req, res) => {
     await booking.save();
     
     const populated = await Booking.findById(booking._id)
-      .populate('customerId', 'name email phone')
-      .populate('workerId', 'name email phone')
+      .populate('customerId', 'name email phone profileImage')
+      .populate('workerId', 'name email phone profileImage')
       .populate('workerProfileId');
       
     res.status(201).json(populated || booking);
@@ -124,8 +124,8 @@ exports.getMyBookings = async (req, res) => {
     }
     
     const bookings = await Booking.find(filter)
-      .populate('customerId', 'name email phone address')
-      .populate('workerId', 'name email phone')
+      .populate('customerId', 'name email phone address profileImage')
+      .populate('workerId', 'name email phone profileImage')
       .populate('workerProfileId')
       .sort({ createdAt: -1 });
       
@@ -142,8 +142,8 @@ exports.getMyBookings = async (req, res) => {
 exports.getBookingDetails = async (req, res) => {
   try {
     const booking = await Booking.findById(req.params.id)
-      .populate('customerId', 'name email phone address')
-      .populate('workerId', 'name email phone')
+      .populate('customerId', 'name email phone address profileImage')
+      .populate('workerId', 'name email phone profileImage')
       .populate('workerProfileId');
       
     if (!booking) {
