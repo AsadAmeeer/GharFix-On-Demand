@@ -742,6 +742,125 @@ const Dashboard = ({ themeVariant, dashboardRole }) => {
   const userDisplayName = user?.name || (isWorker ? 'Muhammad Abdullah' : 'Asad Ameer');
   const userEmail = user?.email || 'asadameer656@gmail.com';
 
+  const userProfileCard = (
+    <Paper
+      elevation={0}
+      sx={{
+        p: 3,
+        borderRadius: '20px',
+        bgcolor: themeTokens.cardBg,
+        border: themeTokens.cardBorder,
+        boxShadow: themeTokens.cardShadow,
+        textAlign: 'center',
+      }}
+    >
+      <Box sx={{ position: 'relative', display: 'inline-block', mb: 1.5 }}>
+        <Avatar
+          src={user?.profileImage || undefined}
+          onClick={() => fileInputRef.current?.click()}
+          sx={{
+            width: 82,
+            height: 82,
+            bgcolor: '#087C3D',
+            fontSize: '2rem',
+            fontWeight: 800,
+            border: '3px solid #E7F7EA',
+            cursor: 'pointer',
+          }}
+        >
+          {userDisplayName.charAt(0).toUpperCase()}
+        </Avatar>
+        <Tooltip title="Upload Profile Picture">
+          <IconButton
+            size="small"
+            onClick={() => fileInputRef.current?.click()}
+            sx={{
+              position: 'absolute',
+              bottom: 0,
+              right: -2,
+              width: 28,
+              height: 28,
+              bgcolor: '#0B8A43',
+              color: '#FFFFFF',
+              border: '2px solid #FFFFFF',
+              '&:hover': { bgcolor: '#075B32' },
+            }}
+          >
+            <PhotoCamera sx={{ fontSize: 15 }} />
+          </IconButton>
+        </Tooltip>
+      </Box>
+
+      <Typography sx={{ fontWeight: 800, fontSize: '1.18rem', color: themeTokens.textPrimary }}>
+        {userDisplayName}
+      </Typography>
+      <Typography sx={{ fontSize: '0.82rem', color: themeTokens.textSecondary, mb: 1.2 }}>
+        {isWorker
+          ? `${dashboardObjects.professionLabel} • Rs. ${dashboardObjects.hourlyRate}/hr`
+          : userEmail}
+      </Typography>
+
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.6, mb: 1.6 }}>
+        <Star sx={{ fontSize: 18, color: '#F5B400' }} />
+        <Typography sx={{ fontWeight: 800, fontSize: '0.88rem', color: themeTokens.textPrimary }}>
+          {roleConfig.ratingScore}
+        </Typography>
+        <Typography sx={{ fontSize: '0.84rem', color: themeTokens.textSecondary }}>
+          {roleConfig.ratingCountLabel}
+        </Typography>
+      </Box>
+
+      <Box
+        sx={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 0.7,
+          px: 1.75,
+          py: 0.6,
+          borderRadius: '999px',
+          bgcolor: '#E5F7E9',
+          color: '#087C3D',
+          fontSize: '0.82rem',
+          fontWeight: 700,
+          mb: 2.2,
+        }}
+      >
+        <VerifiedUser sx={{ fontSize: 16 }} />
+        {roleConfig.verifiedBadge}
+      </Box>
+
+      <Divider sx={{ borderColor: 'rgba(11, 138, 67, 0.1)', mb: 1.8 }} />
+
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mb: 2 }}>
+        <CalendarMonth sx={{ fontSize: 18, color: '#087C3D' }} />
+        <Box sx={{ textAlign: 'left' }}>
+          <Typography sx={{ fontSize: '0.74rem', color: themeTokens.textSecondary, lineHeight: 1.15 }}>
+            Member Since
+          </Typography>
+          <Typography sx={{ fontSize: '0.86rem', fontWeight: 800, color: themeTokens.textPrimary, lineHeight: 1.2 }}>
+            {dashboardObjects.memberSince}
+          </Typography>
+        </Box>
+      </Box>
+
+      <Button
+        fullWidth
+        size="small"
+        variant="outlined"
+        onClick={() => setActiveTab('settings')}
+        sx={{
+          borderRadius: '999px',
+          borderColor: isDark ? 'rgba(74, 222, 128, 0.35)' : 'rgba(11, 138, 67, 0.3)',
+          color: themeTokens.primary,
+          fontWeight: 700,
+          fontSize: '0.8rem',
+        }}
+      >
+        Edit My Details
+      </Button>
+    </Paper>
+  );
+
   return (
     <Box
       sx={{
@@ -972,6 +1091,11 @@ const Dashboard = ({ themeVariant, dashboardRole }) => {
                       </Button>
                     </Box>
                   </Paper>
+
+                  {/* Mobile Profile Card (shown right after Welcome Back on mobile) */}
+                  <Box sx={{ display: { xs: 'block', lg: 'none' } }}>
+                    {userProfileCard}
+                  </Box>
 
                   {/* 2. 4 Stat Cards Row */}
                   <Grid container spacing={2}>
@@ -1397,126 +1521,12 @@ const Dashboard = ({ themeVariant, dashboardRole }) => {
                 </Box>
               </Grid>
 
-              {/* Right Column: Profile Card + Quick Actions */}
+              {/* Right Column: Profile Card (Desktop) + Quick Actions */}
               <Grid item xs={12} xl={3.3} lg={3.5}>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, height: '100%' }}>
-                  {/* Profile Card */}
-                  <Paper
-                    elevation={0}
-                    sx={{
-                      p: 3,
-                      borderRadius: '20px',
-                      bgcolor: themeTokens.cardBg,
-                      border: themeTokens.cardBorder,
-                      boxShadow: themeTokens.cardShadow,
-                      textAlign: 'center',
-                    }}
-                  >
-                    <Box sx={{ position: 'relative', display: 'inline-block', mb: 1.5 }}>
-                      <Avatar
-                        src={user?.profileImage || undefined}
-                        onClick={() => fileInputRef.current?.click()}
-                        sx={{
-                          width: 82,
-                          height: 82,
-                          bgcolor: '#087C3D',
-                          fontSize: '2rem',
-                          fontWeight: 800,
-                          border: '3px solid #E7F7EA',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {userDisplayName.charAt(0).toUpperCase()}
-                      </Avatar>
-                      <Tooltip title="Upload Profile Picture">
-                        <IconButton
-                          size="small"
-                          onClick={() => fileInputRef.current?.click()}
-                          sx={{
-                            position: 'absolute',
-                            bottom: 0,
-                            right: -2,
-                            width: 28,
-                            height: 28,
-                            bgcolor: '#0B8A43',
-                            color: '#FFFFFF',
-                            border: '2px solid #FFFFFF',
-                            '&:hover': { bgcolor: '#075B32' },
-                          }}
-                        >
-                          <PhotoCamera sx={{ fontSize: 15 }} />
-                        </IconButton>
-                      </Tooltip>
-                    </Box>
-
-                    <Typography sx={{ fontWeight: 800, fontSize: '1.18rem', color: themeTokens.textPrimary }}>
-                      {userDisplayName}
-                    </Typography>
-                    <Typography sx={{ fontSize: '0.82rem', color: themeTokens.textSecondary, mb: 1.2 }}>
-                      {isWorker
-                        ? `${dashboardObjects.professionLabel} • Rs. ${dashboardObjects.hourlyRate}/hr`
-                        : userEmail}
-                    </Typography>
-
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.6, mb: 1.6 }}>
-                      <Star sx={{ fontSize: 18, color: '#F5B400' }} />
-                      <Typography sx={{ fontWeight: 800, fontSize: '0.88rem', color: themeTokens.textPrimary }}>
-                        {roleConfig.ratingScore}
-                      </Typography>
-                      <Typography sx={{ fontSize: '0.84rem', color: themeTokens.textSecondary }}>
-                        {roleConfig.ratingCountLabel}
-                      </Typography>
-                    </Box>
-
-                    <Box
-                      sx={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 0.7,
-                        px: 1.75,
-                        py: 0.6,
-                        borderRadius: '999px',
-                        bgcolor: '#E5F7E9',
-                        color: '#087C3D',
-                        fontSize: '0.82rem',
-                        fontWeight: 700,
-                        mb: 2.2,
-                      }}
-                    >
-                      <VerifiedUser sx={{ fontSize: 16 }} />
-                      {roleConfig.verifiedBadge}
-                    </Box>
-
-                    <Divider sx={{ borderColor: 'rgba(11, 138, 67, 0.1)', mb: 1.8 }} />
-
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mb: 2 }}>
-                      <CalendarMonth sx={{ fontSize: 18, color: '#087C3D' }} />
-                      <Box sx={{ textAlign: 'left' }}>
-                        <Typography sx={{ fontSize: '0.74rem', color: themeTokens.textSecondary, lineHeight: 1.15 }}>
-                          Member Since
-                        </Typography>
-                        <Typography sx={{ fontSize: '0.86rem', fontWeight: 800, color: themeTokens.textPrimary, lineHeight: 1.2 }}>
-                          {dashboardObjects.memberSince}
-                        </Typography>
-                      </Box>
-                    </Box>
-
-                    <Button
-                      fullWidth
-                      size="small"
-                      variant="outlined"
-                      onClick={() => setActiveTab('settings')}
-                      sx={{
-                        borderRadius: '999px',
-                        borderColor: isDark ? 'rgba(74, 222, 128, 0.35)' : 'rgba(11, 138, 67, 0.3)',
-                        color: themeTokens.primary,
-                        fontWeight: 700,
-                        fontSize: '0.8rem',
-                      }}
-                    >
-                      Edit My Details
-                    </Button>
-                  </Paper>
+                  <Box sx={{ display: { xs: 'none', lg: 'block' } }}>
+                    {userProfileCard}
+                  </Box>
 
                   {/* Quick Actions Card */}
                   <Paper
