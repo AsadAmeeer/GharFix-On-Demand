@@ -12,6 +12,7 @@ import {
   DashboardActivityChart,
   buildAdminDashboardObjects,
 } from '../components/CustomerDashboardVisuals';
+import { ROLES, isAnyAdminRole } from '../utils/rbac';
 import {
   Box,
   Typography,
@@ -33,6 +34,14 @@ import {
   TableHead,
   TableRow,
   CircularProgress,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Switch,
+  FormControlLabel,
+  Checkbox,
 } from '@mui/material';
 import {
   Home as HomeIcon,
@@ -55,16 +64,24 @@ import {
   Menu as MenuIcon,
   ChevronRight,
   Security,
+  SupervisorAccount,
+  HowToReg,
+  Cancel,
+  PersonAdd,
+  DeleteOutline,
+  Assessment,
 } from '@mui/icons-material';
 
 const ADMIN_SIDEBAR_VARIANTS = [
-  { id: 'dashboard', label: 'Overview', icon: HomeIcon },
-  { id: 'verification', label: 'Verifications', icon: VerifiedUser, badgeType: 'pending' },
-  { id: 'workers', label: 'Verified Workers', icon: Work },
-  { id: 'customers', label: 'Customers', icon: People },
-  { id: 'notifications', label: 'Platform Alerts', icon: Notifications, badgeType: 'alerts' },
-  { id: 'settings', label: 'Admin Settings', icon: Settings },
-  { id: 'logout', label: 'Log Out', icon: Logout },
+  { id: 'dashboard', label: 'Overview', icon: HomeIcon, roles: ['admin', 'sub_admin'] },
+  { id: 'userApprovals', label: 'User Approvals', icon: HowToReg, badgeType: 'pendingUsers', roles: ['admin', 'sub_admin'], perm: 'canApproveUsers' },
+  { id: 'verification', label: 'Worker Reviews & Verify', icon: VerifiedUser, badgeType: 'pending', roles: ['admin', 'sub_admin'], perm: 'canVerifyWorkers' },
+  { id: 'workers', label: 'Verified Workers', icon: Work, roles: ['admin', 'sub_admin'], perm: 'canVerifyWorkers' },
+  { id: 'customers', label: 'Customers', icon: People, roles: ['admin'] },
+  { id: 'subAdmins', label: 'Admin Team', icon: SupervisorAccount, roles: ['admin'] },
+  { id: 'notifications', label: 'Platform Alerts', icon: Notifications, badgeType: 'alerts', roles: ['admin'] },
+  { id: 'settings', label: 'Admin Settings', icon: Settings, roles: ['admin'] },
+  { id: 'logout', label: 'Log Out', icon: Logout, roles: ['admin', 'sub_admin'] },
 ];
 
 const ADMIN_STAT_ICON_MAP = {
@@ -129,29 +146,144 @@ const AdminDashboard = ({ themeVariant }) => {
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState(null);
   const [unreadAlertsCount, setUnreadAlertsCount] = useState(0);
+  const [userFilter, setUserFilter] = useState('pending');
+  const [subAdmins, setSubAdmins] = useState([]);
+  const [subAdminDialogOpen, setSubAdminDialogOpen] = useState(false);
+  const [subAdminForm, setSubAdminForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    phone: '',
+    dashboardAccess: true,
+    canApproveUsers: true,
+    canVerifyWorkers: true,
+  });
+  const [perfDialog, setPerfDialog] = useState({ open: false, worker: null });
+
+  const isSuperAdmin = user?.role === ROLES.ADMIN;
+  const isSubAdmin = user?.role === ROLES.SUB_ADMIN;
+
+  const visibleSidebarItems = useMemo(() => {
+    return ADMIN_SIDEBAR_VARIANTS.filter((item) => {
+      if (isSuperAdmin) return true;
+      if (!isSubAdmin) return false;
+      if (!item.roles.includes('sub_admin')) return false;
+      if (item.perm && user?.permissions && user.permissions[item.perm] === false) {
+        return false;
+      }
+      return true;
+    });
+  }, [isSuperAdmin, isSubAdmin, user?.permissions]);
 
   useEffect(() => {
-    if (user?.role === 'admin') {
+    if (isAnyAdminRole(user?.role)) {
       fetchData();
     } else {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [usersRes, workersRes] = await Promise.all([
-        API.get('/admin/users'),
-        API.get('/admin/workers'),
-      ]);
+      const requests = [API.get('/admin/users'), API.get('/admin/workers')];
+      if (user?.role === ROLES.ADMIN) {
+        requests.push(API.get('/admin/sub-admins'));
+      }
+      const [usersRes, workersRes, subAdminsRes] = await Promise.all(requests);
       setUsers(usersRes.data || []);
       setWorkers(workersRes.data || []);
+      if (subAdminsRes?.data) {
+        setSubAdmins(subAdminsRes.data);
+      }
     } catch (err) {
       setUsers(mockCustomers);
       setWorkers(mockWorkers);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleUserApproval = async (userId, status) => {
+    try {
+      const res = await API.put(`/admin/users/${userId}/status`, { status });
+      setUsers((prev) =>
+        prev.map((u) => (u._id === userId ? { ...u, accountStatus: res.data?.user?.accountStatus || status } : u))
+      );
+      setNotice({
+        type: status === 'approved' ? 'success' : 'info',
+        text: `User ${status === 'approved' ? 'accepted' : 'rejected'} successfully.`,
+      });
+    } catch (err) {
+      setNotice({
+        type: 'error',
+        text: err?.response?.data?.message || 'Failed to update user approval status.',
+      });
+    }
+  };
+
+  const handleCreateSubAdmin = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await API.post('/admin/sub-admins', {
+        name: subAdminForm.name,
+        email: subAdminForm.email,
+        password: subAdminForm.password,
+        phone: subAdminForm.phone,
+        dashboardAccess: subAdminForm.dashboardAccess,
+        permissions: {
+          canApproveUsers: subAdminForm.canApproveUsers,
+          canVerifyWorkers: subAdminForm.canVerifyWorkers,
+        },
+      });
+      if (res.data?.subAdmin) {
+        setSubAdmins((prev) => [res.data.subAdmin, ...prev]);
+      }
+      setSubAdminDialogOpen(false);
+      setSubAdminForm({
+        name: '',
+        email: '',
+        password: '',
+        phone: '',
+        dashboardAccess: true,
+        canApproveUsers: true,
+        canVerifyWorkers: true,
+      });
+      setNotice({ type: 'success', text: 'Sub-Admin account created successfully!' });
+    } catch (err) {
+      setNotice({
+        type: 'error',
+        text: err?.response?.data?.message || 'Failed to create Sub-Admin account.',
+      });
+    }
+  };
+
+  const handleToggleSubAdminAccess = async (subAdminId, nextAccess) => {
+    try {
+      const res = await API.put(`/admin/sub-admins/${subAdminId}/access`, {
+        dashboardAccess: nextAccess,
+      });
+      setSubAdmins((prev) =>
+        prev.map((s) => (s._id === subAdminId ? res.data.subAdmin : s))
+      );
+      setNotice({
+        type: 'success',
+        text: `Dashboard access ${nextAccess ? 'granted' : 'revoked'} for Sub-Admin.`,
+      });
+    } catch (err) {
+      setNotice({ type: 'error', text: 'Failed to update Sub-Admin access.' });
+    }
+  };
+
+  const handleDeleteSubAdmin = async (subAdminId) => {
+    if (!window.confirm('Remove this Sub-Admin account permanently?')) return;
+    try {
+      await API.delete(`/admin/sub-admins/${subAdminId}`);
+      setSubAdmins((prev) => prev.filter((s) => s._id !== subAdminId));
+      setNotice({ type: 'info', text: 'Sub-Admin removed.' });
+    } catch (err) {
+      setNotice({ type: 'error', text: 'Failed to remove Sub-Admin.' });
     }
   };
 
@@ -164,6 +296,21 @@ const AdminDashboard = ({ themeVariant }) => {
       setNotice({ type: 'success', text: 'Worker verified successfully!' });
     } catch (err) {
       setNotice({ type: 'error', text: 'Failed to verify worker.' });
+    }
+  };
+
+  const handleUnverify = async (workerProfileId) => {
+    try {
+      await API.put(`/admin/workers/${workerProfileId}/unverify`);
+      setWorkers((prev) =>
+        prev.map((w) => (w._id === workerProfileId ? { ...w, verified: false } : w))
+      );
+      setNotice({
+        type: 'info',
+        text: 'Worker unverified and moved to Worker Reviews & Verify.',
+      });
+    } catch (err) {
+      setNotice({ type: 'error', text: 'Failed to unverify worker.' });
     }
   };
 
@@ -188,6 +335,95 @@ const AdminDashboard = ({ themeVariant }) => {
     () => buildAdminDashboardObjects(user, users, workers),
     [user, users, workers]
   );
+
+  const visibleQuickActions = useMemo(() => {
+    if (isSuperAdmin) return ADMIN_QUICK_ACTIONS;
+    return [
+      ...(user?.permissions?.canApproveUsers !== false
+        ? [
+            {
+              id: 'userApprovals',
+              label: 'User Approvals',
+              icon: HowToReg,
+              iconBg: '#DBEAFE',
+              iconColor: '#1D4ED8',
+              actionType: 'tab',
+              target: 'userApprovals',
+            },
+          ]
+        : []),
+      ...(user?.permissions?.canVerifyWorkers !== false
+        ? [
+            {
+              id: 'verify',
+              label: 'Worker Verify',
+              icon: VerifiedUser,
+              iconBg: '#FEF7DF',
+              iconColor: '#D97706',
+              actionType: 'tab',
+              target: 'verification',
+            },
+            {
+              id: 'workers',
+              label: 'Verified Workers',
+              icon: Work,
+              iconBg: '#E7F7EA',
+              iconColor: '#0B8A43',
+              actionType: 'tab',
+              target: 'workers',
+            },
+          ]
+        : []),
+      {
+        id: 'refresh',
+        label: 'Sync Live Data',
+        icon: Refresh,
+        iconBg: '#E7F7EA',
+        iconColor: '#087C3D',
+        actionType: 'refresh',
+      },
+    ];
+  }, [isSuperAdmin, user?.permissions]);
+
+  const overviewStatCards = useMemo(() => {
+    if (isSuperAdmin) return adminObjects.statCards;
+    const pendingUsersCount = users.filter((u) => u.accountStatus === 'pending').length;
+    const approvedUsersCount = users.filter((u) => (u.accountStatus || 'approved') === 'approved').length;
+    return [
+      {
+        variant: 'progress',
+        label: 'Pending Users',
+        value: pendingUsersCount,
+        iconBg: '#DBEAFE',
+        iconColor: '#1D4ED8',
+        targetTab: 'userApprovals',
+      },
+      {
+        variant: 'completed',
+        label: 'Approved Users',
+        value: approvedUsersCount,
+        iconBg: '#0B8A43',
+        iconColor: '#FFFFFF',
+        targetTab: 'userApprovals',
+      },
+      {
+        variant: 'rating',
+        label: 'Pending Workers',
+        value: adminObjects.pendingCount,
+        iconBg: '#FEF7DF',
+        iconColor: '#D97706',
+        targetTab: 'verification',
+      },
+      {
+        variant: 'bookings',
+        label: 'Verified Workers',
+        value: adminObjects.verifiedCount,
+        iconBg: '#E7F7EA',
+        iconColor: '#0B8A43',
+        targetTab: 'workers',
+      },
+    ];
+  }, [isSuperAdmin, adminObjects, users]);
 
   useEffect(() => {
     const pendingKey = adminObjects.pendingCount > 0 ? `pending:${adminObjects.pendingCount}` : '';
@@ -240,7 +476,7 @@ const AdminDashboard = ({ themeVariant }) => {
     >
       <Box>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.6 }}>
-          {ADMIN_SIDEBAR_VARIANTS.map((item) => {
+          {visibleSidebarItems.map((item) => {
             const IconComp = item.icon;
             const isActive = activeTab === item.id;
             return (
@@ -281,6 +517,27 @@ const AdminDashboard = ({ themeVariant }) => {
                     {item.label}
                   </Typography>
                 </Box>
+
+                {item.badgeType === 'pendingUsers' &&
+                  users.filter((u) => u.accountStatus === 'pending').length > 0 && (
+                    <Box
+                      sx={{
+                        minWidth: 22,
+                        height: 20,
+                        px: 0.7,
+                        borderRadius: '999px',
+                        bgcolor: isActive ? 'rgba(255,255,255,0.25)' : '#DBEAFE',
+                        color: isActive ? '#FFFFFF' : '#1D4ED8',
+                        fontSize: '0.73rem',
+                        fontWeight: 800,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      {users.filter((u) => u.accountStatus === 'pending').length}
+                    </Box>
+                  )}
 
                 {item.badgeType === 'pending' && adminObjects.pendingCount > 0 && (
                   <Box
@@ -575,12 +832,20 @@ const AdminDashboard = ({ themeVariant }) => {
                             mb: 2.25,
                           }}
                         >
-                          Monitor platform activity, verify professionals, and manage users.
+                          {isSuperAdmin
+                            ? 'Monitor platform activity, verify professionals, and manage users.'
+                            : 'Review new user requests, check worker performance, and verify professionals.'}
                         </Typography>
                         <Button
                           variant="contained"
                           endIcon={<ArrowForward sx={{ fontSize: 18 }} />}
-                          onClick={() => setActiveTab('verification')}
+                          onClick={() =>
+                            setActiveTab(
+                              isSuperAdmin || user?.permissions?.canApproveUsers === false
+                                ? 'verification'
+                                : 'userApprovals'
+                            )
+                          }
                           sx={{
                             background: themeTokens.primaryGradient,
                             color: '#FFFFFF',
@@ -593,14 +858,16 @@ const AdminDashboard = ({ themeVariant }) => {
                             '&:hover': { background: themeTokens.primaryHover },
                           }}
                         >
-                          Review Verifications
+                          {isSuperAdmin || user?.permissions?.canApproveUsers === false
+                            ? 'Review Verifications'
+                            : 'Review User Approvals'}
                         </Button>
                       </Box>
                     </Paper>
 
                     {/* 4 Stat Cards */}
                     <Grid container spacing={2}>
-                      {adminObjects.statCards.map((stat) => {
+                      {overviewStatCards.map((stat) => {
                         const StatIcon = ADMIN_STAT_ICON_MAP[stat.variant] || People;
                         return (
                           <Grid item xs={6} sm={3} key={stat.label}>
@@ -805,7 +1072,8 @@ const AdminDashboard = ({ themeVariant }) => {
                       </Box>
                     </Paper>
 
-                    {/* Bottom Row: Platform Activity + Security Summary */}
+                    {/* Bottom Row: Platform Activity + Security Summary (Super Admin ONLY) */}
+                    {isSuperAdmin && (
                     <Grid container spacing={2.5}>
                       <Grid item xs={12} md={6.8}>
                         <Paper
@@ -965,6 +1233,7 @@ const AdminDashboard = ({ themeVariant }) => {
                         </Paper>
                       </Grid>
                     </Grid>
+                    )}
                   </Box>
                 </Grid>
 
@@ -1038,7 +1307,7 @@ const AdminDashboard = ({ themeVariant }) => {
                         }}
                       >
                         <VerifiedUser sx={{ fontSize: 16 }} />
-                        Super Admin
+                        {isSuperAdmin ? 'Super Admin' : 'Sub-Admin'}
                       </Box>
 
                       <Divider sx={{ borderColor: 'rgba(11, 138, 67, 0.1)', mb: 1.8 }} />
@@ -1050,7 +1319,7 @@ const AdminDashboard = ({ themeVariant }) => {
                             Access Level
                           </Typography>
                           <Typography sx={{ fontSize: '0.86rem', fontWeight: 800, color: themeTokens.textPrimary, lineHeight: 1.2 }}>
-                            Full Platform Control
+                            {isSuperAdmin ? 'Full Platform Control' : 'User Approvals & Worker Verify'}
                           </Typography>
                         </Box>
                       </Box>
@@ -1075,7 +1344,7 @@ const AdminDashboard = ({ themeVariant }) => {
                       </Box>
 
                       <Grid container spacing={1.5}>
-                        {ADMIN_QUICK_ACTIONS.map((action) => {
+                        {visibleQuickActions.map((action) => {
                           const ActionIcon = action.icon;
                           return (
                             <Grid item xs={6} key={action.id}>
@@ -1137,8 +1406,201 @@ const AdminDashboard = ({ themeVariant }) => {
               </Grid>
             )}
 
+            {/* User Approvals (Super Admin & Sub-Admin) */}
+            {activeTab === 'userApprovals' && (
+              <Paper elevation={0} sx={{ p: 3, borderRadius: '20px', border: themeTokens.cardBorder }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 2.5 }}>
+                  <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary}>
+                    New User Approvals
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                    {['pending', 'approved', 'rejected', 'all'].map((st) => (
+                      <Button
+                        key={st}
+                        size="small"
+                        variant={userFilter === st ? 'contained' : 'outlined'}
+                        onClick={() => setUserFilter(st)}
+                        sx={{
+                          borderRadius: '999px',
+                          textTransform: 'capitalize',
+                          fontWeight: 700,
+                          ...(userFilter === st
+                            ? { background: themeTokens.primaryGradient }
+                            : { borderColor: '#087C3D', color: themeTokens.primary }),
+                        }}
+                      >
+                        {st} ({st === 'all' ? users.length : users.filter((u) => (u.accountStatus || 'approved') === st).length})
+                      </Button>
+                    ))}
+                  </Box>
+                </Box>
+
+                <TableContainer>
+                  <Table>
+                    <TableHead>
+                      <TableRow sx={{ bgcolor: themeTokens.surfaceMuted }}>
+                        <TableCell><strong>User</strong></TableCell>
+                        <TableCell><strong>Role</strong></TableCell>
+                        <TableCell><strong>Phone</strong></TableCell>
+                        <TableCell><strong>Status</strong></TableCell>
+                        <TableCell><strong>Decision</strong></TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {users
+                        .filter((u) => userFilter === 'all' || (u.accountStatus || 'approved') === userFilter)
+                        .map((u) => {
+                          const statusVal = u.accountStatus || 'approved';
+                          return (
+                            <TableRow key={u._id} hover>
+                              <TableCell>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
+                                  <Avatar src={u.profileImage || undefined} sx={{ width: 32, height: 32, bgcolor: '#087C3D', fontSize: '0.85rem' }}>
+                                    {(u.name || 'U').charAt(0).toUpperCase()}
+                                  </Avatar>
+                                  <Box>
+                                    <Typography fontWeight={700} fontSize="0.88rem" color={themeTokens.textPrimary}>{u.name}</Typography>
+                                    <Typography variant="caption" color={themeTokens.textSecondary}>{u.email}</Typography>
+                                  </Box>
+                                </Box>
+                              </TableCell>
+                              <TableCell>
+                                <Chip label={u.role} size="small" sx={{ textTransform: 'capitalize', fontWeight: 700, bgcolor: themeTokens.accentMint, color: themeTokens.primary }} />
+                              </TableCell>
+                              <TableCell>{u.phone || '—'}</TableCell>
+                              <TableCell>
+                                <Chip
+                                  label={statusVal}
+                                  size="small"
+                                  color={statusVal === 'approved' ? 'success' : statusVal === 'rejected' ? 'error' : 'warning'}
+                                  sx={{ textTransform: 'capitalize', fontWeight: 700 }}
+                                />
+                              </TableCell>
+                              <TableCell>
+                                <Box sx={{ display: 'flex', gap: 1 }}>
+                                  {statusVal !== 'approved' && (
+                                    <Button
+                                      size="small"
+                                      variant="contained"
+                                      startIcon={<CheckCircle sx={{ fontSize: 15 }} />}
+                                      onClick={() => handleUserApproval(u._id, 'approved')}
+                                      sx={{ background: themeTokens.primaryGradient, borderRadius: '999px', textTransform: 'none', fontWeight: 700 }}
+                                    >
+                                      Accept
+                                    </Button>
+                                  )}
+                                  {statusVal !== 'rejected' && (
+                                    <Button
+                                      size="small"
+                                      variant="outlined"
+                                      color="error"
+                                      startIcon={<Cancel sx={{ fontSize: 15 }} />}
+                                      onClick={() => handleUserApproval(u._id, 'rejected')}
+                                      sx={{ borderRadius: '999px', textTransform: 'none', fontWeight: 700 }}
+                                    >
+                                      Reject
+                                    </Button>
+                                  )}
+                                </Box>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              </Paper>
+            )}
+
+            {/* Admin Team / Sub-Admins (Super Admin ONLY) */}
+            {isSuperAdmin && activeTab === 'subAdmins' && (
+              <Paper elevation={0} sx={{ p: 3, borderRadius: '20px', border: themeTokens.cardBorder }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 2.5 }}>
+                  <Box>
+                    <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary}>
+                      Admin Team (Sub-Admins)
+                    </Typography>
+                    <Typography variant="body2" color={themeTokens.textSecondary}>
+                      Create sub-admin accounts and control their dashboard access for user approvals and worker verification.
+                    </Typography>
+                  </Box>
+                  <Button
+                    variant="contained"
+                    startIcon={<PersonAdd />}
+                    onClick={() => setSubAdminDialogOpen(true)}
+                    sx={{ background: themeTokens.primaryGradient, borderRadius: '999px', textTransform: 'none', fontWeight: 700 }}
+                  >
+                    Create Sub-Admin
+                  </Button>
+                </Box>
+
+                {subAdmins.length === 0 ? (
+                  <Box sx={{ p: 4, textAlign: 'center', bgcolor: themeTokens.surfaceMuted, borderRadius: '16px' }}>
+                    <Typography fontWeight={700} color={themeTokens.textPrimary} sx={{ mb: 0.5 }}>
+                      No Sub-Admins Created Yet
+                    </Typography>
+                    <Typography variant="body2" color={themeTokens.textSecondary}>
+                      Click "Create Sub-Admin" to add a team member who can approve new users and verify workers.
+                    </Typography>
+                  </Box>
+                ) : (
+                  <TableContainer>
+                    <Table>
+                      <TableHead>
+                        <TableRow sx={{ bgcolor: themeTokens.surfaceMuted }}>
+                          <TableCell><strong>Sub-Admin</strong></TableCell>
+                          <TableCell><strong>Phone</strong></TableCell>
+                          <TableCell><strong>Permissions</strong></TableCell>
+                          <TableCell><strong>Dashboard Access</strong></TableCell>
+                          <TableCell><strong>Actions</strong></TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {subAdmins.map((sa) => (
+                          <TableRow key={sa._id} hover>
+                            <TableCell>
+                              <Typography fontWeight={700} color={themeTokens.textPrimary}>{sa.name}</Typography>
+                              <Typography variant="caption" color={themeTokens.textSecondary}>{sa.email}</Typography>
+                            </TableCell>
+                            <TableCell>{sa.phone}</TableCell>
+                            <TableCell>
+                              <Box sx={{ display: 'flex', gap: 0.6, flexWrap: 'wrap' }}>
+                                {sa.permissions?.canApproveUsers !== false && (
+                                  <Chip size="small" label="User Approvals" sx={{ bgcolor: themeTokens.accentMint, color: themeTokens.primary, fontWeight: 700 }} />
+                                )}
+                                {sa.permissions?.canVerifyWorkers !== false && (
+                                  <Chip size="small" label="Worker Verify" sx={{ bgcolor: '#FEF7DF', color: '#B45309', fontWeight: 700 }} />
+                                )}
+                              </Box>
+                            </TableCell>
+                            <TableCell>
+                              <FormControlLabel
+                                control={
+                                  <Switch
+                                    color="success"
+                                    checked={sa.dashboardAccess !== false}
+                                    onChange={(e) => handleToggleSubAdminAccess(sa._id, e.target.checked)}
+                                  />
+                                }
+                                label={sa.dashboardAccess !== false ? 'Active' : 'Revoked'}
+                              />
+                            </TableCell>
+                            <TableCell>
+                              <IconButton color="error" onClick={() => handleDeleteSubAdmin(sa._id)}>
+                                <DeleteOutline />
+                              </IconButton>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                )}
+              </Paper>
+            )}
+
             {/* Customers Table */}
-            {activeTab === 'customers' && (
+            {isSuperAdmin && activeTab === 'customers' && (
               <Paper elevation={0} sx={{ p: 3, borderRadius: '20px', border: themeTokens.cardBorder }}>
                 <Typography variant="h6" fontWeight={800} color={themeTokens.textPrimary} sx={{ mb: 2 }}>
                   All Customers ({adminObjects.customerCount})
@@ -1222,26 +1684,49 @@ const AdminDashboard = ({ themeVariant }) => {
                               />
                             </TableCell>
                             <TableCell>
-                              <Box sx={{ display: 'flex', gap: 1 }}>
+                              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                                <Button
+                                  variant="outlined"
+                                  size="small"
+                                  startIcon={<Assessment sx={{ fontSize: 16 }} />}
+                                  onClick={() => setPerfDialog({ open: true, worker: w })}
+                                  sx={{ borderRadius: '999px', borderColor: '#087C3D', color: themeTokens.primary, textTransform: 'none', fontWeight: 700 }}
+                                >
+                                  Review Performance
+                                </Button>
                                 {!w.verified && (
                                   <Button
                                     variant="contained"
                                     size="small"
                                     onClick={() => handleVerify(w._id)}
-                                    sx={{ background: themeTokens.primaryGradient, borderRadius: '999px' }}
+                                    sx={{ background: themeTokens.primaryGradient, borderRadius: '999px', textTransform: 'none', fontWeight: 700 }}
                                   >
                                     Verify
                                   </Button>
                                 )}
-                                <Button
-                                  variant="outlined"
-                                  color="error"
-                                  size="small"
-                                  onClick={() => handleRemove(w._id)}
-                                  sx={{ borderRadius: '999px' }}
-                                >
-                                  Remove
-                                </Button>
+                                {w.verified ? (
+                                  <Button
+                                    variant="outlined"
+                                    color="warning"
+                                    size="small"
+                                    onClick={() => handleUnverify(w._id)}
+                                    sx={{ borderRadius: '999px', textTransform: 'none', fontWeight: 700 }}
+                                  >
+                                    Unverify
+                                  </Button>
+                                ) : (
+                                  isSuperAdmin && (
+                                    <Button
+                                      variant="outlined"
+                                      color="error"
+                                      size="small"
+                                      onClick={() => handleRemove(w._id)}
+                                      sx={{ borderRadius: '999px', textTransform: 'none', fontWeight: 700 }}
+                                    >
+                                      Remove
+                                    </Button>
+                                  )
+                                )}
                               </Box>
                             </TableCell>
                           </TableRow>
@@ -1314,6 +1799,158 @@ const AdminDashboard = ({ themeVariant }) => {
           </Box>
         </Box>
       </Box>
+
+      {/* Create Sub-Admin Dialog (Super Admin ONLY) */}
+      <Dialog open={subAdminDialogOpen} onClose={() => setSubAdminDialogOpen(false)} maxWidth="xs" fullWidth>
+        <form onSubmit={handleCreateSubAdmin}>
+          <DialogTitle sx={{ fontWeight: 800 }}>Create Sub-Admin Account</DialogTitle>
+          <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+            <TextField
+              required
+              label="Full Name"
+              value={subAdminForm.name}
+              onChange={(e) => setSubAdminForm((p) => ({ ...p, name: e.target.value }))}
+              size="small"
+            />
+            <TextField
+              required
+              type="email"
+              label="Email Address"
+              value={subAdminForm.email}
+              onChange={(e) => setSubAdminForm((p) => ({ ...p, email: e.target.value }))}
+              size="small"
+            />
+            <TextField
+              required
+              label="Phone Number"
+              value={subAdminForm.phone}
+              onChange={(e) => setSubAdminForm((p) => ({ ...p, phone: e.target.value }))}
+              size="small"
+            />
+            <TextField
+              required
+              type="password"
+              label="Password"
+              value={subAdminForm.password}
+              onChange={(e) => setSubAdminForm((p) => ({ ...p, password: e.target.value }))}
+              size="small"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  color="success"
+                  checked={subAdminForm.canApproveUsers}
+                  onChange={(e) => setSubAdminForm((p) => ({ ...p, canApproveUsers: e.target.checked }))}
+                />
+              }
+              label="Can Accept / Reject New Users"
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  color="success"
+                  checked={subAdminForm.canVerifyWorkers}
+                  onChange={(e) => setSubAdminForm((p) => ({ ...p, canVerifyWorkers: e.target.checked }))}
+                />
+              }
+              label="Can Review Worker Performance & Verify"
+            />
+            <FormControlLabel
+              control={
+                <Switch
+                  color="success"
+                  checked={subAdminForm.dashboardAccess}
+                  onChange={(e) => setSubAdminForm((p) => ({ ...p, dashboardAccess: e.target.checked }))}
+                />
+              }
+              label="Grant Dashboard Access Immediately"
+            />
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 2 }}>
+            <Button onClick={() => setSubAdminDialogOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="contained" sx={{ background: themeTokens.primaryGradient, borderRadius: '999px' }}>
+              Create Sub-Admin
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
+      {/* Worker Performance Review Dialog */}
+      <Dialog open={perfDialog.open} onClose={() => setPerfDialog({ open: false, worker: null })} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ fontWeight: 800 }}>
+          Worker Performance: {perfDialog.worker?.userId?.name || 'Worker'}
+        </DialogTitle>
+        <DialogContent>
+          {perfDialog.worker && (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+              <Grid container spacing={1.5}>
+                <Grid item xs={4}>
+                  <Paper elevation={0} sx={{ p: 1.5, textAlign: 'center', bgcolor: themeTokens.surfaceMuted, borderRadius: '12px' }}>
+                    <Typography variant="h5" fontWeight={900} color="#087C3D">
+                      {perfDialog.worker.performance?.completedJobs ?? 0}
+                    </Typography>
+                    <Typography variant="caption" color={themeTokens.textSecondary}>Completed Jobs</Typography>
+                  </Paper>
+                </Grid>
+                <Grid item xs={4}>
+                  <Paper elevation={0} sx={{ p: 1.5, textAlign: 'center', bgcolor: themeTokens.surfaceMuted, borderRadius: '12px' }}>
+                    <Typography variant="h5" fontWeight={900} color={themeTokens.textPrimary}>
+                      {perfDialog.worker.performance?.totalJobs ?? 0}
+                    </Typography>
+                    <Typography variant="caption" color={themeTokens.textSecondary}>Total Bookings</Typography>
+                  </Paper>
+                </Grid>
+                <Grid item xs={4}>
+                  <Paper elevation={0} sx={{ p: 1.5, textAlign: 'center', bgcolor: '#FEF7DF', borderRadius: '12px' }}>
+                    <Typography variant="h5" fontWeight={900} color="#B45309">
+                      {perfDialog.worker.averageRating ? perfDialog.worker.averageRating.toFixed(1) : 'N/A'}
+                    </Typography>
+                    <Typography variant="caption" color="#92400E">
+                      Rating ({perfDialog.worker.totalReviews || 0})
+                    </Typography>
+                  </Paper>
+                </Grid>
+              </Grid>
+
+              <Box>
+                <Typography fontWeight={800} sx={{ mb: 1 }}>Recent Customer Reviews</Typography>
+                {perfDialog.worker.performance?.recentReviews?.length > 0 ? (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    {perfDialog.worker.performance.recentReviews.map((rev) => (
+                      <Box key={rev._id} sx={{ p: 1.5, borderRadius: '12px', bgcolor: themeTokens.surfaceMuted }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.3 }}>
+                          <Typography fontWeight={700} fontSize="0.85rem">{rev.customerName}</Typography>
+                          <Typography fontWeight={800} fontSize="0.82rem" color="#D97706">★ {rev.rating}</Typography>
+                        </Box>
+                        <Typography variant="body2" color={themeTokens.textSecondary}>{rev.comment}</Typography>
+                      </Box>
+                    ))}
+                  </Box>
+                ) : (
+                  <Typography variant="body2" color={themeTokens.textSecondary}>
+                    No customer reviews submitted yet.
+                  </Typography>
+                )}
+              </Box>
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setPerfDialog({ open: false, worker: null })}>Close</Button>
+          {perfDialog.worker && !perfDialog.worker.verified && (
+            <Button
+              variant="contained"
+              onClick={() => {
+                handleVerify(perfDialog.worker._id);
+                setPerfDialog({ open: false, worker: null });
+              }}
+              sx={{ background: themeTokens.primaryGradient, borderRadius: '999px' }}
+            >
+              Verify Worker
+            </Button>
+          )}
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

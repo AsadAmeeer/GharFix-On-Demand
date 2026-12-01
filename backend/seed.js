@@ -4416,6 +4416,21 @@ const seedDatabase = async () => {
     await admin.save();
     console.log('👑 Created Admin:', admin.email);
 
+    // 1b. Create Demo Sub-Admin
+    const subAdmin = new User({
+      name: 'Zainab Sub-Admin',
+      email: 'subadmin@gharfix.com',
+      password: 'password123',
+      phone: '0300-9988776',
+      role: 'sub_admin',
+      accountStatus: 'approved',
+      dashboardAccess: true,
+      permissions: { canApproveUsers: true, canVerifyWorkers: true },
+      createdBy: admin._id,
+    });
+    await subAdmin.save();
+    console.log('🛡️ Created Sub-Admin:', subAdmin.email);
+
     // 2. Create Customers
     const createdCustomers = [];
     for (const cData of customerUsers) {

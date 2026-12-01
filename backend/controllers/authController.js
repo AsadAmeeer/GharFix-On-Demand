@@ -42,6 +42,7 @@ exports.register = async (req, res) => {
       cnic: cnic || '',
       address: address || {},
       role: userRole,
+      accountStatus: 'pending',
     });
     
     await user.save();
@@ -74,18 +75,17 @@ exports.register = async (req, res) => {
       await workerProfile.save();
     }
     
-    const token = generateToken(user);
-    
     res.status(201).json({
       success: true,
-      message: 'Account created successfully',
-      token,
+      pendingApproval: true,
+      message: 'Account created! Your account is pending approval by an administrator.',
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
         phone: user.phone,
         role: user.role,
+        accountStatus: user.accountStatus,
         cnic: user.cnic,
         address: user.address,
         profileImage: user.profileImage || '',
@@ -110,6 +110,22 @@ exports.login = async (req, res) => {
     if (!isMatch) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
+
+    if (user.accountStatus === 'pending') {
+      return res.status(403).json({
+        message: 'Your account is pending approval by an administrator.',
+      });
+    }
+    if (user.accountStatus === 'rejected') {
+      return res.status(403).json({
+        message: 'Your account request was rejected by an administrator.',
+      });
+    }
+    if (user.role === 'sub_admin' && !user.dashboardAccess) {
+      return res.status(403).json({
+        message: 'Your dashboard access has been disabled by the Super Administrator.',
+      });
+    }
     
     const token = generateToken(user);
     
@@ -128,6 +144,9 @@ exports.login = async (req, res) => {
         email: user.email,
         phone: user.phone,
         role: user.role,
+        accountStatus: user.accountStatus || 'approved',
+        dashboardAccess: user.dashboardAccess !== false,
+        permissions: user.permissions || { canApproveUsers: true, canVerifyWorkers: true },
         cnic: user.cnic,
         address: user.address,
         profileImage: user.profileImage || '',

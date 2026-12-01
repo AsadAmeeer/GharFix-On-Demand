@@ -737,7 +737,12 @@ const Login = () => {
                   >
                     Quick Demo Accounts (ایک کلک پر لاگ ان کریں):
                   </Typography>
-                  <Stack direction="row" spacing={0.8} flexWrap="wrap" useFlexGap>
+                  <Stack
+                    direction="row"
+                    spacing={0.55}
+                    alignItems="center"
+                    sx={{ flexWrap: { xs: 'wrap', sm: 'nowrap' } }}
+                  >
                     <Chip
                       label="🔑 Admin"
                       size="small"
@@ -745,11 +750,28 @@ const Login = () => {
                       sx={{
                         cursor: 'pointer',
                         fontWeight: 700,
-                        fontSize: '0.73rem',
+                        fontSize: '0.69rem',
                         height: '24px',
+                        '& .MuiChip-label': { px: 0.9 },
                         bgcolor: '#087C3D',
                         color: '#FFFFFF',
                         '&:hover': { bgcolor: '#075B32' },
+                      }}
+                    />
+                    <Chip
+                      label="🛡️ Sub-Admin"
+                      size="small"
+                      onClick={() => setFormData({ email: 'subadmin@gharfix.com', password: 'password123' })}
+                      sx={{
+                        cursor: 'pointer',
+                        fontWeight: 700,
+                        fontSize: '0.69rem',
+                        height: '24px',
+                        '& .MuiChip-label': { px: 0.9 },
+                        bgcolor: isDark ? '#15281D' : '#FFFFFF',
+                        color: isDark ? '#D1FAE5' : '#087C3D',
+                        border: isDark ? '1px solid rgba(74, 222, 128, 0.35)' : '1px solid #8BD64A',
+                        '&:hover': { bgcolor: isDark ? '#1E3F2B' : '#f0fdf4' },
                       }}
                     />
                     <Chip
@@ -759,8 +781,9 @@ const Login = () => {
                       sx={{
                         cursor: 'pointer',
                         fontWeight: 700,
-                        fontSize: '0.73rem',
+                        fontSize: '0.69rem',
                         height: '24px',
+                        '& .MuiChip-label': { px: 0.9 },
                         bgcolor: isDark ? '#15281D' : '#FFFFFF',
                         color: isDark ? '#D1FAE5' : '#087C3D',
                         border: isDark ? '1px solid rgba(74, 222, 128, 0.35)' : '1px solid #8BD64A',
@@ -774,8 +797,9 @@ const Login = () => {
                       sx={{
                         cursor: 'pointer',
                         fontWeight: 700,
-                        fontSize: '0.73rem',
+                        fontSize: '0.69rem',
                         height: '24px',
+                        '& .MuiChip-label': { px: 0.9 },
                         bgcolor: isDark ? '#15281D' : '#FFFFFF',
                         color: isDark ? '#D1FAE5' : '#087C3D',
                         border: isDark ? '1px solid rgba(74, 222, 128, 0.35)' : '1px solid #8BD64A',

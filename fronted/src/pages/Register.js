@@ -82,6 +82,7 @@ const Register = () => {
   const [activeStep, setActiveStep] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -160,6 +161,13 @@ const Register = () => {
     try {
       const { confirmPassword, ...registerData } = formData;
       const data = await register(registerData);
+      if (data?.pendingApproval || !data?.token) {
+        setSuccessMsg(
+          data?.message ||
+            'Account created! Your account is pending approval by an administrator.'
+        );
+        return;
+      }
       navigate(getRoleHomePath(data?.user?.role || formData.role));
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed. Please check all fields.');
@@ -951,6 +959,20 @@ const Register = () => {
                 {error && (
                   <Alert severity="error" sx={{ mb: 3, borderRadius: '14px' }}>
                     {error}
+                  </Alert>
+                )}
+
+                {successMsg && (
+                  <Alert
+                    severity="success"
+                    sx={{ mb: 3, borderRadius: '14px' }}
+                    action={
+                      <Button color="inherit" size="small" component={Link} to="/login" sx={{ fontWeight: 700 }}>
+                        Login
+                      </Button>
+                    }
+                  >
+                    {successMsg}
                   </Alert>
                 )}
 

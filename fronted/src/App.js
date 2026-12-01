@@ -182,7 +182,7 @@ function AppContent() {
             <Route
               path="/admin"
               element={
-                <PrivateRoute allowedRoles={[ROLES.ADMIN]}>
+                <PrivateRoute allowedRoles={[ROLES.ADMIN, ROLES.SUB_ADMIN]}>
                   <AdminDashboard />
                 </PrivateRoute>
               }

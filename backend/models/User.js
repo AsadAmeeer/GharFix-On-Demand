@@ -30,8 +30,32 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['customer', 'worker', 'admin'],
+    enum: ['customer', 'worker', 'admin', 'sub_admin'],
     default: 'customer',
+  },
+  accountStatus: {
+    type: String,
+    enum: ['pending', 'approved', 'rejected'],
+    default: 'approved',
+  },
+  dashboardAccess: {
+    type: Boolean,
+    default: true,
+  },
+  permissions: {
+    canApproveUsers: {
+      type: Boolean,
+      default: true,
+    },
+    canVerifyWorkers: {
+      type: Boolean,
+      default: true,
+    },
+  },
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    default: null,
   },
   profileImage: {
     type: String,

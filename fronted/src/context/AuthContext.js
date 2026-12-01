@@ -84,6 +84,25 @@ export const AuthProvider = ({ children }) => {
         setUser(mockAdminUser);
         return { success: true, token: mockToken, user: mockAdminUser };
       }
+      if (cleanEmail === 'subadmin@gharfix.com' && password === 'password123') {
+        const savedAvatar = localStorage.getItem(`gharfix_avatar_${cleanEmail}`) || '';
+        const mockSubAdminUser = {
+          id: 'subadmin-1',
+          name: 'Zainab Sub-Admin',
+          email: 'subadmin@gharfix.com',
+          role: 'sub_admin',
+          dashboardAccess: true,
+          permissions: { canApproveUsers: true, canVerifyWorkers: true },
+          ...savedProfile,
+          profileImage: savedAvatar,
+        };
+        const mockToken = 'mock-subadmin-token';
+        localStorage.setItem('token', mockToken);
+        localStorage.setItem('user', JSON.stringify(mockSubAdminUser));
+        setToken(mockToken);
+        setUser(mockSubAdminUser);
+        return { success: true, token: mockToken, user: mockSubAdminUser };
+      }
       if (
         (cleanEmail === 'ahmed.customer@gmail.com' ||
           cleanEmail === 'asad.customer@gmail.com' ||
@@ -133,10 +152,12 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (userData) => {
     const response = await API.post('/auth/register', userData);
-    localStorage.setItem('token', response.data.token);
-    localStorage.setItem('user', JSON.stringify(response.data.user));
-    setToken(response.data.token);
-    setUser(response.data.user);
+    if (response.data?.token) {
+      localStorage.setItem('token', response.data.token);
+      localStorage.setItem('user', JSON.stringify(response.data.user));
+      setToken(response.data.token);
+      setUser(response.data.user);
+    }
     return response.data;
   };
 

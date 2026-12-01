@@ -34,7 +34,7 @@ import {
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import { useThemeMode } from '../context/ThemeContext';
-import { ROLES, getRoleHomePath } from '../utils/rbac';
+import { ROLES, getRoleHomePath, isAnyAdminRole } from '../utils/rbac';
 import ThemeToggleButton from './ThemeToggleButton';
 
 const Navbar = () => {
@@ -80,9 +80,13 @@ const Navbar = () => {
   // - Customer: Dashboard, Find Workers, My Bookings, About Us
   // - Guest: Home, Find Workers, About Us
   const mainNavItems = user
-    ? user.role === ROLES.ADMIN
+    ? isAnyAdminRole(user.role)
       ? [
-          { label: 'Admin Portal', path: getRoleHomePath(ROLES.ADMIN), icon: <Person /> },
+          {
+            label: user.role === ROLES.SUB_ADMIN ? 'Sub-Admin Portal' : 'Admin Portal',
+            path: getRoleHomePath(user.role),
+            icon: <Person />,
+          },
           { label: 'About Us', path: '/about', icon: <InfoIcon /> },
         ]
       : user.role === ROLES.WORKER
@@ -105,7 +109,7 @@ const Navbar = () => {
 
   // Full items for mobile drawer
   const drawerNavItems =
-    user && user.role !== ROLES.ADMIN
+    user && !isAnyAdminRole(user.role)
       ? [
           ...mainNavItems,
           { label: 'Messages', path: '/messages', icon: <ChatBubbleOutline /> },
@@ -525,13 +529,15 @@ const Navbar = () => {
                     <Person fontSize="small" sx={{ color: isDark ? '#4ADE80' : '#145e28' }} />
                   </ListItemIcon>
                   {user.role === ROLES.ADMIN
-                    ? 'Admin Portal'
+                    ? 'Super Admin Portal'
+                    : user.role === ROLES.SUB_ADMIN
+                    ? 'Sub-Admin Portal'
                     : user.role === ROLES.WORKER
                     ? 'Worker Dashboard'
                     : 'Customer Dashboard'}
                 </MenuItem>
 
-                {user?.role !== ROLES.ADMIN && (
+                {!isAnyAdminRole(user?.role) && (
                   <>
                     <MenuItem
                       onClick={() => {
