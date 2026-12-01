@@ -763,48 +763,91 @@ const Dashboard = ({ themeVariant, dashboardRole }) => {
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         sx={{ display: { xs: 'block', lg: 'none' } }}
+        PaperProps={{
+          sx: {
+            width: 268,
+            maxWidth: '85vw',
+            bgcolor: themeTokens.sidebarBg,
+            overflowY: 'auto',
+          },
+        }}
       >
         {sidebarContent}
       </Drawer>
 
       {/* Main Content Area */}
       <Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        {/* Compact Mobile Drawer / Back Bar (shown only on mobile or sub-tabs) */}
-        {(activeTab !== 'dashboard') && (
-          <Box sx={{ px: { xs: 2, md: 3 }, pt: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <IconButton
-              onClick={() => setMobileOpen(true)}
-              sx={{ display: { xs: 'inline-flex', lg: 'none' }, color: themeTokens.primary }}
-            >
-              <MenuIcon />
-            </IconButton>
-            <Button
-              size="small"
-              onClick={() => setActiveTab('dashboard')}
-              sx={{
-                color: themeTokens.primary,
-                fontWeight: 700,
-                borderRadius: '999px',
-                bgcolor: themeTokens.accentMint,
-                px: 1.8,
-              }}
-            >
-              ← Back to Overview
-            </Button>
+        {/* Clean Mobile Dashboard Header Bar */}
+        <Box
+          sx={{
+            px: 2,
+            pt: 1.5,
+            display: { xs: 'flex', lg: activeTab !== 'dashboard' ? 'flex' : 'none' },
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 1.5,
+          }}
+        >
+          <Box
+            sx={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 1.2,
+              px: { xs: 1.5, lg: 0 },
+              py: { xs: 1, lg: 0 },
+              borderRadius: { xs: '16px', lg: 0 },
+              bgcolor: { xs: themeTokens.cardBg, lg: 'transparent' },
+              border: { xs: themeTokens.cardBorder, lg: 'none' },
+              boxShadow: { xs: themeTokens.cardShadow, lg: 'none' },
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <IconButton
+                size="small"
+                aria-label="Open dashboard menu"
+                onClick={() => setMobileOpen(true)}
+                sx={{
+                  display: { xs: 'inline-flex', lg: 'none' },
+                  color: themeTokens.primary,
+                  bgcolor: themeTokens.accentMint,
+                  borderRadius: '10px',
+                }}
+              >
+                <MenuIcon fontSize="small" />
+              </IconButton>
+              <Typography
+                sx={{
+                  display: { xs: 'block', lg: 'none' },
+                  fontWeight: 800,
+                  fontSize: '0.94rem',
+                  color: themeTokens.textPrimary,
+                }}
+              >
+                {roleConfig.sidebarNav.find((n) => n.id === activeTab)?.label || 'Dashboard'}
+              </Typography>
+            </Box>
+
+            {activeTab !== 'dashboard' && (
+              <Button
+                size="small"
+                onClick={() => setActiveTab('dashboard')}
+                sx={{
+                  color: themeTokens.primary,
+                  fontWeight: 700,
+                  borderRadius: '999px',
+                  bgcolor: themeTokens.accentMint,
+                  px: 1.6,
+                  textTransform: 'none',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                ← Overview
+              </Button>
+            )}
           </Box>
-        )}
-        {activeTab === 'dashboard' && (
-          <Box sx={{ px: 2, pt: 1.5, display: { xs: 'flex', lg: 'none' }, alignItems: 'center' }}>
-            <Button
-              size="small"
-              startIcon={<MenuIcon />}
-              onClick={() => setMobileOpen(true)}
-              sx={{ color: themeTokens.primary, fontWeight: 700, borderRadius: '999px', bgcolor: themeTokens.accentMint, px: 1.6 }}
-            >
-              Dashboard Menu
-            </Button>
-          </Box>
-        )}
+        </Box>
 
         {/* Dashboard Body */}
         <Box sx={{ p: { xs: 2, md: 3 }, flexGrow: 1 }}>

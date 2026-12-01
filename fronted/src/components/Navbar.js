@@ -29,6 +29,8 @@ import {
   Info as InfoIcon,
   People,
   Home as HomeIcon,
+  ChatBubbleOutline,
+  Close as CloseIcon,
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import { useThemeMode } from '../context/ThemeContext';
@@ -102,37 +104,70 @@ const Navbar = () => {
       ];
 
   // Full items for mobile drawer
-  const drawerNavItems = [...mainNavItems];
+  const drawerNavItems =
+    user && user.role !== ROLES.ADMIN
+      ? [
+          ...mainNavItems,
+          { label: 'Messages', path: '/messages', icon: <ChatBubbleOutline /> },
+        ]
+      : [...mainNavItems];
 
   const drawerContent = (
-    <Box sx={{ width: 300, p: 2 }}>
-      {/* Brand in Drawer */}
+    <Box
+      sx={{
+        width: '100%',
+        height: '100%',
+        p: 2,
+        display: 'flex',
+        flexDirection: 'column',
+        bgcolor: isDark ? '#0D1912' : '#FFFFFF',
+        color: isDark ? '#ECFDF3' : '#17243A',
+      }}
+    >
+      {/* Brand + Close in Drawer */}
       <Box
-        onClick={() => {
-          handleLogoClick();
-          setDrawerOpen(false);
-        }}
         sx={{
           display: 'flex',
           alignItems: 'center',
-          gap: 1.5,
-          mb: 3,
-          px: 1,
-          py: 1,
-          cursor: 'pointer',
+          justifyContent: 'space-between',
+          mb: 2,
+          px: 0.5,
+          py: 0.5,
         }}
       >
         <Box
-          component="img"
-          src="/images/gharfix-navbar-logo.png"
-          alt="GharFix"
-          sx={{
-            height: 36,
-            width: 'auto',
-            display: 'block',
-            objectFit: 'contain',
+          onClick={() => {
+            handleLogoClick();
+            setDrawerOpen(false);
           }}
-        />
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <Box
+            component="img"
+            src="/images/gharfix-navbar-logo.png"
+            alt="GharFix"
+            sx={{
+              height: 34,
+              width: 'auto',
+              display: 'block',
+              objectFit: 'contain',
+            }}
+          />
+        </Box>
+        <IconButton
+          size="small"
+          onClick={() => setDrawerOpen(false)}
+          sx={{
+            color: isDark ? '#9FC0AA' : '#475569',
+            bgcolor: isDark ? 'rgba(255,255,255,0.06)' : '#F1F5F9',
+          }}
+        >
+          <CloseIcon fontSize="small" />
+        </IconButton>
       </Box>
 
       {user && (
@@ -380,19 +415,22 @@ const Navbar = () => {
         </Stack>
 
         {/* RIGHT GROUP: Theme Toggle + Mobile Hamburger OR Auth / Profile Controls */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.25 } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.8, sm: 1.25 } }}>
           <ThemeToggleButton variant="compact" />
           {isMobile && (
             <IconButton
+              aria-label="Open navigation menu"
               onClick={() => setDrawerOpen(true)}
               sx={{
-                bgcolor: 'rgba(20, 94, 40, 0.08)',
-                color: '#145e28',
-                border: '1px solid rgba(20, 94, 40, 0.2)',
-                '&:hover': { bgcolor: 'rgba(20, 94, 40, 0.15)' },
+                width: 38,
+                height: 38,
+                bgcolor: isDark ? 'rgba(74, 222, 128, 0.14)' : 'rgba(20, 94, 40, 0.08)',
+                color: isDark ? '#4ADE80' : '#145e28',
+                border: isDark ? '1px solid rgba(74, 222, 128, 0.25)' : '1px solid rgba(20, 94, 40, 0.2)',
+                '&:hover': { bgcolor: isDark ? 'rgba(74, 222, 128, 0.22)' : 'rgba(20, 94, 40, 0.15)' },
               }}
             >
-              <MenuIcon />
+              <MenuIcon fontSize="small" />
             </IconButton>
           )}
 
@@ -406,7 +444,8 @@ const Navbar = () => {
                   borderColor: isDark ? 'rgba(74, 222, 128, 0.32)' : 'rgba(20, 94, 40, 0.35)',
                   color: isDark ? '#ECFDF3' : '#145e28',
                   py: 0.5,
-                  px: { xs: 1.2, sm: 2 },
+                  px: { xs: 0.65, sm: 1.8 },
+                  minWidth: { xs: 'auto', sm: 64 },
                   fontWeight: 700,
                   textTransform: 'none',
                   bgcolor: isDark ? '#15281D' : 'rgba(255, 255, 255, 0.9)',
@@ -463,9 +502,17 @@ const Navbar = () => {
                   <Typography variant="subtitle2" fontWeight={700} color={isDark ? '#ECFDF3' : '#145e28'}>
                     {user.name}
                   </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    Role: {user.role?.toUpperCase()}
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                    {user.role?.toUpperCase()}
+                    {user.role === ROLES.WORKER && user.workerProfile?.profession
+                      ? ` • ${user.workerProfile.profession.toUpperCase()}`
+                      : ''}
                   </Typography>
+                  {user.email && (
+                    <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block', maxWidth: 190 }}>
+                      {user.email}
+                    </Typography>
+                  )}
                 </Box>
 
                 <MenuItem
@@ -485,17 +532,30 @@ const Navbar = () => {
                 </MenuItem>
 
                 {user?.role !== ROLES.ADMIN && (
-                  <MenuItem
-                    onClick={() => {
-                      navigate('/my-bookings');
-                      handleMenuClose();
-                    }}
-                  >
-                    <ListItemIcon>
-                      <BookOnline fontSize="small" sx={{ color: isDark ? '#4ADE80' : '#145e28' }} />
-                    </ListItemIcon>
-                    {user.role === ROLES.WORKER ? 'Job Requests' : 'My Bookings'}
-                  </MenuItem>
+                  <>
+                    <MenuItem
+                      onClick={() => {
+                        navigate('/my-bookings');
+                        handleMenuClose();
+                      }}
+                    >
+                      <ListItemIcon>
+                        <BookOnline fontSize="small" sx={{ color: isDark ? '#4ADE80' : '#145e28' }} />
+                      </ListItemIcon>
+                      {user.role === ROLES.WORKER ? 'Job Requests' : 'My Bookings'}
+                    </MenuItem>
+                    <MenuItem
+                      onClick={() => {
+                        navigate('/messages');
+                        handleMenuClose();
+                      }}
+                    >
+                      <ListItemIcon>
+                        <ChatBubbleOutline fontSize="small" sx={{ color: isDark ? '#4ADE80' : '#145e28' }} />
+                      </ListItemIcon>
+                      Messages
+                    </MenuItem>
+                  </>
                 )}
 
                 <Divider sx={{ my: 0.5 }} />
@@ -515,6 +575,7 @@ const Navbar = () => {
                 component={Link}
                 to="/login"
                 sx={{
+                  display: { xs: 'none', sm: 'inline-flex' },
                   borderRadius: '24px',
                   border: isDark ? '1.5px solid #4ADE80' : '1.5px solid #087C3D',
                   color: isDark ? '#4ADE80' : '#087C3D',
@@ -538,6 +599,7 @@ const Navbar = () => {
                 component={Link}
                 to="/register"
                 sx={{
+                  display: { xs: 'none', sm: 'inline-flex' },
                   borderRadius: '24px',
                   bgcolor: '#0f5128',
                   color: '#FFFFFF',
@@ -562,7 +624,18 @@ const Navbar = () => {
       </Box>
 
       {/* Mobile Drawer */}
-      <Drawer anchor="left" open={drawerOpen} onClose={() => setDrawerOpen(false)}>
+      <Drawer
+        anchor="left"
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        PaperProps={{
+          sx: {
+            width: 290,
+            maxWidth: '85vw',
+            bgcolor: isDark ? '#0D1912' : '#FFFFFF',
+          },
+        }}
+      >
         {drawerContent}
       </Drawer>
     </Box>
