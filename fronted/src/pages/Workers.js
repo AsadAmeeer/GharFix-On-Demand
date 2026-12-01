@@ -36,7 +36,7 @@ import {
   WorkersHeroMinarSilhouette,
   WorkersHeroBottomWaves,
 } from '../components/GharFixBranding';
-import HeroProsShowcase from '../components/HeroProsShowcase';
+import AIPriceEstimator from '../components/AIPriceEstimator';
 import WorkerCard from '../components/WorkerCard';
 import { mockWorkers } from '../data/mockData';
 
@@ -447,18 +447,20 @@ const Workers = () => {
                 }}
               />
 
-              {/* Overlapping Floating Live Pro Showcase Card */}
+              {/* 3D Tilted Smartphone Mockup */}
               <Box
                 sx={{
-                  width: { xs: '100%', sm: '380px', md: '360px' },
-                  ml: { xs: 0, md: '-105px', lg: '-130px' },
-                  mt: { xs: -3, md: 2 },
+                  width: { xs: '100%', sm: '380px', md: '390px' },
+                  ml: { xs: 0, md: '-70px', lg: '-85px' },
+                  mt: { xs: -2, md: 0 },
                   position: 'relative',
                   zIndex: 10,
                   flexShrink: 0,
+                  transform: 'scale(0.95)',
+                  transformOrigin: 'center center',
                 }}
               >
-                <HeroProsShowcase variant="floating" />
+                <AIPriceEstimator />
               </Box>
             </Box>
           </Box>

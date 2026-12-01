@@ -21,7 +21,7 @@ import { getRoleHomePath } from '../utils/rbac';
 import { useThemeMode } from '../context/ThemeContext';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import AIPriceEstimator from '../components/AIPriceEstimator';
+import HeroProDashboard from '../components/HeroProDashboard';
 import HomeFeatureShowcase from '../components/HomeFeatureShowcase';
 import HomeServicesGrid from '../components/HomeServicesGrid';
 import HomeTopRatedProviders from '../components/HomeTopRatedProviders';
@@ -133,7 +133,7 @@ const Home = () => {
                 alignItems="center"
               >
                 {/* LEFT COLUMN: Headings, Subtitle, CTA Buttons */}
-                <Grid item xs={12} md={7} lg={7.2}>
+                <Grid item xs={12} md={7} lg={7.2} sx={{ mt: { xs: 0, md: '-48px' }, transform: { xs: 'none', md: 'translateY(-48px)' } }}>
                   {/* Trust Badge: ⭐ Trusted by 10,000+ families */}
                   <Box
                     sx={{
@@ -281,10 +281,17 @@ const Home = () => {
                   </Stack>
                 </Grid>
 
-                {/* RIGHT COLUMN: AI Price Estimator Card + Glowing House Silhouette */}
+                {/* RIGHT COLUMN: Floating 3D Professional Profiles Showcase */}
                 <Grid item xs={12} md={5} lg={4.8}>
-                  <Box sx={{ display: 'flex', justifyContent: { xs: 'center', md: 'flex-end' }, pt: { xs: 2, md: 0 } }}>
-                    <AIPriceEstimator />
+                  <Box
+                    sx={{
+                      width: '100%',
+                      display: 'flex',
+                      justifyContent: { xs: 'center', md: 'flex-end' },
+                      pt: { xs: 2, md: 0 },
+                    }}
+                  >
+                    <HeroProDashboard />
                   </Box>
                 </Grid>
               </Grid>

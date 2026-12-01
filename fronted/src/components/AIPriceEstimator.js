@@ -1,427 +1,606 @@
 import React, { useState } from 'react';
-import { useThemeMode } from '../context/ThemeContext';
+import { useNavigate } from 'react-router-dom';
 import {
   Box,
   Typography,
-  TextField,
-  MenuItem,
-  Button,
-  CircularProgress,
   Paper,
-  Stack,
-  InputAdornment,
-  Chip,
-  Fade,
+  Button,
+  Avatar,
+  AvatarGroup,
+  InputBase,
 } from '@mui/material';
 import {
-  AutoAwesome,
-  Work,
-  Star,
-  Build,
-  CalendarMonth,
-  Calculate,
+  Search,
+  NotificationsNone,
   ArrowForward,
-  CheckCircle,
+  Bolt,
+  Plumbing,
+  Carpenter,
+  FormatPaint,
+  Star,
+  VerifiedUser,
 } from '@mui/icons-material';
-import API from '../services/api';
 
-const professions = [
-  { value: 'electrician', label: 'Electrician (بجلی کا کام)' },
-  { value: 'plumber', label: 'Plumber (پلمبر)' },
-  { value: 'carpenter', label: 'Carpenter (بڑھئی)' },
-  { value: 'painter', label: 'Painter (پینٹر)' },
-  { value: 'mason', label: 'Mason (راج مستری)' },
-  { value: 'cleaner', label: 'Cleaner (صفائی کا عملہ)' },
-  { value: 'ac_repair', label: 'AC Repair & Service (اے سی سروس)' },
+const CATEGORIES = [
+  { id: 'electrician', label: 'Electrician', icon: Bolt, color: '#D97706', bg: '#FEF3C7' },
+  { id: 'plumber', label: 'Plumber', icon: Plumbing, color: '#0284C7', bg: '#E0F2FE' },
+  { id: 'carpenter', label: 'Carpenter', icon: Carpenter, color: '#EA580C', bg: '#FFEDD5' },
+  { id: 'painter', label: 'Painter', icon: FormatPaint, color: '#9333EA', bg: '#F3E8FF' },
 ];
 
-const experienceOptions = [
-  { value: '1', label: '1 - 2 Years (Junior Pro)' },
-  { value: '3', label: '3 - 5 Years (Experienced)' },
-  { value: '7', label: '5 - 10 Years (Senior Specialist)' },
-  { value: '12', label: '10+ Years (Master Craftsman)' },
+const KEYWORD_TO_PROFESSION = [
+  { profession: 'electrician', keywords: ['wire', 'switch', 'fan', 'light', 'ups', 'ac', 'electric'] },
+  { profession: 'plumber', keywords: ['tap', 'leak', 'pipe', 'sink', 'water', 'plumb', 'geyser'] },
+  { profession: 'carpenter', keywords: ['wood', 'door', 'cabinet', 'furniture', 'carpenter'] },
+  { profession: 'painter', keywords: ['paint', 'wall', 'color', 'polish'] },
+  { profession: 'mason', keywords: ['brick', 'tile', 'cement', 'mason'] },
+  { profession: 'cleaner', keywords: ['clean', 'wash', 'tank', 'dust'] },
 ];
 
-/**
- * Glowing House Roof Silhouette with Window and Sparkles
- * Matches the glowing green outline on top-right of card in media_1795575053760_2e16090f.jpg
- */
-export const GlowingHouseRoof = () => (
-  <svg
-    width="250"
-    height="170"
-    viewBox="0 0 250 170"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    style={{
-      position: 'absolute',
-      top: -85,
-      right: -15,
-      zIndex: 1,
-      pointerEvents: 'none',
-      filter: 'drop-shadow(0 0 16px rgba(56, 239, 125, 0.85))',
-    }}
-  >
-    {/* Chimney on the right slope */}
-    <path
-      d="M165 52 V20 H185 V68"
-      stroke="#38ef7d"
-      strokeWidth="7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-
-    {/* Main Gabled Roof Outline */}
-    <path
-      d="M28 105 L120 16 L208 100"
-      stroke="#38ef7d"
-      strokeWidth="8.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-
-    {/* Lower Eaves Overhang & Right Wall */}
-    <path
-      d="M208 100 H232 V135"
-      stroke="#38ef7d"
-      strokeWidth="7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-
-    {/* 4-Pane Square Window inside Attic (Glowing Green Panes) */}
-    <rect x="106" y="46" width="12" height="12" rx="2.5" fill="#38ef7d" />
-    <rect x="122" y="46" width="12" height="12" rx="2.5" fill="#38ef7d" />
-    <rect x="106" y="62" width="12" height="12" rx="2.5" fill="#38ef7d" />
-    <rect x="122" y="62" width="12" height="12" rx="2.5" fill="#38ef7d" />
-
-    {/* Window Outer Border Frame */}
-    <rect x="104" y="44" width="32" height="32" rx="3" fill="none" stroke="#38ef7d" strokeWidth="2.5" />
-
-    {/* Window Inner Cross Dividers */}
-    <line x1="120" y1="44" x2="120" y2="76" stroke="#05200c" strokeWidth="2.5" />
-    <line x1="104" y1="60" x2="136" y2="60" stroke="#05200c" strokeWidth="2.5" />
-
-    {/* 3 Radiating Green Sparkle Rays at Top-Right Corner */}
-    <line x1="230" y1="84" x2="242" y2="74" stroke="#38ef7d" strokeWidth="3.5" strokeLinecap="round" />
-    <line x1="236" y1="96" x2="247" y2="92" stroke="#38ef7d" strokeWidth="3.5" strokeLinecap="round" />
-    <line x1="234" y1="108" x2="245" y2="114" stroke="#38ef7d" strokeWidth="3.5" strokeLinecap="round" />
-  </svg>
-);
+const detectProfession = (text) => {
+  const q = (text || '').toLowerCase().trim();
+  if (!q) return '';
+  for (const item of KEYWORD_TO_PROFESSION) {
+    if (item.keywords.some((kw) => q.includes(kw))) return item.profession;
+  }
+  return '';
+};
 
 const AIPriceEstimator = () => {
-  const { isDark } = useThemeMode();
-  const [formData, setFormData] = useState({
-    profession: 'electrician',
-    experience: '3',
-    city: 'Lahore',
-  });
-  const [loading, setLoading] = useState(false);
-  const [prediction, setPrediction] = useState(null);
-  const [error, setError] = useState('');
+  const navigate = useNavigate();
+  const [searchText, setSearchText] = useState('');
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-    setError('');
-  };
-
-  const handlePredict = async () => {
-    if (!formData.profession || formData.experience === '') {
-      setError('Please select both service type and experience.');
-      return;
-    }
-
-    setLoading(true);
-    setError('');
-    try {
-      let result;
-      try {
-        const response = await API.post('/ai/predict-price', formData);
-        result = response.data;
-      } catch (err) {
-        // Fallback realistic neural estimate for instant responsiveness
-        const baseRates = {
-          electrician: 850,
-          plumber: 800,
-          carpenter: 900,
-          painter: 750,
-          mason: 950,
-          cleaner: 650,
-          ac_repair: 1200,
-        };
-        const expMultiplier = 1 + (Number(formData.experience) || 3) * 0.05;
-        const rate = Math.round((baseRates[formData.profession] || 850) * expMultiplier);
-        result = {
-          predictedRate: rate,
-          estimatedRange: `Rs. ${rate - 100} - Rs. ${rate + 150}`,
-          confidence: '98%',
-          isFallback: true,
-        };
-      }
-      setPrediction(result);
-    } catch (err) {
-      setError('Unable to fetch estimate. Please try again.');
-    } finally {
-      setLoading(false);
-    }
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const prof = detectProfession(searchText);
+    navigate(prof ? `/workers?profession=${encodeURIComponent(prof)}` : '/workers');
   };
 
   return (
-    <Box sx={{ position: 'relative', width: '100%', maxWidth: '440px', mx: 'auto' }}>
-      {/* Glowing Green House Roof Outline (behind top-right of card) */}
-      <GlowingHouseRoof />
+    <Box
+      sx={{
+        position: 'relative',
+        width: '100%',
+        maxWidth: { xs: '340px', sm: '400px', md: '440px' },
+        mx: 'auto',
+        py: { xs: 1.5, md: 2 },
+        px: { xs: 0.5, sm: 2 },
+      }}
+    >
+      {/* Ambient Emerald Glow Behind Smartphone */}
+      <Box
+        sx={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: '92%',
+          height: '86%',
+          borderRadius: '50%',
+          background:
+            'radial-gradient(circle, rgba(56, 239, 125, 0.34) 0%, rgba(8, 124, 61, 0.16) 45%, transparent 72%)',
+          filter: 'blur(24px)',
+          pointerEvents: 'none',
+          zIndex: 0,
+        }}
+      />
 
-      {/* The White AI Price Estimator Card */}
+      {/* Top-Right Decorative Green Sparkle Rays */}
+      <Box
+        component="svg"
+        viewBox="0 0 48 48"
+        fill="none"
+        sx={{
+          position: 'absolute',
+          top: { xs: 4, md: 10 },
+          right: { xs: 8, md: 12 },
+          width: 38,
+          height: 38,
+          zIndex: 4,
+          pointerEvents: 'none',
+          display: { xs: 'none', sm: 'block' },
+        }}
+      >
+        <line x1="12" y1="30" x2="26" y2="10" stroke="#4ADE80" strokeWidth="3" strokeLinecap="round" />
+        <line x1="20" y1="34" x2="38" y2="20" stroke="#4ADE80" strokeWidth="3" strokeLinecap="round" />
+        <line x1="24" y1="40" x2="42" y2="34" stroke="#4ADE80" strokeWidth="3" strokeLinecap="round" />
+      </Box>
+
+      {/* FLOATING CARD 1: 100% Verified Professionals (Top-Left) */}
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 2.2, md: 2.6 },
-          borderRadius: '24px',
-          bgcolor: isDark ? '#112017' : '#FFFFFF',
-          position: 'relative',
-          zIndex: 2,
-          boxShadow: isDark
-            ? '0 20px 55px rgba(0, 0, 0, 0.5)'
-            : '0 20px 55px rgba(0, 0, 0, 0.25)',
-          border: isDark
-            ? '1.5px solid rgba(74, 222, 128, 0.22)'
-            : '1.5px solid rgba(255, 255, 255, 0.9)',
+          display: { xs: 'none', sm: 'flex' },
+          alignItems: 'center',
+          gap: 1.1,
+          px: 1.6,
+          py: 1,
+          borderRadius: '16px',
+          bgcolor: 'rgba(255, 255, 255, 0.96)',
+          backdropFilter: 'blur(12px)',
+          border: '1px solid rgba(255, 255, 255, 0.95)',
+          boxShadow: '0 14px 32px rgba(6, 78, 43, 0.24)',
+          position: 'absolute',
+          top: { sm: 34, md: 42 },
+          left: { sm: -66, md: -84 },
+          zIndex: 5,
+          transform: 'rotate(-4deg)',
         }}
       >
-        {/* Header: Sparkle + Title + Beta Badge */}
         <Box
           sx={{
+            width: 32,
+            height: 32,
+            borderRadius: '10px',
+            bgcolor: '#DCFCE7',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            mb: 0.8,
+            justifyContent: 'center',
+            color: '#087C3D',
+            flexShrink: 0,
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-            <AutoAwesome sx={{ color: '#16a34a', fontSize: 22 }} />
-            <Typography
-              variant="h5"
-              sx={{
-                fontWeight: 850,
-                color: isDark ? '#ECFDF3' : '#0f172a',
-                fontSize: { xs: '1.18rem', md: '1.32rem' },
-                letterSpacing: '-0.3px',
-              }}
-            >
-              AI Price Estimator
-            </Typography>
-          </Box>
-          <Chip
-            label="Beta"
-            size="small"
-            sx={{
-              bgcolor: '#16a34a',
-              color: '#FFFFFF',
-              fontWeight: 700,
-              fontSize: '0.7rem',
-              height: 20,
-              borderRadius: '10px',
-            }}
-          />
+          <VerifiedUser sx={{ fontSize: 19 }} />
+        </Box>
+        <Box>
+          <Typography sx={{ fontWeight: 800, fontSize: '0.78rem', color: '#172321', lineHeight: 1.15 }}>
+            100% Verified
+          </Typography>
+          <Typography sx={{ fontWeight: 600, fontSize: '0.7rem', color: '#475569', lineHeight: 1.15 }}>
+            Professionals
+          </Typography>
         </Box>
 
-        {/* Subtitle Description */}
-        <Typography
-          variant="body2"
+        {/* Subtle Curved Connector Arrow */}
+        <Box
+          component="svg"
+          viewBox="0 0 36 28"
+          fill="none"
           sx={{
-            color: '#64748b',
-            fontSize: '0.82rem',
-            lineHeight: 1.45,
-            mb: 1.8,
+            position: 'absolute',
+            bottom: -24,
+            right: 22,
+            width: 30,
+            height: 24,
+            pointerEvents: 'none',
           }}
         >
-          Get real-time market price estimates powered by our Neural Network trained on thousands of completed jobs.
-        </Typography>
+          <path
+            d="M4 2 C8 16, 20 22, 32 22"
+            stroke="#4ADE80"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeDasharray="3 3"
+          />
+          <path
+            d="M27 17 L33 22 L27 26"
+            stroke="#4ADE80"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Box>
+      </Paper>
 
-        <Stack spacing={1.5}>
-          {/* Field 1: Service Type */}
-          <Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.6 }}>
-              <Build sx={{ fontSize: 15, color: '#16a34a' }} />
-              <Typography
-                variant="caption"
-                sx={{ fontWeight: 700, color: isDark ? '#D1FAE5' : '#334155', fontSize: '0.82rem' }}
-              >
-                Service Type
-              </Typography>
-            </Box>
-            <TextField
-              select
-              fullWidth
-              name="profession"
-              value={formData.profession}
-              onChange={handleChange}
-              SelectProps={{
-                displayEmpty: true,
-                renderValue: (selected) => {
-                  if (!selected) {
-                    return <Typography color="#94a3b8">Select Service</Typography>;
-                  }
-                  const match = professions.find((p) => p.value === selected);
-                  return match ? match.label : selected;
-                },
-              }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Work sx={{ color: '#16a34a', fontSize: 18 }} />
-                  </InputAdornment>
-                ),
-              }}
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: '12px',
-                  bgcolor: isDark ? '#0D1912' : '#f8fafc',
-                  fontSize: '0.88rem',
-                  fontWeight: 600,
-                  color: isDark ? '#ECFDF3' : '#1e293b',
-                  '& fieldset': { borderColor: isDark ? 'rgba(74, 222, 128, 0.22)' : '#e2e8f0', borderWidth: '1.5px' },
-                  '&:hover fieldset': { borderColor: '#16a34a' },
-                  '&.Mui-focused fieldset': { borderColor: '#16a34a', borderWidth: '2px' },
-                },
-                '& .MuiSelect-select': {
-                  py: '10px !important',
-                },
-              }}
-            >
-              {professions.map((option) => (
-                <MenuItem key={option.value} value={option.value} sx={{ py: 1, fontWeight: 500 }}>
-                  {option.label}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Box>
+      {/* FLOATING CARD 3: 10,000+ Happy Families (Bottom-Right) */}
+      <Paper
+        elevation={0}
+        sx={{
+          display: { xs: 'none', sm: 'flex' },
+          alignItems: 'center',
+          gap: 1.1,
+          px: 1.5,
+          py: 0.95,
+          borderRadius: '16px',
+          bgcolor: 'rgba(255, 255, 255, 0.96)',
+          backdropFilter: 'blur(12px)',
+          border: '1px solid rgba(255, 255, 255, 0.95)',
+          boxShadow: '0 14px 32px rgba(6, 78, 43, 0.26)',
+          position: 'absolute',
+          bottom: { sm: -2, md: 2 },
+          right: { sm: -14, md: -28 },
+          zIndex: 5,
+          transform: 'rotate(-2deg)',
+        }}
+      >
+        <AvatarGroup
+          max={3}
+          sx={{
+            '& .MuiAvatar-root': {
+              width: 26,
+              height: 26,
+              fontSize: '0.7rem',
+              border: '2px solid #FFFFFF',
+            },
+          }}
+        >
+          <Avatar src="/images/workers/kashif-electrician.jpg" alt="Pro 1" />
+          <Avatar src="/images/workers/ghulam-plumber.jpg" alt="Pro 2" />
+          <Avatar src="/images/workers/salman-carpenter.jpg" alt="Pro 3" />
+        </AvatarGroup>
+        <Box>
+          <Typography sx={{ fontWeight: 900, fontSize: '0.84rem', color: '#172321', lineHeight: 1.1 }}>
+            10,000+
+          </Typography>
+          <Typography sx={{ fontWeight: 600, fontSize: '0.68rem', color: '#475569', lineHeight: 1.15 }}>
+            Happy Families
+          </Typography>
+        </Box>
+      </Paper>
 
-          {/* Field 2: Years of Experience */}
-          <Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.6 }}>
-              <CalendarMonth sx={{ fontSize: 15, color: '#16a34a' }} />
-              <Typography
-                variant="caption"
-                sx={{ fontWeight: 700, color: isDark ? '#D1FAE5' : '#334155', fontSize: '0.82rem' }}
-              >
-                Years of Experience
-              </Typography>
-            </Box>
-            <TextField
-              select
-              fullWidth
-              name="experience"
-              value={formData.experience}
-              onChange={handleChange}
-              SelectProps={{
-                displayEmpty: true,
-                renderValue: (selected) => {
-                  if (!selected) {
-                    return <Typography color="#94a3b8">Select Experience</Typography>;
-                  }
-                  const match = experienceOptions.find((o) => o.value === selected);
-                  return match ? match.label : `${selected} Years`;
-                },
-              }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Star sx={{ color: '#16a34a', fontSize: 18 }} />
-                  </InputAdornment>
-                ),
-              }}
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: '12px',
-                  bgcolor: isDark ? '#0D1912' : '#f8fafc',
-                  fontSize: '0.88rem',
-                  fontWeight: 600,
-                  color: isDark ? '#ECFDF3' : '#1e293b',
-                  '& fieldset': { borderColor: isDark ? 'rgba(74, 222, 128, 0.22)' : '#e2e8f0', borderWidth: '1.5px' },
-                  '&:hover fieldset': { borderColor: '#16a34a' },
-                  '&.Mui-focused fieldset': { borderColor: '#16a34a', borderWidth: '2px' },
-                },
-                '& .MuiSelect-select': {
-                  py: '10px !important',
-                },
-              }}
-            >
-              {experienceOptions.map((opt) => (
-                <MenuItem key={opt.value} value={opt.value} sx={{ py: 1, fontWeight: 500 }}>
-                  {opt.label}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Box>
-
-          {error && (
-            <Typography color="error" variant="caption" sx={{ fontWeight: 600 }}>
-              {error}
-            </Typography>
-          )}
-
-          {/* Predict Price Button */}
-          <Button
-            variant="contained"
-            fullWidth
-            onClick={handlePredict}
-            disabled={loading}
-            startIcon={loading ? <CircularProgress size={18} sx={{ color: '#ffffff' }} /> : <Calculate sx={{ fontSize: 20 }} />}
-            endIcon={!loading && <ArrowForward sx={{ fontSize: 16 }} />}
+      {/* 3D FLOATING SMARTPHONE MOCKUP */}
+      <Box
+        sx={{
+          position: 'relative',
+          zIndex: 2,
+          width: { xs: '292px', sm: '304px', md: '312px' },
+          mx: 'auto',
+          borderRadius: '38px',
+          p: '9px',
+          background: 'linear-gradient(145deg, #27392E 0%, #0E1B13 55%, #1E3A2A 100%)',
+          boxShadow:
+            '0 28px 65px rgba(0, 0, 0, 0.55), 0 0 38px rgba(56, 239, 125, 0.24), inset 0 0 0 1.5px rgba(255,255,255,0.22)',
+          transform: {
+            xs: 'none',
+            md: 'perspective(1100px) rotateY(-9deg) rotateX(3deg) rotateZ(2deg)',
+          },
+          transition: 'transform 0.35s ease',
+          '&:hover': {
+            transform: {
+              xs: 'none',
+              md: 'perspective(1100px) rotateY(-4deg) rotateX(1deg) rotateZ(0.5deg) translateY(-4px)',
+            },
+          },
+        }}
+      >
+        {/* Inner White Phone Screen */}
+        <Box
+          sx={{
+            bgcolor: '#FFFFFF',
+            borderRadius: '30px',
+            overflow: 'hidden',
+            px: 1.8,
+            pt: 1.2,
+            pb: 1.8,
+          }}
+        >
+          {/* Phone Top Notch / Dynamic Island */}
+          <Box
             sx={{
-              bgcolor: '#0f5128',
-              color: '#FFFFFF',
-              fontWeight: 800,
-              fontSize: '0.94rem',
-              py: 1.15,
-              borderRadius: '22px',
-              textTransform: 'none',
-              boxShadow: '0 6px 18px rgba(15, 81, 40, 0.35)',
-              transition: 'all 0.25s ease',
-              mt: 0.3,
-              '&:hover': {
-                bgcolor: '#09381a',
-                boxShadow: '0 8px 24px rgba(15, 81, 40, 0.5)',
-                transform: 'translateY(-1px)',
-              },
+              width: 78,
+              height: 16,
+              borderRadius: '999px',
+              bgcolor: '#111827',
+              mx: 'auto',
+              mb: 1.2,
             }}
-          >
-            {loading ? 'Analyzing Market...' : 'Predict Price'}
-          </Button>
+          />
 
-          {/* Instant Prediction Output Card */}
-          {prediction && (
-            <Fade in timeout={500}>
+          {/* App Header: GharFix Logo + Notification Bell */}
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.1 }}>
+            <Box
+              component="img"
+              src="/images/gharfix-navbar-logo.png"
+              alt="GharFix"
+              sx={{ height: 22, width: 'auto', objectFit: 'contain' }}
+            />
+            <Box
+              onClick={() => navigate('/workers')}
+              sx={{
+                position: 'relative',
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                bgcolor: '#F4FAF6',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <NotificationsNone sx={{ fontSize: 17, color: '#172321' }} />
               <Box
                 sx={{
-                  p: 2.2,
-                  borderRadius: '16px',
-                  bgcolor: isDark ? '#173021' : '#f0fdf4',
-                  border: isDark ? '1.5px solid rgba(74, 222, 128, 0.35)' : '1.5px solid #86efac',
-                  textAlign: 'center',
+                  position: 'absolute',
+                  top: 5,
+                  right: 6,
+                  width: 7,
+                  height: 7,
+                  borderRadius: '50%',
+                  bgcolor: '#EF4444',
+                  border: '1.5px solid #FFFFFF',
+                }}
+              />
+            </Box>
+          </Box>
+
+          {/* Personalized Welcome */}
+          <Typography sx={{ fontWeight: 900, fontSize: '1rem', color: '#172321', lineHeight: 1.15 }}>
+            Hello, Asad!
+          </Typography>
+          <Typography sx={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 500, mb: 1 }}>
+            What service are you looking for?
+          </Typography>
+
+          {/* Service Search Bar */}
+          <Box
+            component="form"
+            onSubmit={handleSearchSubmit}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.7,
+              px: 1.2,
+              py: 0.55,
+              borderRadius: '12px',
+              bgcolor: '#F4FAF6',
+              border: '1px solid rgba(8, 124, 61, 0.14)',
+              mb: 1.2,
+            }}
+          >
+            <Search sx={{ fontSize: 16, color: '#087C3D' }} />
+            <InputBase
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Search for services..."
+              sx={{
+                fontSize: '0.74rem',
+                color: '#172321',
+                flexGrow: 1,
+                '& input': { p: 0 },
+              }}
+            />
+          </Box>
+
+          {/* Promotional Home-Services Banner */}
+          <Box
+            sx={{
+              position: 'relative',
+              borderRadius: '16px',
+              p: 1.4,
+              mb: 1.3,
+              overflow: 'hidden',
+              background: 'linear-gradient(135deg, #064E2B 0%, #087C3D 100%)',
+              color: '#FFFFFF',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              minHeight: 82,
+            }}
+          >
+            <Box sx={{ position: 'relative', zIndex: 2, maxWidth: '62%' }}>
+              <Typography sx={{ fontWeight: 800, fontSize: '0.76rem', lineHeight: 1.25, mb: 0.8 }}>
+                Expert Home Services Across Pakistan
+              </Typography>
+              <Button
+                size="small"
+                onClick={() => navigate('/workers')}
+                endIcon={<ArrowForward sx={{ fontSize: 12 }} />}
+                sx={{
+                  bgcolor: '#FFFFFF',
+                  color: '#064E2B',
+                  fontWeight: 800,
+                  fontSize: '0.66rem',
+                  textTransform: 'none',
+                  borderRadius: '999px',
+                  px: 1.2,
+                  py: 0.25,
+                  minHeight: 22,
+                  '&:hover': { bgcolor: '#ECFDF3' },
                 }}
               >
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.8, mb: 0.5 }}>
-                  <CheckCircle sx={{ fontSize: 18, color: '#16a34a' }} />
-                  <Typography variant="caption" fontWeight={700} color={isDark ? '#86EFAC' : '#166534'}>
-                    AI Market Estimate • 98% Accuracy
+                Book Now
+              </Button>
+            </Box>
+            <Box
+              component="img"
+              src="/images/modern-villa-showcase.jpg"
+              alt="Home Services"
+              sx={{
+                position: 'absolute',
+                right: 0,
+                top: 0,
+                width: '46%',
+                height: '100%',
+                objectFit: 'cover',
+                opacity: 0.9,
+                WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 35%)',
+                maskImage: 'linear-gradient(to right, transparent 0%, #000 35%)',
+              }}
+            />
+          </Box>
+
+          {/* Popular Categories */}
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.8 }}>
+            <Typography sx={{ fontWeight: 800, fontSize: '0.78rem', color: '#172321' }}>
+              Popular Categories
+            </Typography>
+            <Typography
+              onClick={() => navigate('/workers')}
+              sx={{
+                fontWeight: 700,
+                fontSize: '0.68rem',
+                color: '#087C3D',
+                cursor: 'pointer',
+              }}
+            >
+              See All →
+            </Typography>
+          </Box>
+
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+              gap: 0.8,
+              mb: 1.3,
+            }}
+          >
+            {CATEGORIES.map((cat) => {
+              const IconComp = cat.icon;
+              return (
+                <Box
+                  key={cat.id}
+                  onClick={() => navigate(`/workers?profession=${cat.id}`)}
+                  sx={{
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                    py: 0.85,
+                    px: 0.3,
+                    borderRadius: '12px',
+                    bgcolor: '#F8FCF9',
+                    border: '1px solid rgba(8, 124, 61, 0.1)',
+                    transition: 'transform 0.2s ease',
+                    '&:hover': { transform: 'translateY(-2px)', borderColor: '#087C3D' },
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: '8px',
+                      bgcolor: cat.bg,
+                      color: cat.color,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      mx: 'auto',
+                      mb: 0.4,
+                    }}
+                  >
+                    <IconComp sx={{ fontSize: 16 }} />
+                  </Box>
+                  <Typography sx={{ fontSize: '0.62rem', fontWeight: 700, color: '#172321' }} noWrap>
+                    {cat.label}
                   </Typography>
                 </Box>
-                <Typography variant="h4" fontWeight={900} color={isDark ? '#ECFDF3' : '#0f5128'} sx={{ my: 0.5 }}>
-                  Rs. {prediction.predictedRate}
-                  <Typography component="span" variant="body2" color={isDark ? '#86EFAC' : '#166534'} fontWeight={600} sx={{ ml: 0.5 }}>
-                    / hr
+              );
+            })}
+          </Box>
+
+          {/* Featured Professionals */}
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.7 }}>
+            <Typography sx={{ fontWeight: 800, fontSize: '0.78rem', color: '#172321' }}>
+              Featured Professionals
+            </Typography>
+            <Typography
+              onClick={() => navigate('/workers')}
+              sx={{ fontWeight: 700, fontSize: '0.68rem', color: '#087C3D', cursor: 'pointer' }}
+            >
+              See All →
+            </Typography>
+          </Box>
+
+          <Box
+            sx={{
+              p: 1,
+              borderRadius: '14px',
+              bgcolor: '#F4FAF6',
+              border: '1px solid rgba(8, 124, 61, 0.12)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 1,
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+              <Avatar
+                src="/images/workers/kashif-electrician.jpg"
+                alt="Ali Raza"
+                sx={{ width: 38, height: 38, border: '2px solid #087C3D', flexShrink: 0 }}
+              />
+              <Box sx={{ minWidth: 0 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.35 }}>
+                  <Typography sx={{ fontWeight: 800, fontSize: '0.76rem', color: '#172321' }} noWrap>
+                    Ali Raza
                   </Typography>
-                </Typography>
-                <Typography variant="caption" color={isDark ? '#4ADE80' : '#15803d'} display="block">
-                  Expected range: {prediction.estimatedRange || `Rs. ${prediction.predictedRate - 100} - Rs. ${prediction.predictedRate + 150}`}
+                  <VerifiedUser sx={{ fontSize: 13, color: '#087C3D' }} />
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}>
+                  <Star sx={{ fontSize: 12, color: '#F5B400' }} />
+                  <Typography sx={{ fontSize: '0.64rem', fontWeight: 700, color: '#172321' }}>
+                    4.9
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.62rem', color: '#64748B' }}>
+                    (2.1k reviews)
+                  </Typography>
+                </Box>
+                <Typography sx={{ fontSize: '0.6rem', color: '#475569' }} noWrap>
+                  10+ Years Experience
                 </Typography>
               </Box>
-            </Fade>
-          )}
-        </Stack>
-      </Paper>
+            </Box>
+
+            <Button
+              size="small"
+              variant="contained"
+              onClick={() => navigate('/workers?profession=electrician')}
+              sx={{
+                bgcolor: '#087C3D',
+                color: '#FFFFFF',
+                fontWeight: 800,
+                fontSize: '0.64rem',
+                textTransform: 'none',
+                borderRadius: '999px',
+                px: 1.2,
+                py: 0.4,
+                minWidth: 0,
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+                '&:hover': { bgcolor: '#064E2B' },
+              }}
+            >
+              Book Now
+            </Button>
+          </Box>
+        </Box>
+      </Box>
+
+      {/* Mobile-only compact trust badges row below phone */}
+      <Box
+        sx={{
+          display: { xs: 'flex', sm: 'none' },
+          justifyContent: 'center',
+          flexWrap: 'wrap',
+          gap: 1,
+          mt: 1.5,
+        }}
+      >
+        <Paper
+          elevation={0}
+          sx={{
+            px: 1.2,
+            py: 0.6,
+            borderRadius: '999px',
+            bgcolor: 'rgba(255,255,255,0.95)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.5,
+          }}
+        >
+          <VerifiedUser sx={{ fontSize: 14, color: '#087C3D' }} />
+          <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, color: '#172321' }}>
+            100% Verified
+          </Typography>
+        </Paper>
+        <Paper
+          elevation={0}
+          sx={{
+            px: 1.2,
+            py: 0.6,
+            borderRadius: '999px',
+            bgcolor: 'rgba(255,255,255,0.95)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.5,
+          }}
+        >
+          <Star sx={{ fontSize: 14, color: '#F5B400' }} />
+          <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, color: '#172321' }}>
+            4.9/5 Rating
+          </Typography>
+        </Paper>
+      </Box>
     </Box>
   );
 };
